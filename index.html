@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#080808">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* ============================================================
        SOLID — BREAK THE ORDINARY (redesign v3)
@@ -96,32 +96,47 @@
     .fallback-card{height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#181818,#0a0a0a)}
     .fallback-ghost-label{font-family:var(--font-display);font-weight:800;color:var(--lime);font-size:1.8rem;letter-spacing:.05em}
 
-    /* ---------- hero ---------- */
-    .hero-section{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px var(--mx) 0;position:relative;overflow:hidden;background:var(--obsidian)}
-    .hero-ghost{position:absolute;right:-2vw;top:6vh;font-family:var(--font-display);font-weight:800;font-size:26vw;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(245,243,237,.13);pointer-events:none;user-select:none}
-    .hero-top-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:26px;position:relative;z-index:2}
-    .hero-enrolling{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:9px 15px;border-radius:999px}
-    .hero-enrolling-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 1.8s infinite}
-    @keyframes pulse{50%{opacity:.35}}
-    .hero-genres{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--concrete)}
-    .hero-genres b{color:var(--lime);font-weight:500}
-    .hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:end;position:relative;z-index:2}
-    .hero-typography{grid-column:1/10}
-    .hero-visual{grid-column:10/13;margin-bottom:-6vh}
+    /* ---------- hero (reference direction: centred dancer, condensed
+       overlapping type, green smoke, side rail) ---------- */
+    .nav-logo{display:flex;flex-direction:column;line-height:.92}
+    .nav-logo em{font-style:normal;font-size:.6rem;letter-spacing:.42em;color:#fff;margin-top:3px}
+    .hero-section{min-height:100svh;background:#050505;position:relative;overflow:hidden;padding:104px var(--mx) 0;display:flex;flex-direction:column}
+    .hero-smoke{position:absolute;left:-12%;right:-12%;bottom:-14%;height:48%;z-index:0;pointer-events:none;filter:blur(36px);
+      background:radial-gradient(42% 90% at 18% 105%,rgba(110,255,55,.55),transparent 62%),
+                 radial-gradient(50% 105% at 52% 112%,rgba(197,255,53,.45),transparent 64%),
+                 radial-gradient(40% 92% at 84% 105%,rgba(46,213,115,.5),transparent 62%);
+      animation:smokeDrift 11s ease-in-out infinite alternate}
+    @keyframes smokeDrift{from{transform:translateX(-2.5%) scaleY(1)}to{transform:translateX(2.5%) scaleY(1.14)}}
+    .hero-rail{position:absolute;left:var(--mx);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:13px}
+    .rail-num{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;color:var(--concrete)}
+    .rail-num.active{color:#fff}
+    .rail-num.active::after{content:"";display:block;height:2px;background:var(--lime);margin-top:4px}
+    .rail-line{width:1px;height:110px;background:rgba(245,243,237,.35);margin-top:10px}
+    .hero-stage{position:relative;z-index:1;flex:1;display:flex;justify-content:center;align-items:flex-end}
+    .hero-visual{width:min(500px,74vw);height:min(76vh,720px)}
+    .hero-visual .img-frame{background:transparent;height:100%}
+    .hero-visual img{width:100%;height:100%;object-fit:contain;filter:saturate(1.08) contrast(1.05)}
+    .hero-typography{position:absolute;z-index:2;bottom:9%;left:50%;transform:translateX(-50%);width:min(1060px,94vw);pointer-events:none}
     .hero-line-wrap{overflow:hidden}
-    .hero-line{display:block;font-family:var(--font-display);font-weight:800;font-size:var(--mega);line-height:.9;text-transform:uppercase;transform:translateY(112%);transition:transform 1s var(--ease)}
+    .hero-line-wrap:nth-child(3){text-align:right}
+    .hero-line{display:block;font-family:'Anton',var(--font-display),sans-serif;font-weight:400;font-size:clamp(3.4rem,10.5vw,9.5rem);line-height:.98;text-transform:uppercase;color:#fff;letter-spacing:.01em;transform:translateY(112%);transition:transform 1s var(--ease)}
     .hero-line-wrap:nth-child(2) .hero-line{transition-delay:.09s}
-    .hero-line-wrap:nth-child(3) .hero-line{transition-delay:.18s}
-    .hero-line.outline{color:transparent;-webkit-text-stroke:2.5px var(--bone)}
-    .hero-line.indent{color:var(--lime);margin-left:1.1em}
-    .hero-sub-block{margin:34px 0 54px;max-width:480px}
-    .hero-sub-block p{font-size:var(--body);color:#CFCBC2;margin-bottom:26px}
-    .hero-visual .img-frame{aspect-ratio:3/4.1;border-radius:200px 200px 0 0}
-    .hero-visual img{filter:saturate(1.05) contrast(1.05)}
-    .hero-caption{display:flex;justify-content:space-between;margin-top:12px;color:var(--concrete)}
-    .hero-strip{border-top:1px solid var(--line);margin-top:44px;padding:16px 0 20px;display:flex;flex-wrap:wrap;gap:10px 34px;position:relative;z-index:2}
-    .hero-strip .mono{color:var(--concrete)} .hero-strip .mono b{color:var(--bone);font-weight:600}
-    @media(max-width:920px){.hero-typography{grid-column:1/13}.hero-visual{display:none}}
+    .hero-line-wrap:nth-child(3) .hero-line{transition-delay:.18s;font-size:clamp(2rem,6.2vw,5.6rem)}
+    .hero-sub-block{position:absolute;right:var(--mx);top:33%;width:252px;z-index:4}
+    .hero-sub-block p{font-size:.92rem;line-height:1.55;color:#D8D4CB;margin-bottom:16px}
+    .hero-sub-block .btn{padding:11px 22px;font-size:.8rem}
+    .hero-bottom{position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0 20px}
+    .hero-bottom .mono{color:rgba(245,243,237,.75)}
+    .hero-scroll{font-size:1.5rem;line-height:1;color:#fff;animation:bob 1.9s ease-in-out infinite}
+    @keyframes bob{50%{transform:translateY(6px)}}
+    .hero-insta{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+    .hero-insta:hover{color:var(--lime)}
+    @media(max-width:920px){
+      .hero-rail{display:none}
+      .hero-sub-block{position:static;width:auto;margin:22px 0 4px;text-align:center}
+      .hero-sub-block .btn{margin:0 auto}
+      .hero-typography{bottom:16%}
+    }
 
     /* ---------- manifesto ---------- */
     .what-section{background:var(--bone);color:var(--obsidian)}
@@ -279,7 +294,7 @@
   <div id="cursorRing" aria-hidden="true"><span id="cursorLabel"></span></div>
 
   <header class="site-nav">
-    <a class="nav-logo" href="#hero">SOLID<span>.</span></a>
+    <a class="nav-logo" href="#hero">SOLID<span>.</span><em>DANCE</em></a>
     <ul class="nav-links">
       <li class="nav-link-item"><a href="#about">Manifeste</a></li>
       <li class="nav-link-item"><a href="#classes">Styles</a></li>
@@ -307,33 +322,31 @@
   </div>
 
   <main>
-    <!-- 02 HERO -->
+    <!-- 02 HERO — reference direction -->
     <section class="hero-section" id="hero" aria-label="Solid Dance School — Hero">
-      <div class="hero-ghost" aria-hidden="true">SSD</div>
-      <div class="hero-top-meta">
-        <div class="hero-enrolling"><span class="hero-enrolling-dot"></span><span>Inscriptions ouvertes</span></div>
-        <div class="hero-genres">Hip hop <b>/</b> House <b>/</b> Breaking <b>/</b> Contemporary <b>/</b> Jazz <b>/</b> K-pop <b>/</b> Afro <b>/</b> Heels</div>
+      <div class="hero-smoke" aria-hidden="true"></div>
+      <div class="hero-rail" aria-hidden="true">
+        <span class="rail-num active">01</span><span class="rail-num">02</span><span class="rail-num">03</span><span class="rail-num">04</span>
+        <span class="rail-line"></span>
       </div>
-      <div class="hero-grid">
-        <div class="hero-typography">
-          <div class="hero-line-wrap"><span class="hero-line">SOLID</span></div>
-          <div class="hero-line-wrap"><span class="hero-line outline">SCHOOL</span></div>
-          <div class="hero-line-wrap"><span class="hero-line indent">DANCE</span></div>
-          <div class="hero-sub-block">
-            <p>Break the ordinary. Move your way. Une école de danse à Sfax — technique brute, présence scénique, zéro compromis.</p>
-            <a href="#contact" class="btn magnetic-btn" data-cursor-label="START"><span class="btn-wipe"></span><span class="btn-text">Réserver un cours d'essai <span class="btn-arrow">→</span></span></a>
-          </div>
-        </div>
+      <div class="hero-stage">
         <div class="hero-visual">
           <figure class="img-frame"><img src="/assets/images/hero/hero-dancer-bleed.svg" alt="Danseur en freeze contemporain"></figure>
-          <div class="hero-caption"><span class="mono">Sfax — Tunisie</span><span class="mono">Est. floor</span></div>
         </div>
+        <h1 class="hero-typography">
+          <div class="hero-line-wrap"><span class="hero-line">DANSE</span></div>
+          <div class="hero-line-wrap"><span class="hero-line">D'ABORD</span></div>
+          <div class="hero-line-wrap"><span class="hero-line indent">RÉFLÉCHIS APRÈS</span></div>
+        </h1>
       </div>
-      <div class="hero-strip">
-        <span class="mono"><b>08</b> styles</span>
-        <span class="mono"><b>05</b> professeurs</span>
-        <span class="mono"><b>06</b> jours / semaine</span>
-        <span class="mono"><b>01</b> crew</span>
+      <aside class="hero-sub-block">
+        <p>Rejoins un crew de professeurs qui dansent pour de vrai. Choisis ton style, monte sur le floor — Sfax, Route de Gremda km 2.5.</p>
+        <a href="#contact" class="btn magnetic-btn" data-cursor-label="START"><span class="btn-wipe"></span><span class="btn-text">S'inscrire <span class="btn-arrow">→</span></span></a>
+      </aside>
+      <div class="hero-bottom">
+        <span class="mono">Sfax — Tunisie</span>
+        <a class="hero-scroll" href="#about" aria-label="Défiler vers le bas">⌄</a>
+        <a class="hero-insta" href="https://www.instagram.com/solide_dance/" target="_blank" rel="noopener">Instagram ↗</a>
       </div>
     </section>
 
@@ -1132,7 +1145,7 @@
       // Hero media: slow parallax drift (transform only)
       gsap.to('.hero-visual', { yPercent: 10, ease: 'none',
         scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('.hero-ghost', { xPercent: -6, ease: 'none',
+      gsap.to('.hero-smoke', { xPercent: -6, ease: 'none',
         scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: true } });
     })();
   </script>

@@ -1,2094 +1,454 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SOLID SCHOOL DANCE — Contemporary Movement, Practice & Crew</title>
-  <meta name="description" content="SOLID SCHOOL DANCE. Contemporary street movement, high-intensity training, and collective choreography in Sfax. Hip hop, House, Breaking, Contemporary, Jazz, K-pop, Afro, Heels.">
-  <meta name="theme-color" content="#050505">
+  <title>SOLID SCHOOL DANCE — Break The Ordinary · Sfax</title>
+  <meta name="description" content="SOLID SCHOOL DANCE — école de danse à Sfax, Tunisie. Hip hop, House, Breaking, Contemporary, Jazz, K-pop, Afro, Heels. Break the ordinary. Move your way.">
+  <meta name="theme-color" content="#080808">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* ==========================================================================
-       0. DESIGN SYSTEM & CSS TOKENS
-       SOLID SCHOOL DANCE — Art Direction: Editorial, Contemporary Dance Collective
-       ========================================================================== */
-    @font-face {
-      font-family: 'CY Grotesk STD';
-      src: url('/assets/fonts/CYGroteskSTD-Bold.woff2') format('woff2');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'CY Grotesk STD';
-      src: url('/assets/fonts/CYGroteskSTD-Black.woff2') format('woff2');
-      font-weight: 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    :root {
-      /* COLOUR PALETTE (Restricted Strictly) */
-      --ink: #050505;
-      --black: #000000;
-      --moss: #0B1A0A;
-      --acid: #B6FF00;
-      --paper: #F2F2EE;
-      --mute: rgba(242, 242, 238, 0.62);
-      --line: rgba(182, 255, 0, 0.22);
-      --line-soft: rgba(242, 242, 238, 0.12);
-
-      /* TYPOGRAPHY */
-      --font-primary: 'CY Grotesk STD', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-      --font-stretch-display: 112%;
-
-      /* CLAMP TYPE SCALE */
-      --type-mega: clamp(4.2rem, 19.5vw, 24rem);
-      --type-xxl: clamp(3.4rem, 13vw, 15rem);
-      --type-xl: clamp(2.6rem, 7vw, 8rem);
-      --type-l: clamp(1.7rem, 3.4vw, 3.6rem);
-      --type-body: clamp(1.05rem, 1.35vw, 1.3rem);
-      --type-label: 0.8rem;
-
-      /* SPACING SCALE (4 / 8 / 16 / 24 / 40 / 72 / 120 / 200px) */
-      --space-4: 4px;
-      --space-8: 8px;
-      --space-16: 16px;
-      --space-24: 24px;
-      --space-40: 40px;
-      --space-72: 72px;
-      --space-120: 120px;
-      --space-200: 200px;
-
-      /* GRID & VIEWPORT */
-      --grid-margin: clamp(16px, 3vw, 44px);
-      --grid-gutter: clamp(10px, 1.4vw, 20px);
-      --nav-height: 64px;
-
-      /* EASING */
-      --ease-reveal: cubic-bezier(0.2, 0.8, 0.1, 1);
-      --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1);
-      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    /* BASE RESETS */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    html {
-      background-color: var(--ink);
-      color: var(--paper);
-      font-family: var(--font-primary);
-      font-size: 16px;
-      scroll-behavior: auto;
-      overflow-x: hidden;
-      width: 100%;
-    }
-
-    body {
-      background-color: var(--ink);
-      color: var(--paper);
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-      font-weight: 500;
-      line-height: 1.45;
-      font-stretch: 100%;
-      cursor: default;
-    }
-
-    ::selection {
-      background: var(--acid);
-      color: var(--black);
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-      border: none;
-      background: none;
-      outline: none;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--acid);
-      outline-offset: 3px;
-    }
-
-    /* 3. BACKGROUND FIXED LAYERS */
-    .bg-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .bg-wash-1 {
-      position: absolute;
-      top: 8%;
-      right: -15vw;
-      width: 85vw;
-      height: 85vw;
-      background: radial-gradient(circle, #0B1A0A 0%, rgba(11, 26, 10, 0) 70%);
-      opacity: 0.85;
-      transform: translate3d(0, 0, 0);
-    }
-
-    .bg-wash-2 {
-      position: absolute;
-      bottom: 5%;
-      left: -20vw;
-      width: 70vw;
-      height: 70vw;
-      background: radial-gradient(circle, #0B1A0A 0%, rgba(11, 26, 10, 0) 75%);
-      opacity: 0.7;
-      transform: translate3d(0, 0, 0);
-    }
-
-    .bg-grid {
-      position: absolute;
-      inset: 0;
-      background-image: repeating-linear-gradient(
-        to right,
-        var(--acid) 0px,
-        var(--acid) 1px,
-        transparent 1px,
-        transparent calc((100% - 11px) / 12)
-      );
-      opacity: 0.12;
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.1) 85%, rgba(0,0,0,0) 100%);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.1) 85%, rgba(0,0,0,0) 100%);
-    }
-
-    .bg-grain {
-      position: absolute;
-      inset: -50px;
-      width: calc(100% + 100px);
-      height: calc(100% + 100px);
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E");
-      opacity: 0.07;
-      pointer-events: none;
-      animation: grainJitter 1.2s steps(6) infinite;
-    }
-
-    @keyframes grainJitter {
-      0% { transform: translate(0, 0); }
-      20% { transform: translate(-10px, 15px); }
-      40% { transform: translate(15px, -10px); }
-      60% { transform: translate(-5px, -15px); }
-      80% { transform: translate(10px, 10px); }
-      100% { transform: translate(0, 0); }
-    }
-
-    /* CURTAIN TRANSITION */
-    .wipe-curtain {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: var(--acid);
-      color: var(--black);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: translateY(0%);
-      transition: transform 800ms var(--ease-wipe);
-      pointer-events: none;
-    }
-
-    .wipe-curtain.loaded {
-      transform: translateY(-100%);
-    }
-
-    .wipe-curtain.wipe-down {
-      transform: translateY(0%) !important;
-      transition: transform 450ms var(--ease-wipe);
-    }
-
-    .wipe-curtain-word {
-      font-size: clamp(4rem, 20vw, 18rem);
-      font-weight: 900;
-      letter-spacing: -0.055em;
-      line-height: 0.8;
-      font-stretch: 112%;
-    }
-
-    /* CUSTOM POINTER */
-    .cursor-dot, .cursor-ring {
-      position: fixed;
-      top: 0;
-      left: 0;
-      pointer-events: none;
-      z-index: 9990;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      will-change: transform;
-      display: none;
-    }
-
-    @media (pointer: fine) {
-      .cursor-dot, .cursor-ring { display: block; }
-      body { cursor: none; }
-      a, button, [data-cursor-label], [data-hover-photo] { cursor: none; }
-    }
-
-    .cursor-dot {
-      width: 6px;
-      height: 6px;
-      background-color: var(--acid);
-      transition: transform 0.15s ease-out;
-    }
-
-    .cursor-ring {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--acid);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      color: var(--black);
-      letter-spacing: 0.05em;
-      transition: width 0.28s var(--ease-reveal), height 0.28s var(--ease-reveal), background-color 0.28s var(--ease-reveal), border-color 0.28s var(--ease-reveal);
-    }
-
-    .cursor-ring.active-link {
-      width: 84px;
-      height: 84px;
-      background-color: var(--acid);
-      border-color: var(--acid);
-    }
-
-    .cursor-ring span {
-      opacity: 0;
-      transform: scale(0.6);
-      transition: opacity 0.2s, transform 0.2s;
-    }
-
-    .cursor-ring.active-link span {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* 5. BUTTON STYLES */
-    .btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 var(--space-40);
-      height: 56px;
-      background-color: var(--acid);
-      color: var(--black);
-      font-size: var(--type-label);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      border-radius: 0;
-      overflow: hidden;
-      user-select: none;
-      transition: transform 0.2s var(--ease-reveal);
-      white-space: nowrap;
-    }
-
-    .btn .btn-text {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      transition: color 0.3s;
-    }
-
-    .btn .btn-arrow {
-      display: inline-block;
-      transition: transform 0.3s var(--ease-reveal);
-    }
-
-    .btn .btn-wipe {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: var(--paper);
-      transform: translateY(101%);
-      transition: transform 450ms var(--ease-wipe);
-      z-index: 1;
-    }
-
-    .btn:hover .btn-wipe {
-      transform: translateY(0%);
-    }
-
-    .btn:hover .btn-text {
-      color: var(--black);
-    }
-
-    .btn:hover .btn-arrow {
-      transform: translateX(0.35em);
-    }
-
-    .btn-ghost {
-      background-color: transparent;
-      color: var(--paper);
-      box-shadow: inset 0 0 0 1px var(--acid);
-    }
-
-    .btn-ghost:hover {
-      color: var(--black);
-    }
-
-    .btn-xl {
-      height: 84px;
-      padding: 0 var(--space-72);
-      font-size: 1.15rem;
-      letter-spacing: 0.1em;
-    }
-
-    /* 6. NAVIGATION */
-    .site-nav {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: var(--nav-height);
-      background-color: var(--black);
-      border-bottom: 1px solid var(--line-soft);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 var(--grid-margin);
-    }
-
-    .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .nav-diamond {
-      width: 14px;
-      height: 14px;
-      background-color: var(--acid);
-      transform: rotate(45deg);
-      flex-shrink: 0;
-    }
-
-    .nav-brand-text {
-      display: flex;
-      flex-direction: column;
-      font-size: 0.85rem;
-      font-weight: 900;
-      line-height: 0.88;
-      letter-spacing: -0.02em;
-      font-stretch: 118%;
-      text-transform: uppercase;
-      color: var(--paper);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: clamp(18px, 3vw, 40px);
-      list-style: none;
-    }
-
-    .nav-link-item a {
-      position: relative;
-      font-size: var(--type-label);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mute);
-      padding: 8px 0;
-      display: inline-block;
-      transition: color 0.25s ease;
-    }
-
-    .nav-link-item a::after {
-      content: '';
-      position: absolute;
-      bottom: 2px;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background-color: var(--acid);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.3s var(--ease-reveal);
-    }
-
-    .nav-link-item a:hover {
-      color: var(--paper);
-    }
-
-    .nav-link-item a:hover::after,
-    .nav-link-item a.active::after {
-      transform: scaleX(1);
-    }
-
-    .nav-link-item a.active {
-      color: var(--paper);
-    }
-
-    .nav-admin-link {
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border: 1px solid var(--line);
-      color: var(--acid);
-      text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-
-    .nav-admin-link:hover {
-      background: var(--acid);
-      color: var(--black);
-    }
-
-    .burger-btn {
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-      width: 32px;
-      height: 32px;
-      z-index: 1002;
-    }
-
-    .burger-line {
-      width: 100%;
-      height: 2px;
-      background-color: var(--paper);
-      transition: transform 0.35s var(--ease-reveal), background-color 0.35s;
-    }
-
-    .mobile-menu {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: var(--black);
-      z-index: 1001;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: var(--grid-margin);
-      clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
-      transition: clip-path 600ms var(--ease-wipe);
-      pointer-events: none;
-    }
-
-    .mobile-menu.open {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-      pointer-events: auto;
-    }
-
-    .mobile-menu-links {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .mobile-menu-links li {
-      border-bottom: 1px solid var(--line-soft);
-      padding-bottom: 16px;
-    }
-
-    .mobile-menu-links a {
-      font-size: clamp(3rem, 16vw, 6rem);
-      font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 0.9;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      display: block;
-      color: var(--paper);
-    }
-
-    .mobile-menu-links a:hover {
-      color: var(--acid);
-    }
-
-    .mobile-meta-info {
-      margin-top: 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 0.9rem;
-      color: var(--mute);
-    }
-
-    /* 7. IMAGE & MEDIA TREATMENT */
-    .img-frame {
-      position: relative;
-      overflow: hidden;
-      background-color: var(--moss);
-      display: block;
-    }
-
-    .img-frame img, .img-frame video {
-      width: 100%;
-      height: 112%;
-      object-fit: cover;
-      display: block;
-      filter: grayscale(100%) contrast(1.35) brightness(0.9);
-      transition: filter 0.5s ease, transform 0.5s var(--ease-reveal);
-      transform: translateY(0);
-      will-change: transform, filter;
-    }
-
-    .img-frame::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: var(--acid);
-      mix-blend-mode: multiply;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s var(--ease-reveal);
-    }
-
-    .img-frame:hover::after {
-      opacity: 0.85;
-    }
-
-    .img-frame:hover img {
-      filter: grayscale(100%) contrast(1.5) brightness(1.05) url(#svg-distortion);
-    }
-
-    /* Fallback frame placeholder */
-    .fallback-card {
-      position: relative;
-      background: var(--moss);
-      border: 1px solid var(--line-soft);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 240px;
-      width: 100%;
-    }
-
-    .fallback-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image: repeating-linear-gradient(
-        45deg,
-        var(--line) 0px,
-        var(--line) 1px,
-        transparent 1px,
-        transparent 24px
-      );
-      opacity: 0.35;
-    }
-
-    .fallback-ghost-label {
-      position: relative;
-      font-size: clamp(2.5rem, 8vw, 6rem);
-      font-weight: 900;
-      color: rgba(182, 255, 0, 0.18);
-      text-transform: uppercase;
-      letter-spacing: -0.04em;
-      user-select: none;
-      text-align: center;
-      line-height: 0.85;
-    }
-
-    /* EDITORIAL SECTION HEADERS */
-    .section-eyebrow {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 1px solid var(--line-soft);
-      padding-bottom: 12px;
-      margin-bottom: var(--space-40);
-      font-size: var(--type-label);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mute);
-    }
-
-    .section-eyebrow span:first-child {
-      color: var(--acid);
-    }
-
-    /* GENERAL CONTENT WRAPPER */
-    main {
-      position: relative;
-      z-index: 1;
-      padding-top: var(--nav-height);
-    }
-
-    section {
-      position: relative;
-      padding: var(--space-72) var(--grid-margin);
-    }
-
-    /* 01 HERO SECTION */
-    .hero-section {
-      min-height: calc(100vh - var(--nav-height));
-      padding-top: var(--space-40);
-      padding-bottom: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .hero-top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--line-soft);
-      padding-bottom: 16px;
-      margin-bottom: var(--space-40);
-      font-size: var(--type-label);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .hero-enrolling {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--paper);
-    }
-
-    .hero-enrolling-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--acid);
-      box-shadow: 0 0 10px var(--acid);
-      animation: pulseDot 2s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.5; }
-    }
-
-    .hero-genres {
-      color: var(--mute);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 38vw;
-      gap: var(--grid-gutter);
-      align-items: end;
-      position: relative;
-    }
-
-    .hero-typography {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      z-index: 3;
-    }
-
-    .hero-line-wrap {
-      overflow: hidden;
-      display: block;
-      margin-bottom: -0.15em;
-    }
-
-    .hero-line {
-      font-size: var(--type-mega);
-      font-weight: 900;
-      line-height: 0.8;
-      letter-spacing: -0.055em;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      display: block;
-      will-change: transform;
-      transform: translateY(105%);
-      transition: transform 900ms var(--ease-reveal);
-    }
-
-    .hero-line.outline {
-      color: transparent;
-      -webkit-text-stroke: clamp(1px, 0.2vw, 3px) var(--acid);
-    }
-
-    .hero-line.indent {
-      margin-left: clamp(2vw, 18vw, 24vw);
-    }
-
-    .hero-sub-block {
-      margin-top: var(--space-40);
-      max-width: 44ch;
-      font-size: var(--type-body);
-      color: var(--mute);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-24);
-    }
-
-    .hero-visual {
-      position: relative;
-      height: 85vh;
-      width: 100%;
-      right: calc(-1 * var(--grid-margin));
-      overflow: hidden;
-      border-left: 1px solid var(--line-soft);
-    }
-
-    .hero-visual .img-frame {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* 01 TICKER / MARQUEE */
-    .ticker-bar {
-      width: 100vw;
-      margin-left: calc(-1 * var(--grid-margin));
-      margin-top: var(--space-72);
-      background-color: var(--acid);
-      color: var(--black);
-      padding: 14px 0;
-      overflow: hidden;
-      user-select: none;
-      display: flex;
-    }
-
-    .ticker-track {
-      display: flex;
-      white-space: nowrap;
-      animation: tickerRoll 22s linear infinite;
-    }
-
-    .ticker-track span {
-      font-size: clamp(1.2rem, 2.2vw, 2rem);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: -0.02em;
-      padding: 0 24px;
-      display: inline-flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    @keyframes tickerRoll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
-    /* 02 WHAT WE DO SECTION */
-    .what-section {
-      padding-top: var(--space-120);
-      padding-bottom: var(--space-120);
-    }
-
-    .what-scrub-manifest {
-      margin-bottom: var(--space-72);
-    }
-
-    .what-number {
-      font-size: var(--type-label);
-      color: var(--acid);
-      margin-bottom: var(--space-8);
-      font-weight: 700;
-    }
-
-    .what-title {
-      font-size: var(--type-xl);
-      font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 0.85;
-      text-transform: uppercase;
-      margin-bottom: var(--space-24);
-    }
-
-    .scrub-text {
-      font-size: clamp(1.8rem, 4.5vw, 4.2rem);
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.035em;
-      text-transform: uppercase;
-      max-width: 22ch;
-    }
-
-    .scrub-word {
-      color: rgba(242, 242, 238, 0.18);
-      transition: color 0.2s;
-    }
-
-    .scrub-word.active {
-      color: var(--paper);
-    }
-
-    .what-columns {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--grid-gutter);
-      border-top: 1px solid var(--line-soft);
-      padding-top: var(--space-40);
-    }
-
-    .what-col {
-      border-right: 1px solid var(--line-soft);
-      padding-right: var(--space-24);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 320px;
-    }
-
-    .what-col:last-child {
-      border-right: none;
-    }
-
-    .what-col-num {
-      font-size: var(--type-label);
-      color: var(--acid);
-      font-weight: 700;
-      margin-bottom: var(--space-16);
-    }
-
-    .what-col h3 {
-      font-size: var(--type-l);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: -0.03em;
-      line-height: 0.9;
-      margin-bottom: var(--space-16);
-    }
-
-    .what-col p {
-      font-size: var(--type-body);
-      color: var(--mute);
-      max-width: 32ch;
-      margin-bottom: var(--space-24);
-    }
-
-    .what-col-arrow {
-      font-size: 2rem;
-      color: var(--acid);
-      transition: transform 0.3s;
-    }
-
-    .what-col:hover .what-col-arrow {
-      transform: translate(6px, -6px);
-    }
-
-    /* 03 DANCE STYLES SECTION */
-    .styles-section {
-      padding-top: var(--space-72);
-      padding-bottom: var(--space-120);
-      position: relative;
-    }
-
-    .styles-header {
-      margin-bottom: var(--space-40);
-    }
-
-    .styles-title {
-      font-size: var(--type-xl);
-      font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 0.85;
-      text-transform: uppercase;
-    }
-
-    .styles-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--line-soft);
-    }
-
-    .style-row {
-      position: relative;
-      border-bottom: 1px solid var(--line-soft);
-      padding: clamp(16px, 2.5vw, 36px) 0;
-      display: grid;
-      grid-template-columns: 60px 1fr auto;
-      align-items: baseline;
-      transition: background-color 0.3s, color 0.3s;
-      user-select: none;
-    }
-
-    .style-row::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: var(--acid);
-      transform: scaleY(0);
-      transform-origin: bottom;
-      transition: transform 300ms var(--ease-reveal);
-      z-index: 0;
-    }
-
-    .style-row:hover::before {
-      transform: scaleY(1);
-    }
-
-    .style-row > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .style-row:hover {
-      color: var(--black);
-    }
-
-    .style-row:hover .style-number,
-    .style-row:hover .style-meta {
-      color: var(--black);
-    }
-
-    .style-number {
-      font-size: var(--type-label);
-      font-weight: 700;
-      color: var(--acid);
-      letter-spacing: 0.08em;
-      transition: color 0.2s;
-    }
-
-    .style-name {
-      font-size: var(--type-xxl);
-      font-weight: 900;
-      line-height: 0.8;
-      letter-spacing: -0.055em;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      display: flex;
-    }
-
-    .style-letter {
-      display: inline-block;
-      transition: transform 0.25s var(--ease-reveal);
-    }
-
-    .style-row:hover .style-letter {
-      transform: translateY(-5px);
-    }
-
-    .style-meta {
-      font-size: var(--type-body);
-      color: var(--mute);
-      text-align: right;
-      max-width: 32ch;
-      transition: color 0.2s;
-    }
-
-    /* Floating Image Preview */
-    .style-preview-float {
-      position: fixed;
-      width: 280px;
-      height: 380px;
-      pointer-events: none;
-      z-index: 9980;
-      overflow: hidden;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.85) rotate(0deg);
-      transition: opacity 0.3s, transform 0.2s ease-out;
-      border: 1px solid var(--acid);
-      background-color: var(--moss);
-      display: none;
-    }
-
-    @media (pointer: fine) {
-      .style-preview-float { display: block; }
-    }
-
-    .style-preview-float.active {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
-    .style-preview-float img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: grayscale(100%) contrast(1.4) brightness(0.9);
-    }
-
-    /* 04 THE SCHOOL SECTION */
-    .school-section {
-      padding-top: var(--space-72);
-      padding-bottom: var(--space-120);
-    }
-
-    .school-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: var(--grid-gutter);
-      position: relative;
-      align-items: start;
-    }
-
-    .school-giant-ssd {
-      grid-column: 1 / 8;
-      font-size: clamp(8rem, 28vw, 34rem);
-      font-weight: 900;
-      letter-spacing: -0.08em;
-      line-height: 0.72;
-      font-stretch: 112%;
-      color: transparent;
-      -webkit-text-stroke: clamp(1px, 0.2vw, 2px) rgba(182, 255, 0, 0.22);
-      user-select: none;
-      pointer-events: none;
-      margin-bottom: -0.3em;
-    }
-
-    .school-photo-a {
-      grid-column: 7 / 13;
-      margin-top: -60px;
-      z-index: 2;
-    }
-
-    .school-photo-b {
-      grid-column: 2 / 7;
-      margin-top: -120px;
-      z-index: 3;
-    }
-
-    .school-story {
-      grid-column: 7 / 12;
-      margin-top: var(--space-72);
-      z-index: 4;
-    }
-
-    .school-story h2 {
-      font-size: var(--type-xl);
-      font-weight: 900;
-      letter-spacing: -0.05em;
-      line-height: 0.85;
-      text-transform: uppercase;
-      margin-bottom: var(--space-24);
-    }
-
-    .school-story p {
-      font-size: var(--type-body);
-      color: var(--mute);
-      margin-bottom: var(--space-40);
-      max-width: 44ch;
-    }
-
-    .school-stats {
-      grid-column: 1 / 13;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--grid-gutter);
-      border-top: 1px solid var(--line-soft);
-      padding-top: var(--space-40);
-      margin-top: var(--space-72);
-    }
-
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .stat-number {
-      font-size: clamp(3rem, 8vw, 7rem);
-      font-weight: 900;
-      line-height: 0.85;
-      letter-spacing: -0.05em;
-      color: var(--acid);
-      margin-bottom: 8px;
-    }
-
-    .stat-label {
-      font-size: var(--type-label);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--mute);
-    }
-
-    /* 05 TEACHERS SECTION */
-    .teachers-section {
-      padding-top: var(--space-72);
-      padding-bottom: var(--space-120);
-    }
-
-    .teachers-head {
-      margin-bottom: var(--space-40);
-    }
-
-    .teachers-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: var(--grid-gutter);
-      row-gap: var(--space-72);
-    }
-
-    .teacher-item {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .teacher-item:nth-child(1) { grid-column: 1 / 6; }
-    .teacher-item:nth-child(2) { grid-column: 7 / 13; margin-top: 60px; }
-    .teacher-item:nth-child(3) { grid-column: 2 / 7; margin-top: -20px; }
-    .teacher-item:nth-child(4) { grid-column: 8 / 13; }
-    .teacher-item:nth-child(5) { grid-column: 4 / 10; margin-top: 20px; }
-
-    .teacher-photo-wrap {
-      position: relative;
-      width: 100%;
-      height: 480px;
-    }
-
-    .teacher-photo-wrap .img-frame {
-      width: 100%;
-      height: 100%;
-    }
-
-    .teacher-name-overlap {
-      font-size: clamp(2.5rem, 6vw, 5.5rem);
-      font-weight: 900;
-      letter-spacing: -0.055em;
-      line-height: 0.8;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      margin-top: -24px;
-      position: relative;
-      z-index: 5;
-      text-shadow: 0 4px 16px rgba(0,0,0,0.8);
-    }
-
-    .teacher-styles {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tag-green {
-      display: inline-block;
-      padding: 4px 10px;
-      background-color: var(--line);
-      border: 1px solid var(--acid);
-      color: var(--acid);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .teacher-quote {
-      margin-top: 12px;
-      font-size: var(--type-body);
-      color: var(--mute);
-      font-style: italic;
-      max-width: 38ch;
-    }
-
-    /* 06 SCHEDULE SECTION */
-    .schedule-section {
-      padding-top: var(--space-72);
-      padding-bottom: var(--space-120);
-    }
-
-    .schedule-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: var(--space-40);
-      border-bottom: 1px solid var(--line-soft);
-      padding-bottom: 20px;
-    }
-
-    .schedule-tab-btn {
-      font-size: clamp(1.4rem, 2.8vw, 3rem);
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      text-transform: uppercase;
-      padding: 8px 24px;
-      box-shadow: inset 0 0 0 1px var(--line-soft);
-      color: var(--paper);
-      transition: all 0.25s var(--ease-reveal);
-    }
-
-    .schedule-tab-btn:hover {
-      box-shadow: inset 0 0 0 1px var(--acid);
-      color: var(--acid);
-    }
-
-    .schedule-tab-btn.active {
-      background-color: var(--acid);
-      box-shadow: none;
-      color: var(--black);
-    }
-
-    .schedule-table {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--line-soft);
-    }
-
-    .schedule-row {
-      display: grid;
-      grid-template-columns: 140px 1.5fr 1fr 140px auto;
-      align-items: center;
-      gap: var(--grid-gutter);
-      padding: 24px 0;
-      border-bottom: 1px solid var(--line-soft);
-      transition: background-color 0.2s;
-    }
-
-    .schedule-row:hover {
-      background-color: rgba(182, 255, 0, 0.03);
-    }
-
-    .schedule-time {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--acid);
-      letter-spacing: 0.04em;
-    }
-
-    .schedule-class-name {
-      font-size: clamp(1.2rem, 2vw, 1.8rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    .schedule-teacher-room {
-      font-size: 0.95rem;
-      color: var(--mute);
-    }
-
-    .level-pill {
-      display: inline-block;
-      padding: 4px 12px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border: 1px solid var(--line-soft);
-      color: var(--paper);
-      text-align: center;
-    }
-
-    .level-pill.all-levels {
-      border-color: var(--line);
-      color: var(--acid);
-    }
-
-    .empty-schedule {
-      padding: 60px 0;
-      text-align: center;
-      font-size: 1.4rem;
-      color: var(--mute);
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    /* 07 COMMUNITY SECTION (PINNED HORIZONTAL SCROLL) */
-    .community-section {
-      position: relative;
-      height: 350vh; /* scroll distance for horizontal travel */
-      padding: 0;
-    }
-
-    .community-pin-container {
-      position: sticky;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: var(--space-40) var(--grid-margin);
-    }
-
-    .community-track {
-      position: absolute;
-      top: 15vh;
-      left: var(--grid-margin);
-      height: 70vh;
-      display: flex;
-      align-items: center;
-      gap: clamp(40px, 6vw, 100px);
-      will-change: transform;
-    }
-
-    .community-statement-card {
-      min-width: clamp(320px, 50vw, 750px);
-      flex-shrink: 0;
-    }
-
-    .community-statement-card h2 {
-      font-size: clamp(3rem, 9vw, 9.5rem);
-      font-weight: 900;
-      line-height: 0.82;
-      letter-spacing: -0.055em;
-      font-stretch: 112%;
-      text-transform: uppercase;
-    }
-
-    .community-statement-card h2 span {
-      color: var(--acid);
-    }
-
-    .community-photo-card {
-      min-width: clamp(280px, 32vw, 480px);
-      height: 58vh;
-      flex-shrink: 0;
-    }
-
-    .community-photo-card.wide {
-      min-width: clamp(380px, 46vw, 700px);
-    }
-
-    .community-photo-card .img-frame {
-      width: 100%;
-      height: 100%;
-    }
-
-    .community-quote-card {
-      min-width: clamp(260px, 26vw, 380px);
-      flex-shrink: 0;
-      border-left: 2px solid var(--acid);
-      padding-left: 24px;
-    }
-
-    .community-quote-card p {
-      font-size: clamp(1.2rem, 1.8vw, 1.9rem);
-      font-weight: 700;
-      line-height: 1.25;
-      text-transform: uppercase;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-
-    .community-quote-card small {
-      font-size: 0.8rem;
-      color: var(--acid);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      display: block;
-    }
-
-    .community-progress-bar {
-      width: 100%;
-      height: 2px;
-      background: var(--line-soft);
-      position: relative;
-      margin-bottom: 24px;
-    }
-
-    .community-progress-fill {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 0%;
-      background: var(--acid);
-      transition: width 0.1s linear;
-    }
-
-    /* 08 FINAL CTA & CONTACT */
-    .final-section {
-      padding-top: var(--space-120);
-      padding-bottom: var(--space-72);
-      border-top: 1px solid var(--line-soft);
-    }
-
-    .final-hero-title {
-      font-size: var(--type-xxl);
-      font-weight: 900;
-      letter-spacing: -0.055em;
-      line-height: 0.8;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      margin-bottom: var(--space-72);
-    }
-
-    .final-hero-title span {
-      display: block;
-    }
-
-    .contact-layout {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: clamp(40px, 7vw, 120px);
-    }
-
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 36px;
-    }
-
-    .form-group {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .form-group label {
-      font-size: var(--type-label);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mute);
-      margin-bottom: 8px;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      font-size: clamp(1.1rem, 1.8vw, 1.5rem);
-      font-weight: 700;
-      color: var(--paper);
-      padding: 12px 0;
-      border-bottom: 1px solid var(--line-soft);
-      transition: border-color 0.3s;
-    }
-
-    .form-group select option {
-      background: var(--ink);
-      color: var(--paper);
-    }
-
-    .form-group textarea {
-      resize: vertical;
-      min-height: 90px;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--acid);
-    }
-
-    .contact-meta-pane {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .contact-detail-list {
-      display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
-
-    .contact-detail-item h4 {
-      font-size: var(--type-label);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--acid);
-      margin-bottom: 6px;
-    }
-
-    .contact-detail-item a,
-    .contact-detail-item p {
-      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
-      font-weight: 700;
-      color: var(--paper);
-    }
-
-    .contact-detail-item a:hover {
-      color: var(--acid);
-    }
-
-    /* GIANT FOOTER WORDMARK */
-    .site-footer {
-      border-top: 1px solid var(--line-soft);
-      padding: var(--space-72) var(--grid-margin) var(--space-40);
-      overflow: hidden;
-    }
-
-    .footer-wordmark {
-      font-size: clamp(4.5rem, 19.5vw, 24rem);
-      font-weight: 900;
-      letter-spacing: -0.06em;
-      line-height: 0.78;
-      font-stretch: 112%;
-      text-transform: uppercase;
-      color: rgba(242, 242, 238, 0.08);
-      white-space: nowrap;
-      user-select: none;
-      margin-bottom: 32px;
-      display: block;
-      transition: color 0.4s;
-    }
-
-    .footer-wordmark:hover {
-      color: var(--acid);
-    }
-
-    .footer-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: var(--type-label);
-      color: var(--mute);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    /* FORM SUBMISSION NOTIFICATION */
-    .form-status {
-      padding: 16px;
-      background: var(--moss);
-      border: 1px solid var(--acid);
-      color: var(--paper);
-      font-size: 0.95rem;
-      font-weight: 700;
-      display: none;
-    }
-
-    .form-status.active {
-      display: block;
-    }
-
-    /* 9. RESPONSIVE BREAKPOINTS */
-    @media (max-width: 1000px) {
-      .nav-links, .nav-admin-link {
-        display: none;
-      }
-      .burger-btn {
-        display: flex;
-      }
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-      .hero-visual {
-        right: 0;
-        width: 100%;
-        height: 55vh;
-        margin-top: var(--space-40);
-      }
-      .what-columns {
-        grid-template-columns: 1fr;
-        gap: var(--space-40);
-      }
-      .what-col {
-        border-right: none;
-        border-bottom: 1px solid var(--line-soft);
-        padding-bottom: var(--space-24);
-        min-height: auto;
-      }
-      .style-row {
-        grid-template-columns: 40px 1fr;
-      }
-      .style-meta {
-        grid-column: 2;
-        text-align: left;
-        margin-top: 12px;
-      }
-      .school-giant-ssd {
-        grid-column: 1 / 13;
-      }
-      .school-photo-a {
-        grid-column: 1 / 13;
-        margin-top: 0;
-      }
-      .school-photo-b {
-        grid-column: 1 / 11;
-        margin-top: -40px;
-      }
-      .school-story {
-        grid-column: 1 / 13;
-        margin-top: var(--space-40);
-      }
-      .school-stats {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-      .teacher-item:nth-child(n) {
-        grid-column: 1 / 13;
-        margin-top: 0;
-      }
-      .teacher-photo-wrap {
-        height: 420px;
-      }
-      .schedule-row {
-        grid-template-columns: 1fr auto;
-        row-gap: 8px;
-      }
-      .schedule-teacher-room {
-        grid-column: 1 / 2;
-      }
-      .schedule-row .btn {
-        grid-column: 2 / 3;
-      }
-      .contact-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      :root {
-        --grid-margin: 16px;
-      }
-      .btn {
-        width: 100%;
-      }
-      .hero-line.indent {
-        margin-left: 0;
-      }
-      .schedule-row {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-      .schedule-row .btn {
-        width: 100%;
-      }
-      .footer-bottom {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-      }
-    }
-
-    /* REDUCED MOTION PREFERENCES */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .bg-grain { display: none; }
-      .wipe-curtain { display: none; }
-      .hero-line { transform: none !important; }
-      .community-section { height: auto; }
-      .community-pin-container { position: relative; height: auto; padding: var(--space-40) var(--grid-margin); }
-      .community-track { position: relative; top: 0; left: 0; height: auto; flex-direction: column; }
-      .community-statement-card, .community-photo-card, .community-quote-card { min-width: 100%; height: auto; }
+    /* ============================================================
+       SOLID — BREAK THE ORDINARY (redesign v3)
+       Tokens: Obsidian / Electric lime / Bone / Concrete.
+       Syne ExtraBold display · DM Sans body · IBM Plex Mono labels.
+       Engine hooks (classes/IDs used by the site script) preserved.
+       ============================================================ */
+    :root{
+      --obsidian:#080808; --lime:#C5FF35; --bone:#F5F3ED; --concrete:#777777;
+      --ink-2:#111110; --line:rgba(245,243,237,.16); --line-dark:rgba(8,8,8,.16);
+      --font-display:'Syne',sans-serif; --font-body:'DM Sans',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+      --mega:clamp(4rem,15.5vw,15rem); --xxl:clamp(2.8rem,8vw,7.5rem); --xl:clamp(2.1rem,5vw,4.4rem);
+      --body:clamp(1rem,1.25vw,1.18rem); --mx:clamp(18px,4.5vw,56px);
+      --ease:cubic-bezier(.19,1,.22,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+    html{background:var(--obsidian);scroll-behavior:smooth}
+    body{font-family:var(--font-body);background:var(--obsidian);color:var(--bone);line-height:1.55;overflow-x:hidden}
+    ::selection{background:var(--lime);color:var(--obsidian)}
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font-family:inherit}
+    img{display:block;max-width:100%}
+    :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .mono{font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:500}
+
+    /* ---------- intro curtain (engine hook) ---------- */
+    #wipeCurtain{position:fixed;inset:0;z-index:400;background:var(--obsidian);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transform:translateY(0);transition:transform .9s var(--ease) .95s;pointer-events:none}
+    #wipeCurtain.loaded{transform:translateY(-101%)}
+    #wipeCurtain.wipe-down{transform:translateY(0);transition:transform .5s var(--ease) 0s}
+    .intro-word{font-family:var(--font-display);font-weight:800;font-size:clamp(3rem,11vw,8rem);letter-spacing:.02em;color:var(--bone);line-height:1;animation:introUp .8s var(--ease) both}
+    .intro-word span{color:var(--lime)}
+    .intro-line{height:4px;width:min(420px,70vw);background:var(--lime);transform-origin:left;animation:introLine .9s var(--ease) .15s both}
+    .intro-sub{font-family:var(--font-mono);color:var(--concrete);letter-spacing:.3em;font-size:.7rem;text-transform:uppercase;animation:introUp .8s var(--ease) .25s both}
+    @keyframes introUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+    @keyframes introLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+    /* ---------- cursor (engine hooks) ---------- */
+    #cursorDot,#cursorRing{position:fixed;top:0;left:0;pointer-events:none;z-index:390;border-radius:50%}
+    #cursorDot{width:6px;height:6px;background:var(--lime);margin:-3px 0 0 -3px}
+    #cursorRing{width:36px;height:36px;border:1.5px solid rgba(197,255,53,.85);margin:-18px 0 0 -18px;display:flex;align-items:center;justify-content:center;transition:width .25s,height .25s,margin .25s,background .25s,border-color .25s}
+    #cursorRing.active-link{width:72px;height:72px;margin:-36px 0 0 -36px;background:var(--lime);border-color:var(--lime)}
+    #cursorLabel{font-family:var(--font-mono);font-size:.55rem;font-weight:600;letter-spacing:.1em;color:var(--obsidian);opacity:0}
+    #cursorRing.active-link #cursorLabel{opacity:1}
+    @media(hover:none),(pointer:coarse){#cursorDot,#cursorRing{display:none}}
+
+    /* ---------- scroll progress (GSAP layer) ---------- */
+    #gxProgress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--lime);transform:scaleX(0);transform-origin:left;z-index:350}
+
+    /* ---------- nav ---------- */
+    .site-nav{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--mx);mix-blend-mode:difference;color:#fff}
+    .nav-logo{font-family:var(--font-display);font-weight:800;font-size:1.3rem;letter-spacing:.03em}
+    .nav-logo span{color:var(--lime)}
+    .nav-links{display:flex;gap:26px;list-style:none}
+    .nav-link-item a{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;padding:6px 2px;border-bottom:2px solid transparent}
+    .nav-link-item a:hover,.nav-link-item a.active{border-color:var(--lime)}
+    #burgerBtn{display:none;background:none;border:1.5px solid #fff;border-radius:50%;width:44px;height:44px;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+    #burgerBtn span{display:block;width:18px;height:2px;background:#fff;transition:transform .3s}
+    #mobileMenu{position:fixed;inset:0;z-index:290;background:var(--lime);color:var(--obsidian);padding:110px var(--mx) 36px;display:flex;flex-direction:column;gap:4px;transform:translateY(-102%);transition:transform .55s var(--ease)}
+    #mobileMenu.open{transform:translateY(0)}
+    .mobile-nav-link{font-family:var(--font-display);font-weight:800;font-size:clamp(2.2rem,10vw,3.4rem);text-transform:uppercase;line-height:1.12}
+    .mobile-menu-meta{margin-top:auto;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;display:grid;gap:5px}
+    @media(max-width:920px){.nav-links,.site-nav .btn{display:none}#burgerBtn{display:flex}}
+
+    /* ---------- buttons ---------- */
+    .btn{position:relative;display:inline-flex;align-items:center;gap:12px;background:var(--lime);color:var(--obsidian);font-weight:700;letter-spacing:.02em;padding:16px 30px;border:none;border-radius:999px;cursor:pointer;font-size:.98rem;text-transform:uppercase;transition:background .25s,color .25s,transform .2s;overflow:hidden}
+    .btn:hover{background:var(--bone)}
+    .btn .btn-wipe{display:none}
+    .btn-arrow{transition:transform .25s}
+    .btn:hover .btn-arrow{transform:translateX(4px)}
+    .btn-ghost{background:transparent;color:inherit;border:1.5px solid currentColor;padding:11px 22px;font-size:.82rem}
+    .btn-ghost:hover{background:var(--lime);color:var(--obsidian);border-color:var(--lime)}
+    .btn-xl{font-size:1.05rem;padding:19px 36px;width:100%;justify-content:center}
+
+    /* ---------- shared ---------- */
+    .section-pad{padding:clamp(80px,11vw,150px) var(--mx)}
+    .section-eyebrow{display:flex;justify-content:space-between;gap:16px;margin-bottom:30px}
+    .section-eyebrow .mono{color:var(--concrete)}
+    .section-eyebrow .mono b{color:var(--lime);font-weight:600}
+    .dark-sec{background:var(--obsidian);color:var(--bone)}
+    .light-sec{background:var(--bone);color:var(--obsidian)}
+    .light-sec .section-eyebrow .mono b{color:var(--obsidian)}
+    .styles-title,.what-title{font-family:var(--font-display);font-weight:800;font-size:var(--xxl);line-height:.96;text-transform:uppercase;letter-spacing:-.01em}
+    .img-frame{overflow:hidden;background:var(--ink-2)}
+    .img-frame img{width:100%;height:100%;object-fit:cover}
+    .fallback-card{height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#181818,#0a0a0a)}
+    .fallback-ghost-label{font-family:var(--font-display);font-weight:800;color:var(--lime);font-size:1.8rem;letter-spacing:.05em}
+
+    /* ---------- hero ---------- */
+    .hero-section{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px var(--mx) 0;position:relative;overflow:hidden;background:var(--obsidian)}
+    .hero-ghost{position:absolute;right:-2vw;top:6vh;font-family:var(--font-display);font-weight:800;font-size:26vw;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(245,243,237,.13);pointer-events:none;user-select:none}
+    .hero-top-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:26px;position:relative;z-index:2}
+    .hero-enrolling{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--line);padding:9px 15px;border-radius:999px}
+    .hero-enrolling-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);animation:pulse 1.8s infinite}
+    @keyframes pulse{50%{opacity:.35}}
+    .hero-genres{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--concrete)}
+    .hero-genres b{color:var(--lime);font-weight:500}
+    .hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:end;position:relative;z-index:2}
+    .hero-typography{grid-column:1/10}
+    .hero-visual{grid-column:10/13;margin-bottom:-6vh}
+    .hero-line-wrap{overflow:hidden}
+    .hero-line{display:block;font-family:var(--font-display);font-weight:800;font-size:var(--mega);line-height:.9;text-transform:uppercase;transform:translateY(112%);transition:transform 1s var(--ease)}
+    .hero-line-wrap:nth-child(2) .hero-line{transition-delay:.09s}
+    .hero-line-wrap:nth-child(3) .hero-line{transition-delay:.18s}
+    .hero-line.outline{color:transparent;-webkit-text-stroke:2.5px var(--bone)}
+    .hero-line.indent{color:var(--lime);margin-left:1.1em}
+    .hero-sub-block{margin:34px 0 54px;max-width:480px}
+    .hero-sub-block p{font-size:var(--body);color:#CFCBC2;margin-bottom:26px}
+    .hero-visual .img-frame{aspect-ratio:3/4.1;border-radius:200px 200px 0 0}
+    .hero-visual img{filter:saturate(1.05) contrast(1.05)}
+    .hero-caption{display:flex;justify-content:space-between;margin-top:12px;color:var(--concrete)}
+    .hero-strip{border-top:1px solid var(--line);margin-top:44px;padding:16px 0 20px;display:flex;flex-wrap:wrap;gap:10px 34px;position:relative;z-index:2}
+    .hero-strip .mono{color:var(--concrete)} .hero-strip .mono b{color:var(--bone);font-weight:600}
+    @media(max-width:920px){.hero-typography{grid-column:1/13}.hero-visual{display:none}}
+
+    /* ---------- manifesto ---------- */
+    .what-section{background:var(--bone);color:var(--obsidian)}
+    .what-title{margin-bottom:34px}
+    .what-title .out{color:transparent;-webkit-text-stroke:2px var(--obsidian)}
+    #scrubManifesto{font-family:var(--font-display);font-weight:700;font-size:clamp(1.5rem,3.2vw,2.6rem);line-height:1.28;max-width:1000px;margin-bottom:64px;text-transform:uppercase}
+    .scrub-word{opacity:.14;transition:opacity .35s}
+    .scrub-word.active{opacity:1}
+    .pillars{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .pillar{border-top:3px solid var(--obsidian);padding-top:20px}
+    .pillar:nth-child(1){grid-column:1/5}.pillar:nth-child(2){grid-column:5/9;margin-top:44px}.pillar:nth-child(3){grid-column:9/13;margin-top:88px}
+    .pillar .num{font-family:var(--font-mono);color:var(--concrete);font-size:.8rem;letter-spacing:.14em}
+    .pillar h3{font-family:var(--font-display);font-weight:800;font-size:1.9rem;text-transform:uppercase;margin:10px 0}
+    .pillar p{color:#3d3d3a;max-width:300px}
+    .pillar .arr{font-size:1.6rem;margin-top:14px;color:var(--obsidian)}
+    @media(max-width:820px){.pillar{grid-column:1/13!important;margin-top:0!important}}
+
+    /* ---------- styles ---------- */
+    .styles-section{background:var(--obsidian)}
+    .styles-header{margin-bottom:20px}
+    .styles-title .out{color:transparent;-webkit-text-stroke:2px var(--bone)}
+    .styles-list{border-top:1px solid var(--line)}
+    .style-row{display:grid;grid-template-columns:64px 1fr 1.1fr 40px;gap:18px;align-items:center;padding:26px 8px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s,color .25s,padding .25s;position:relative}
+    .style-row:hover{background:var(--lime);color:var(--obsidian);padding-left:20px}
+    .style-number{font-family:var(--font-mono);color:var(--concrete);font-size:.85rem}
+    .style-row:hover .style-number{color:var(--obsidian)}
+    .style-name{font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,5.6vw,4.6rem);line-height:1;text-transform:uppercase}
+    .style-letter{display:inline-block;transition:transform .3s}
+    .style-row:hover .style-letter{transform:translateY(-3px)}
+    .style-meta{color:var(--concrete);max-width:430px;font-size:.98rem}
+    .style-row:hover .style-meta{color:#242422}
+    .style-row::after{content:"→";font-size:1.5rem;opacity:0;transition:opacity .2s}
+    .style-row:hover::after{opacity:1}
+    #stylePreviewFloat{position:fixed;width:240px;height:300px;z-index:250;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+    #stylePreviewFloat.active{opacity:1}
+    #stylePreviewFloat img{width:100%;height:100%;object-fit:cover}
+    @media(max-width:760px){.style-row{grid-template-columns:40px 1fr}.style-meta{grid-column:2}}
+
+    /* ---------- teachers ---------- */
+    .teachers-section{background:var(--obsidian);border-top:1px solid var(--line)}
+    .teachers-head{margin-bottom:44px}
+    .teachers-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px}
+    .teacher-item{grid-column:span 4;border-top:3px solid var(--bone);padding-top:16px}
+    .teacher-item:nth-child(3n+2){margin-top:52px}
+    .teacher-item:nth-child(3n+3){margin-top:104px}
+    .teacher-photo-wrap{aspect-ratio:4/4.6;overflow:hidden;margin-bottom:18px;background:var(--ink-2)}
+    .teacher-photo-wrap .img-frame{height:100%}
+    .teacher-photo-wrap img{height:100%;transition:transform .8s var(--ease)}
+    .teacher-item:hover .teacher-photo-wrap img{transform:scale(1.06)}
+    .teacher-name-overlap{font-family:var(--font-display);font-weight:800;font-size:1.55rem;text-transform:uppercase;line-height:1.05;margin-bottom:12px}
+    .teacher-styles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .tag-green{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--lime);color:var(--lime);padding:5px 10px;border-radius:999px}
+    .teacher-quote{color:var(--concrete);font-size:1rem;max-width:300px}
+    @media(max-width:920px){.teacher-item{grid-column:span 6;margin-top:0!important}}
+    @media(max-width:560px){.teacher-item{grid-column:span 12}}
+
+    /* ---------- studio ---------- */
+    .school-section{background:var(--bone);color:var(--obsidian)}
+    .school-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px;align-items:start}
+    .school-giant-ssd{grid-column:1/13;font-family:var(--font-display);font-weight:800;font-size:clamp(6rem,20vw,19rem);line-height:.8;color:transparent;-webkit-text-stroke:2px rgba(8,8,8,.25);text-align:right;user-select:none;margin-bottom:10px}
+    .school-photo-a{grid-column:1/6;aspect-ratio:4/5}
+    .school-photo-b{grid-column:6/10;aspect-ratio:4/5;margin-top:12vh}
+    .school-story{grid-column:10/13;margin-top:20vh}
+    .school-story h2{font-family:var(--font-display);font-weight:800;font-size:var(--xl);line-height:.98;text-transform:uppercase;margin-bottom:20px}
+    .school-story p{color:#3d3d3a;margin-bottom:28px}
+    .school-story .btn{background:var(--obsidian);color:var(--lime)}
+    .school-story .btn:hover{background:var(--lime);color:var(--obsidian)}
+    .school-stats{grid-column:1/13;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px;margin-top:56px}
+    .stat-item{border-top:3px solid var(--obsidian);padding-top:16px}
+    .stat-number{font-family:var(--font-display);font-weight:800;font-size:3.6rem;line-height:1}
+    .stat-label{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--concrete);margin-top:8px}
+    @media(max-width:920px){.school-photo-a,.school-photo-b,.school-story{grid-column:1/13;margin-top:0}}
+
+    /* ---------- schedule ---------- */
+    .schedule-section{background:var(--obsidian);border-top:1px solid var(--line)}
+    .schedule-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:36px 0 8px}
+    .schedule-tab-btn{background:none;border:1px solid var(--line);color:var(--bone);border-radius:999px;padding:11px 20px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s}
+    .schedule-tab-btn:hover{border-color:var(--lime);color:var(--lime)}
+    .schedule-tab-btn.active{background:var(--lime);color:var(--obsidian);border-color:var(--lime)}
+    .schedule-table{border-top:1px solid var(--line)}
+    .schedule-row{display:grid;grid-template-columns:170px 1.5fr 1fr auto auto;gap:18px;align-items:center;padding:22px 6px;border-bottom:1px solid var(--line);transition:background .2s}
+    .schedule-row:hover{background:#101010}
+    .schedule-time{font-family:var(--font-mono);color:var(--lime);font-size:.9rem}
+    .schedule-class-name{font-family:var(--font-display);font-weight:700;font-size:1.2rem;text-transform:uppercase}
+    .schedule-teacher-room{color:var(--concrete)}
+    .level-pill{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--concrete);color:var(--bone);padding:6px 11px;border-radius:999px;white-space:nowrap}
+    .level-pill.all-levels{border-color:var(--lime);color:var(--lime)}
+    .empty-schedule{padding:30px 6px;color:var(--concrete);font-size:1.05rem;border-bottom:1px solid var(--line)}
+    @media(max-width:860px){.schedule-row{grid-template-columns:1fr auto}.schedule-time,.schedule-teacher-room{grid-column:1}}
+
+    /* ---------- community (engine pinned horizontal) ---------- */
+    .community-section{background:#0d0d0c;height:320vh}
+    .community-pin-container{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:96px var(--mx) 36px;overflow:hidden}
+    .community-track{display:flex;gap:22px;align-items:stretch;margin-top:30px;will-change:transform}
+    .community-statement-card{min-width:min(80vw,580px);display:flex;align-items:center}
+    .community-statement-card h2{font-family:var(--font-display);font-weight:800;font-size:var(--xxl);line-height:.96;text-transform:uppercase}
+    .community-statement-card h2 span{color:var(--lime)}
+    .community-photo-card{min-width:min(72vw,430px);height:54vh}
+    .community-photo-card.wide{min-width:min(88vw,640px)}
+    .community-quote-card{min-width:min(72vw,370px);background:var(--lime);color:var(--obsidian);padding:30px;display:flex;flex-direction:column;justify-content:space-between}
+    .community-quote-card p{font-family:var(--font-display);font-weight:700;font-size:1.55rem;line-height:1.22;text-transform:uppercase}
+    .community-quote-card small{font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;font-size:.68rem}
+    .community-progress-bar{height:2px;background:var(--line);margin-top:34px}
+    .community-progress-fill{height:100%;width:0;background:var(--lime)}
+
+    /* ---------- final ---------- */
+    .final-section{background:var(--lime);color:var(--obsidian)}
+    .final-section .section-eyebrow .mono{color:#3a4a12}
+    .final-section .section-eyebrow .mono b{color:var(--obsidian)}
+    .final-hero-title{font-family:var(--font-display);font-weight:800;font-size:var(--xxl);line-height:.94;text-transform:uppercase;margin-bottom:48px}
+    .final-hero-title span{display:block}
+    .final-hero-title span:last-child{color:transparent;-webkit-text-stroke:2.5px var(--obsidian)}
+    .contact-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(26px,4vw,60px);align-items:start}
+    .contact-form{background:var(--bone);padding:clamp(24px,3.4vw,40px);display:grid;gap:18px;border:2px solid var(--obsidian)}
+    .form-group{display:grid;gap:8px}
+    .form-group label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+    .form-group input,.form-group select,.form-group textarea{border:1.5px solid var(--obsidian);background:#fff;padding:14px 15px;font-size:1rem;width:100%;border-radius:0;color:var(--obsidian)}
+    .form-group textarea{min-height:104px;resize:vertical}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:2px solid var(--obsidian);outline-offset:1px}
+    .contact-form .btn{background:var(--obsidian);color:var(--lime)}
+    .contact-form .btn:hover{background:#222}
+    .form-status{display:none;border:1.5px solid var(--obsidian);padding:14px 16px;font-weight:600;background:#fff}
+    .form-status.active{display:block}
+    .contact-detail-list{display:grid;gap:0}
+    .contact-detail-item{border-top:2px solid var(--obsidian);padding:18px 0}
+    .contact-detail-item h4{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;color:#3a4a12}
+    .contact-detail-item a,.contact-detail-item p{font-family:var(--font-display);font-weight:700;font-size:1.25rem;word-break:break-word}
+    .contact-detail-item a:hover{text-decoration:underline}
+    @media(max-width:860px){.contact-layout{grid-template-columns:1fr}}
+
+    /* ---------- footer ---------- */
+    .site-footer{background:var(--obsidian);padding:60px var(--mx) 28px;border-top:1px solid var(--line)}
+    .footer-wordmark{font-family:var(--font-display);font-weight:800;font-size:clamp(2.6rem,10vw,9rem);line-height:.92;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(245,243,237,.5);margin-bottom:34px}
+    .footer-bottom{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--concrete)}
+
+    @media(prefers-reduced-motion:reduce){
+      .hero-enrolling-dot{animation:none}
+      .hero-line{transition:none;transform:none!important}
+      #wipeCurtain{transition:none}
+      html{scroll-behavior:auto}
     }
   </style>
 </head>
-
 <body>
-  <!-- SVG FILTERS -->
-  <svg style="display: none;" width="0" height="0">
-    <filter id="svg-distortion">
-      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.95" numOctaves="2" result="warp" />
-      <feDisplacementMap xChannelSelector="R" yChannelSelector="G" scale="28" in="SourceGraphic" in2="warp" />
-    </filter>
-  </svg>
+  <div id="gxProgress" aria-hidden="true"></div>
 
-  <!-- 3. FIXED BACKGROUND LAYERS -->
-  <div class="bg-canvas" aria-hidden="true">
-    <div class="bg-wash-1"></div>
-    <div class="bg-wash-2"></div>
-    <div class="bg-grid"></div>
-    <div class="bg-grain"></div>
+  <!-- INTRO (engine curtain hook) -->
+  <div id="wipeCurtain" aria-hidden="true">
+    <div class="intro-word">SOLID<span>.</span></div>
+    <div class="intro-line"></div>
+    <div class="intro-sub">Break the ordinary — Sfax</div>
   </div>
 
-  <!-- LOAD CURTAIN WIPE -->
-  <div class="wipe-curtain" id="wipeCurtain" aria-hidden="true">
-    <div class="wipe-curtain-word">SOLID</div>
-  </div>
+  <div id="cursorDot" aria-hidden="true"></div>
+  <div id="cursorRing" aria-hidden="true"><span id="cursorLabel"></span></div>
 
-  <!-- CUSTOM POINTER (FINE DEVICES) -->
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"><span id="cursorLabel">VIEW</span></div>
-
-  <!-- FLOATING IMAGE PREVIEW (DANCE STYLES) -->
-  <div class="style-preview-float" id="stylePreviewFloat" aria-hidden="true">
-    <img id="stylePreviewImg" src="" alt="Style preview">
-  </div>
-
-  <!-- 6. NAVIGATION -->
   <header class="site-nav">
-    <a href="#" class="nav-brand" aria-label="Solid School Dance Home">
-      <div class="nav-diamond"></div>
-      <div class="nav-brand-text">
-        <span>SOLID SCHOOL</span>
-        <span>DANCE</span>
-      </div>
-    </a>
-
+    <a class="nav-logo" href="#hero">SOLID<span>.</span></a>
     <ul class="nav-links">
-      <li class="nav-link-item"><a href="#classes" data-nav="classes">CLASSES</a></li>
-      <li class="nav-link-item"><a href="#about" data-nav="about">ABOUT</a></li>
-      <li class="nav-link-item"><a href="#teachers" data-nav="teachers">TEACHERS</a></li>
-      <li class="nav-link-item"><a href="#schedule" data-nav="schedule">SCHEDULE</a></li>
-      <li class="nav-link-item"><a href="#contact" data-nav="contact">CONTACT</a></li>
-      <li><a href="/admin" class="nav-admin-link" data-cursor-label="ADMIN">OPERATIONS</a></li>
+      <li class="nav-link-item"><a href="#about">Manifeste</a></li>
+      <li class="nav-link-item"><a href="#classes">Styles</a></li>
+      <li class="nav-link-item"><a href="#teachers">Professeurs</a></li>
+      <li class="nav-link-item"><a href="#schedule">Planning</a></li>
+      <li class="nav-link-item"><a href="#community">Crew</a></li>
+      <li class="nav-link-item"><a href="#contact">Contact</a></li>
     </ul>
-
-    <button class="burger-btn" id="burgerBtn" aria-label="Open mobile navigation" aria-expanded="false">
-      <span class="burger-line"></span>
-      <span class="burger-line"></span>
-    </button>
+    <a href="#contact" class="btn btn-ghost magnetic-btn" data-cursor-label="GO"><span class="btn-wipe"></span><span class="btn-text">S'inscrire <span class="btn-arrow">→</span></span></a>
+    <button id="burgerBtn" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
   </header>
 
-  <!-- MOBILE FULLSCREEN MENU -->
-  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-    <ul class="mobile-menu-links">
-      <li><a href="#classes" class="mobile-nav-link">CLASSES</a></li>
-      <li><a href="#about" class="mobile-nav-link">ABOUT</a></li>
-      <li><a href="#teachers" class="mobile-nav-link">TEACHERS</a></li>
-      <li><a href="#schedule" class="mobile-nav-link">SCHEDULE</a></li>
-      <li><a href="#contact" class="mobile-nav-link">CONTACT</a></li>
-      <li><a href="/admin" class="mobile-nav-link" style="color: var(--acid);">ADMIN</a></li>
-    </ul>
-    <div class="mobile-meta-info">
-      <p id="mobileAddressDisplay">Sfax, Tunisia</p>
-      <p id="mobilePhoneDisplay">+216 55 939 535</p>
-      <p id="mobileInstagramDisplay">@solide_dance</p>
+  <div id="mobileMenu" aria-hidden="true">
+    <a class="mobile-nav-link" href="#about">Manifeste</a>
+    <a class="mobile-nav-link" href="#classes">Styles</a>
+    <a class="mobile-nav-link" href="#teachers">Professeurs</a>
+    <a class="mobile-nav-link" href="#schedule">Planning</a>
+    <a class="mobile-nav-link" href="#community">Crew</a>
+    <a class="mobile-nav-link" href="#contact">S'inscrire</a>
+    <div class="mobile-menu-meta">
+      <span id="mobilePhoneDisplay"></span>
+      <span id="mobileAddressDisplay"></span>
+      <span id="mobileInstagramDisplay"></span>
     </div>
   </div>
 
-  <!-- MAIN EDITORIAL CONTENT -->
   <main>
-    <!-- 01 HERO SECTION -->
-    <section class="hero-section" id="hero" aria-label="Solid Dance School Hero">
-      <div>
-        <div class="hero-top-meta">
-          <div class="hero-enrolling">
-            <span class="hero-enrolling-dot"></span>
-            <span>Now enrolling 2026/2027</span>
+    <!-- 02 HERO -->
+    <section class="hero-section" id="hero" aria-label="Solid Dance School — Hero">
+      <div class="hero-ghost" aria-hidden="true">SSD</div>
+      <div class="hero-top-meta">
+        <div class="hero-enrolling"><span class="hero-enrolling-dot"></span><span>Inscriptions ouvertes</span></div>
+        <div class="hero-genres">Hip hop <b>/</b> House <b>/</b> Breaking <b>/</b> Contemporary <b>/</b> Jazz <b>/</b> K-pop <b>/</b> Afro <b>/</b> Heels</div>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-typography">
+          <div class="hero-line-wrap"><span class="hero-line">SOLID</span></div>
+          <div class="hero-line-wrap"><span class="hero-line outline">SCHOOL</span></div>
+          <div class="hero-line-wrap"><span class="hero-line indent">DANCE</span></div>
+          <div class="hero-sub-block">
+            <p>Break the ordinary. Move your way. Une école de danse à Sfax — technique brute, présence scénique, zéro compromis.</p>
+            <a href="#contact" class="btn magnetic-btn" data-cursor-label="START"><span class="btn-wipe"></span><span class="btn-text">Réserver un cours d'essai <span class="btn-arrow">→</span></span></a>
           </div>
-          <div class="hero-genres">Hip hop / House / Breaking / Contemporary / Jazz / K-pop / Afro / Heels</div>
         </div>
-
-        <div class="hero-grid">
-          <div class="hero-typography">
-            <div class="hero-line-wrap"><span class="hero-line">SOLID</span></div>
-            <div class="hero-line-wrap"><span class="hero-line outline">SCHOOL</span></div>
-            <div class="hero-line-wrap"><span class="hero-line indent">DANCE</span></div>
-
-            <div class="hero-sub-block">
-              <p>A contemporary dance institution and collective for raw technique, stage presence, and unapologetic rhythm. Built on the floor.</p>
-              <div>
-                <a href="#contact" class="btn magnetic-btn" data-cursor-label="JOIN">
-                  <span class="btn-wipe"></span>
-                  <span class="btn-text">JOIN A CLASS <span class="btn-arrow">→</span></span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div class="hero-visual">
-            <figure class="img-frame" style="height: 100%;">
-              <img src="/assets/images/hero/hero-dancer-bleed.svg" alt="Dancer performing contemporary freeze" loading="eager" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghostlabel\'>SOLID</div></div>';">
-            </figure>
-          </div>
+        <div class="hero-visual">
+          <figure class="img-frame"><img src="/assets/images/hero/hero-dancer-bleed.svg" alt="Danseur en freeze contemporain"></figure>
+          <div class="hero-caption"><span class="mono">Sfax — Tunisie</span><span class="mono">Est. floor</span></div>
         </div>
       </div>
-
-      <!-- ACID TICKER -->
-      <div class="ticker-bar" aria-hidden="true">
-        <div class="ticker-track">
-          <span>Move your body ✕ Dance without limits ✕ Train hard ✕ Own the floor ✕</span>
-          <span>Move your body ✕ Dance without limits ✕ Train hard ✕ Own the floor ✕</span>
-          <span>Move your body ✕ Dance without limits ✕ Train hard ✕ Own the floor ✕</span>
-          <span>Move your body ✕ Dance without limits ✕ Train hard ✕ Own the floor ✕</span>
-        </div>
+      <div class="hero-strip">
+        <span class="mono"><b>08</b> styles</span>
+        <span class="mono"><b>05</b> professeurs</span>
+        <span class="mono"><b>06</b> jours / semaine</span>
+        <span class="mono"><b>01</b> crew</span>
       </div>
     </section>
 
-    <!-- 02 WHAT WE DO -->
-    <section class="what-section" id="about" aria-labelledby="what-title-id">
-      <div class="section-eyebrow">
-        <span>02 / WHAT WE DO</span>
-        <span>PRACTICE & PHILOSOPHY</span>
-      </div>
-
-      <div class="what-scrub-manifest">
-        <div class="what-number">01 / MANIFESTO</div>
-        <h2 class="what-title" id="what-title-id">A BODY<br>OF WORK.</h2>
-        <p class="scrub-text" id="scrubManifesto">
-          A studio for bodies, rhythm and fearless expression. Find your line, build your presence, and move with intent.
-        </p>
-      </div>
-
-      <div class="what-columns">
-        <div class="what-col">
-          <div>
-            <div class="what-col-num">01 / TRAIN</div>
-            <h3>Train</h3>
-            <p>Rigorous anatomical conditioning, speed drills, isolation technique, and raw stamina.</p>
-          </div>
-          <div class="what-col-arrow">↘</div>
-        </div>
-        <div class="what-col">
-          <div>
-            <div class="what-col-num">02 / CREATE</div>
-            <h3>Create</h3>
-            <p>Choreographic labs, improvisation jams, cyphers, and cross-genre stage compositions.</p>
-          </div>
-          <div class="what-col-arrow">↘</div>
-        </div>
-        <div class="what-col">
-          <div>
-            <div class="what-col-num">03 / PERFORM</div>
-            <h3>Perform</h3>
-            <p>Main-stage showcases, national battles, video shoots, and underground battle nights.</p>
-          </div>
-          <div class="what-col-arrow">↘</div>
-        </div>
+    <!-- 03 PHILOSOPHY -->
+    <section class="what-section light-sec section-pad" id="about" aria-labelledby="what-title-id">
+      <div class="section-eyebrow"><span class="mono"><b>01</b> — Manifeste</span><span class="mono">Pratique &amp; philosophie</span></div>
+      <h2 class="what-title" id="what-title-id" data-gx="reveal">LE CORPS<br><span class="out">COMME LANGAGE.</span></h2>
+      <p id="scrubManifesto">SOLID n'est pas un cours. C'est un floor, un crew, une discipline. On vient pour la technique. On reste pour la scène.</p>
+      <div class="pillars">
+        <article class="pillar" data-gx="reveal"><div class="num">/ 01</div><h3>S'entraîner</h3><p>Conditionnement anatomique rigoureux, drills de vitesse, technique d'isolation et endurance brute.</p><div class="arr">↘</div></article>
+        <article class="pillar" data-gx="reveal"><div class="num">/ 02</div><h3>Créer</h3><p>Laboratoires chorégraphiques, jams d'improvisation, cyphers et compositions scéniques cross-genres.</p><div class="arr">↘</div></article>
+        <article class="pillar" data-gx="reveal"><div class="num">/ 03</div><h3>Performer</h3><p>Showcases sur grande scène, battles nationaux, tournages vidéo et battle nights underground.</p><div class="arr">↘</div></article>
       </div>
     </section>
 
-    <!-- 03 DANCE STYLES -->
-    <section class="styles-section" id="classes" aria-labelledby="styles-head-id">
-      <div class="section-eyebrow">
-        <span>03 / DANCE STYLES</span>
-        <span>CHOOSE YOUR FLOOR</span>
-      </div>
-
-      <div class="styles-header">
-        <h2 class="styles-title" id="styles-head-id">THE PROGRAMME.</h2>
-      </div>
-
-      <div class="styles-list" id="stylesListContainer">
-        <!-- Rendered dynamically from CONFIG or default styles -->
-      </div>
+    <!-- 04 STYLES -->
+    <section class="styles-section dark-sec section-pad" id="classes" aria-labelledby="styles-head-id">
+      <div class="section-eyebrow"><span class="mono"><b>02</b> — Styles de danse</span><span class="mono">Choisis ton floor</span></div>
+      <div class="styles-header"><h2 class="styles-title" id="styles-head-id" data-gx="reveal">HUIT STYLES.<br><span class="out">UN FLOOR.</span></h2></div>
+      <div class="styles-list" id="stylesListContainer"><!-- Rendu dynamiquement depuis CONFIG --></div>
+      <div id="stylePreviewFloat" aria-hidden="true"><img id="stylePreviewImg" src="" alt=""></div>
     </section>
 
-    <!-- 04 THE SCHOOL -->
-    <section class="school-section" aria-labelledby="school-head-id">
-      <div class="section-eyebrow">
-        <span>04 / THE SCHOOL</span>
-        <span>SINCE DAY ONE</span>
-      </div>
+    <!-- 05 INSTRUCTORS -->
+    <section class="teachers-section dark-sec section-pad" id="teachers" aria-labelledby="teachers-head-id">
+      <div class="section-eyebrow"><span class="mono"><b>03</b> — Professeurs</span><span class="mono">Des danseurs qui travaillent</span></div>
+      <div class="teachers-head"><h2 class="styles-title" id="teachers-head-id" data-gx="reveal">QUI<br>T'ENTRAÎNE.</h2></div>
+      <div class="teachers-grid" id="teachersGridContainer"><!-- Rendu dynamiquement --></div>
+    </section>
 
+    <!-- 06 STUDIO -->
+    <section class="school-section light-sec section-pad" aria-labelledby="school-head-id">
+      <div class="section-eyebrow"><span class="mono"><b>04</b> — Le studio</span><span class="mono">Depuis le premier jour</span></div>
       <div class="school-grid">
         <div class="school-giant-ssd" aria-hidden="true">SSD</div>
-
-        <figure class="school-photo-a img-frame" style="height: 480px;">
-          <img src="/assets/images/school/studio-floor.svg" alt="Raw wooden studio floor at Solid Dance School" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:480px;\'><div class=\'fallback-ghost-label\'>STUDIO</div></div>';">
-        </figure>
-
-        <figure class="school-photo-b img-frame" style="height: 400px;">
-          <img src="/assets/images/school/studio-cypher.svg" alt="Dancers gathered in an intense cypher circle" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:400px;\'><div class=\'fallback-ghost-label\'>CYPHER</div></div>';">
-        </figure>
-
+        <figure class="school-photo-a img-frame" data-gx="mask"><img src="/assets/images/school/studio-floor.svg" alt="Parquet brut du studio Solid Dance School" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>STUDIO</div></div>';"></figure>
+        <figure class="school-photo-b img-frame" data-gx="mask"><img src="/assets/images/school/studio-cypher.svg" alt="Danseurs réunis en cercle de cypher" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>CYPHER</div></div>';"></figure>
         <div class="school-story">
-          <h2 id="school-head-id">BUILT<br>ON THE FLOOR.</h2>
-          <p id="schoolStoryText">Solid Dance School is an independent movement sanctuary in Sfax, Tunisia. Founded by working dancers for those who seek uncompromised technique, communal sweat, and genuine stage identity.</p>
-          <a href="#contact" class="btn magnetic-btn" data-cursor-label="CONTACT">
-            <span class="btn-wipe"></span>
-            <span class="btn-text">VISIT STUDIO <span class="btn-arrow">→</span></span>
-          </a>
+          <h2 id="school-head-id" data-gx="reveal">CONSTRUIT<br>SUR LE FLOOR.</h2>
+          <p id="schoolStoryText">École de mouvement indépendante à Sfax, Tunisie. Fondée par des danseurs, pour celles et ceux qui cherchent une technique sans compromis, une sueur partagée et une vraie identité de scène.</p>
+          <a href="#contact" class="btn magnetic-btn" data-cursor-label="VISIT"><span class="btn-wipe"></span><span class="btn-text">Visiter le studio <span class="btn-arrow">→</span></span></a>
         </div>
-
         <div class="school-stats">
-          <div class="stat-item">
-            <div class="stat-number" data-target="8">0</div>
-            <div class="stat-label">Dance styles under one roof</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-number" data-target="6">0</div>
-            <div class="stat-label">Days of classes every week</div>
-          </div>
-          <div class="stat-item">
-            <div class="stat-number" data-target="5">0</div>
-            <div class="stat-label">Working dancers as teachers</div>
-          </div>
+          <div class="stat-item"><div class="stat-number" data-target="8">0</div><div class="stat-label">Styles de danse sous un toit</div></div>
+          <div class="stat-item"><div class="stat-number" data-target="6">0</div><div class="stat-label">Jours de cours par semaine</div></div>
+          <div class="stat-item"><div class="stat-number" data-target="5">0</div><div class="stat-label">Danseurs professionnels professeurs</div></div>
         </div>
       </div>
     </section>
 
-    <!-- 05 TEACHERS -->
-    <section class="teachers-section" id="teachers" aria-labelledby="teachers-head-id">
-      <div class="section-eyebrow">
-        <span>05 / TEACHERS</span>
-        <span>WORKING DANCERS</span>
-      </div>
-
-      <div class="teachers-head">
-        <h2 class="styles-title" id="teachers-head-id">WHO TEACHES YOU.</h2>
-      </div>
-
-      <div class="teachers-grid" id="teachersGridContainer">
-        <!-- Rendered dynamically -->
-      </div>
+    <!-- 07 TIMETABLE -->
+    <section class="schedule-section dark-sec section-pad" id="schedule" aria-labelledby="schedule-head-id">
+      <div class="section-eyebrow"><span class="mono"><b>05</b> — Planning</span><span class="mono">Horaires hebdomadaires · tarifs au studio &amp; dans l'espace admin</span></div>
+      <div class="teachers-head"><h2 class="styles-title" id="schedule-head-id" data-gx="reveal">TROUVE<br>TON RYTHME.</h2></div>
+      <div class="schedule-tabs" id="scheduleDayTabs" role="tablist" aria-label="Choisir un jour de la semaine"><!-- Boutons jours --></div>
+      <div class="schedule-table" id="scheduleTableContainer" role="tabpanel"><!-- Lignes du jour sélectionné --></div>
     </section>
 
-    <!-- 06 SCHEDULE -->
-    <section class="schedule-section" id="schedule" aria-labelledby="schedule-head-id">
-      <div class="section-eyebrow">
-        <span>06 / SCHEDULE</span>
-        <span>WEEKLY TIMETABLE</span>
-      </div>
-
-      <div class="teachers-head">
-        <h2 class="styles-title" id="schedule-head-id">FIND YOUR RHYTHM.</h2>
-      </div>
-
-      <div class="schedule-tabs" id="scheduleDayTabs" role="tablist" aria-label="Select day of the week">
-        <!-- Day buttons -->
-      </div>
-
-      <div class="schedule-table" id="scheduleTableContainer" role="tabpanel">
-        <!-- Rows rendered for selected day -->
-      </div>
-    </section>
-
-    <!-- 07 COMMUNITY (PINNED HORIZONTAL SCROLL) -->
-    <section class="community-section" id="community" aria-label="Community and collective life">
+    <!-- 08 COMMUNITY -->
+    <section class="community-section" id="community" aria-label="Communauté et vie collective">
       <div class="community-pin-container">
-        <div class="section-eyebrow" style="margin-bottom: 0;">
-          <span>07 / COMMUNITY</span>
-          <span>CREW & CULTURE</span>
-        </div>
-
+        <div class="section-eyebrow" style="margin-bottom:0"><span class="mono"><b style="color:var(--lime)">06</b> — Communauté</span><span class="mono">Crew &amp; culture</span></div>
         <div class="community-track" id="communityTrack">
-          <div class="community-statement-card">
-            <h2>NOT A CLASS.<br><span>A CREW.</span></h2>
-          </div>
-
-          <figure class="community-photo-card img-frame">
-            <img src="/assets/images/community/community-01.svg" alt="Backstage dancers preparing before a live showcase" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>CYPHER</div></div>';">
-          </figure>
-
-          <div class="community-quote-card">
-            <p>Everyone starts somewhere. Most of us started in the back row.</p>
-            <small>The Studio Rule</small>
-          </div>
-
-          <figure class="community-photo-card wide img-frame">
-            <img src="/assets/images/community/community-02.svg" alt="Battle night crowd energy in the dark studio" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>BATTLE</div></div>';">
-          </figure>
-
-          <div class="community-quote-card">
-            <p>Show up, warm up, get loud.</p>
-            <small>Open floor, every month</small>
-          </div>
-
-          <figure class="community-photo-card img-frame">
-            <img src="/assets/images/community/community-03.svg" alt="Dancers gathered backstage celebrating victory" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>BACKSTAGE</div></div>';">
-          </figure>
+          <div class="community-statement-card"><h2>PAS UN COURS.<br><span>UN CREW.</span></h2></div>
+          <figure class="community-photo-card img-frame"><img src="/assets/images/community/community-01.svg" alt="Danseurs en coulisses avant un showcase" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>CYPHER</div></div>';"></figure>
+          <div class="community-quote-card"><p>Tout le monde commence quelque part. La plupart d'entre nous ont commencé au dernier rang.</p><small>La règle du studio</small></div>
+          <figure class="community-photo-card wide img-frame"><img src="/assets/images/community/community-02.svg" alt="Énergie du public pendant une battle night" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>BATTLE</div></div>';"></figure>
+          <div class="community-quote-card"><p>Arrive. Échauffe-toi. Fais du bruit.</p><small>Floor ouvert, chaque mois</small></div>
+          <figure class="community-photo-card img-frame"><img src="/assets/images/community/community-03.svg" alt="Danseurs en coulisses célébrant une victoire" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'fallback-card\' style=\'height:100%;\'><div class=\'fallback-ghost-label\'>BACKSTAGE</div></div>';"></figure>
         </div>
-
-        <div>
-          <div class="community-progress-bar">
-            <div class="community-progress-fill" id="communityProgressFill"></div>
-          </div>
-        </div>
+        <div class="community-progress-bar"><div class="community-progress-fill" id="communityProgressFill"></div></div>
       </div>
     </section>
 
-    <!-- 08 FINAL CTA & CONTACT -->
-    <section class="final-section" id="contact" aria-labelledby="contact-head-id">
-      <div class="section-eyebrow">
-        <span>08 / FINAL STEP</span>
-        <span>START ON THE FLOOR</span>
-      </div>
-
-      <div class="final-hero-title" id="contact-head-id">
-        <span>READY</span>
-        <span style="color: var(--acid);">TO MOVE?</span>
-      </div>
-
+    <!-- 09 FINAL CTA / REGISTRATION -->
+    <section class="final-section section-pad" id="contact" aria-labelledby="contact-head-id">
+      <div class="section-eyebrow"><span class="mono"><b>07</b> — Dernier pas</span><span class="mono">Commence sur le floor</span></div>
+      <div class="final-hero-title" id="contact-head-id" data-gx="reveal"><span>PRÊT À</span><span>BOUGER ?</span></div>
       <div class="contact-layout">
         <div>
           <form class="contact-form" id="registrationForm" novalidate>
-            <div class="form-group">
-              <label for="userName">YOUR NAME *</label>
-              <input type="text" id="userName" name="name" required placeholder="First and last name" autocomplete="name">
-            </div>
-
-            <div class="form-group">
-              <label for="userContact">PHONE OR EMAIL *</label>
-              <input type="text" id="userContact" name="contact" required placeholder="+216 ... or email@example.com" autocomplete="email">
-            </div>
-
-            <div class="form-group">
-              <label for="userStyle">DANCE STYLE *</label>
+            <div class="form-group"><label for="userName">Ton nom *</label><input type="text" id="userName" name="name" required placeholder="Prénom et nom" autocomplete="name"></div>
+            <div class="form-group"><label for="userContact">Téléphone ou email *</label><input type="text" id="userContact" name="contact" required placeholder="+216 ... ou email@exemple.com" autocomplete="email"></div>
+            <div class="form-group"><label for="userStyle">Style de danse *</label>
               <select id="userStyle" name="style" required>
-                <option value="Hip hop">Hip hop</option>
-                <option value="House">House</option>
-                <option value="Breaking">Breaking</option>
-                <option value="Contemporary">Contemporary</option>
-                <option value="Jazz">Jazz</option>
-                <option value="K-pop">K-pop</option>
-                <option value="Afro">Afro</option>
-                <option value="Heels">Heels</option>
+                <option value="Hip hop">Hip hop</option><option value="House">House</option><option value="Breaking">Breaking</option><option value="Contemporary">Contemporary</option><option value="Jazz">Jazz</option><option value="K-pop">K-pop</option><option value="Afro">Afro</option><option value="Heels">Heels</option>
               </select>
             </div>
-
-            <div class="form-group">
-              <label for="userLevel">EXPERIENCE LEVEL *</label>
+            <div class="form-group"><label for="userLevel">Niveau *</label>
               <select id="userLevel" name="level" required>
-                <option value="Beginner">Beginner / First time</option>
-                <option value="Intermediate">Intermediate / 1-3 years</option>
-                <option value="Advanced">Advanced / Pro crew</option>
+                <option value="Beginner">Débutant / Première fois</option><option value="Intermediate">Intermédiaire / 1-3 ans</option><option value="Advanced">Avancé / Crew pro</option>
               </select>
             </div>
-
-            <div class="form-group">
-              <label for="userMessage">MESSAGE / GOALS</label>
-              <textarea id="userMessage" name="message" placeholder="Tell us what you want to work on or questions you have."></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-xl magnetic-btn" id="submitBtn" data-cursor-label="SEND">
-              <span class="btn-wipe"></span>
-              <span class="btn-text">JOIN SOLID <span class="btn-arrow">→</span></span>
-            </button>
-
+            <div class="form-group"><label for="userMessage">Message / Objectifs</label><textarea id="userMessage" name="message" placeholder="Dis-nous ce que tu veux travailler, ou tes questions."></textarea></div>
+            <button type="submit" class="btn btn-xl magnetic-btn" id="submitBtn" data-cursor-label="SEND"><span class="btn-wipe"></span><span class="btn-text">REJOINDRE SOLID <span class="btn-arrow">→</span></span></button>
             <div class="form-status" id="formStatus"></div>
           </form>
         </div>
-
         <div class="contact-meta-pane">
-          <div class="contact-detail-list" id="contactDetailsContainer">
-            <!-- Dynamically populated or hidden if empty -->
-          </div>
-
-          <div style="margin-top: 40px;">
-            <p style="color: var(--mute); font-size: var(--type-body); margin-bottom: 24px;">
-              Book a trial session. Tell us your level and style, and we will contact you to arrange your first step on the floor.
-            </p>
-          </div>
+          <div class="contact-detail-list" id="contactDetailsContainer"><!-- Renseigné dynamiquement --></div>
+          <div style="margin-top:34px"><p style="font-size:var(--body);font-weight:500">Réserve un cours d'essai. Dis-nous ton niveau et ton style — on te contacte pour organiser ton premier pas sur le floor.</p></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="footer-wordmark" aria-hidden="true">SOLID SCHOOL DANCE</div>
     <div class="footer-bottom">
-      <div>© <span id="currentYear">2026</span> SOLID SCHOOL DANCE. ALL RIGHTS RESERVED.</div>
-      <div>SFAX, TUNISIA — INDEPENDENT DANCE COLLECTIVE</div>
+      <div>© <span id="currentYear">2026</span> SOLID SCHOOL DANCE — Tous droits réservés</div>
+      <div>Sfax, Tunisie — Collectif de danse indépendant</div>
     </div>
   </footer>
 
-  <!-- 10. SINGLE SCRIPT TAG -->
+  <!-- Engine script: data, renderers, registration & admin sync preserved; display strings localised FR -->
   <script>
     /* ==========================================================================
        SOLID SCHOOL DANCE — CLIENT CONFIGURATION & ENGINE
@@ -2104,33 +464,33 @@
       instagramUrl: 'https://www.instagram.com/solide_dance/',
       address: 'Route de Gremda km 2.5, Sfax, Tunisia',
       styles: [
-        { id: 'hip-hop', name: 'HIP HOP', num: '01', desc: 'Bounce, grooving, popping, freestyle cyphers, and raw street choreography.', photo: '/assets/images/styles/hip-hop.svg' },
-        { id: 'house', name: 'HOUSE', num: '02', desc: 'Jack rhythm, fast footwork, lofting, floor loft, and electronic tempo.', photo: '/assets/images/styles/house.svg' },
-        { id: 'breaking', name: 'BREAKING', num: '03', desc: 'Toprock, footwork, power moves, freezes, and battle execution.', photo: '/assets/images/styles/breaking.svg' },
-        { id: 'contemporary', name: 'CONTEMPORARY', num: '04', desc: 'Floorwork, momentum release, extension, and emotional dynamics.', photo: '/assets/images/styles/contemporary.svg' },
-        { id: 'jazz', name: 'JAZZ', num: '05', desc: 'Isolations, rhythm syncopation, theatrical speed, and technical lines.', photo: '/assets/images/styles/jazz.svg' },
-        { id: 'k-pop', name: 'K-POP', num: '06', desc: 'Choreographic precision, synchronization, camera angles, and energetic performance.', photo: '/assets/images/styles/k-pop.svg' },
-        { id: 'afro', name: 'AFRO', num: '07', desc: 'Afrobeats grooves, polyrhythmic stamina, grounded bounce, and cultural heritage.', photo: '/assets/images/styles/afro.svg' },
-        { id: 'heels', name: 'HEELS', num: '08', desc: 'Posture, balance control, sharp musicality, line awareness, and confidence.', photo: '/assets/images/styles/heels.svg' }
+        { id: 'hip-hop', name: 'HIP HOP', num: '01', desc: 'Bounce, groove, popping, cyphers freestyle et chorégraphie street brute.', photo: '/assets/images/styles/hip-hop.svg' },
+        { id: 'house', name: 'HOUSE', num: '02', desc: 'Jacking, footwork rapide, lofting et tempo électronique.', photo: '/assets/images/styles/house.svg' },
+        { id: 'breaking', name: 'BREAKING', num: '03', desc: 'Toprock, footwork, power moves, freezes et culture battle.', photo: '/assets/images/styles/breaking.svg' },
+        { id: 'contemporary', name: 'CONTEMPORARY', num: '04', desc: 'Floorwork, relâchement, extension et dynamiques émotionnelles.', photo: '/assets/images/styles/contemporary.svg' },
+        { id: 'jazz', name: 'JAZZ', num: '05', desc: 'Isolations, syncopes rythmiques, vitesse théâtrale et lignes techniques.', photo: '/assets/images/styles/jazz.svg' },
+        { id: 'k-pop', name: 'K-POP', num: '06', desc: 'Précision chorégraphique, synchronisation et performance caméra.', photo: '/assets/images/styles/k-pop.svg' },
+        { id: 'afro', name: 'AFRO', num: '07', desc: 'Grooves afrobeats, endurance polyrythmique, bounce ancré et héritage culturel.', photo: '/assets/images/styles/afro.svg' },
+        { id: 'heels', name: 'HEELS', num: '08', desc: 'Posture, équilibre, musicalité tranchante et confiance.', photo: '/assets/images/styles/heels.svg' }
       ],
       teachers: [
-        { name: 'TARAK BOUZID', styles: ['Hip Hop', 'House'], quote: 'The floor does not lie. Stay sharp, respect the beat.', photo: '/assets/images/teachers/tarak.svg' },
-        { name: 'MAYA CHEN', styles: ['Contemporary', 'Floorwork'], quote: 'Drop your weight, let gravity become the partner.', photo: '/assets/images/teachers/maya.svg' },
-        { name: 'YASSINE BEN AMOR', styles: ['Breaking', 'Power Moves'], quote: 'Every freeze is built on hundred failed drops.', photo: '/assets/images/teachers/yassine.svg' },
-        { name: 'SELMA DRIDI', styles: ['Afro', 'Heels'], quote: 'Own your presence before you take the first step.', photo: '/assets/images/teachers/selma.svg' },
-        { name: 'KARIM JEMAL', styles: ['Jazz', 'K-pop'], quote: 'Precision gives you freedom on the main stage.', photo: '/assets/images/teachers/karim.svg' }
+        { name: 'TARAK BOUZID', styles: ['Hip Hop', 'House'], quote: 'Le floor ne ment pas. Reste précis, respecte le beat.', photo: '/assets/images/teachers/tarak.svg' },
+        { name: 'MAYA CHEN', styles: ['Contemporary', 'Floorwork'], quote: 'Lâche ton poids, laisse la gravité devenir ta partenaire.', photo: '/assets/images/teachers/maya.svg' },
+        { name: 'YASSINE BEN AMOR', styles: ['Breaking', 'Power Moves'], quote: 'Chaque freeze naît de cent chutes ratées.', photo: '/assets/images/teachers/yassine.svg' },
+        { name: 'SELMA DRIDI', styles: ['Afro', 'Heels'], quote: 'Assume ta présence avant même le premier pas.', photo: '/assets/images/teachers/selma.svg' },
+        { name: 'KARIM JEMAL', styles: ['Jazz', 'K-pop'], quote: 'La précision te donne la liberté sur scène.', photo: '/assets/images/teachers/karim.svg' }
       ],
       schedule: [
-        { day: 'Mon', time: '17:30 – 19:00', class: 'Hip Hop Foundations', teacher: 'Tarak Bouzid', room: 'Studio 1', level: 'Beginner' },
+        { day: 'Mon', time: '17:30 – 19:00', class: 'Fondations Hip Hop', teacher: 'Tarak Bouzid', room: 'Studio 1', level: 'Beginner' },
         { day: 'Mon', time: '19:15 – 20:45', class: 'House & Footwork', teacher: 'Tarak Bouzid', room: 'Studio 1', level: 'All Levels' },
-        { day: 'Tue', time: '18:00 – 19:30', class: 'Contemporary Floorwork', teacher: 'Maya Chen', room: 'Studio 2', level: 'Intermediate' },
+        { day: 'Tue', time: '18:00 – 19:30', class: 'Contemporain — Floorwork', teacher: 'Maya Chen', room: 'Studio 2', level: 'Intermediate' },
         { day: 'Tue', time: '19:45 – 21:15', class: 'Breaking Lab & Freezes', teacher: 'Yassine Ben Amor', room: 'Studio 1', level: 'All Levels' },
         { day: 'Wed', time: '17:00 – 18:30', class: 'K-pop Performance', teacher: 'Karim Jemal', room: 'Studio 1', level: 'All Levels' },
         { day: 'Wed', time: '19:00 – 20:30', class: 'Afrobeats Bounce', teacher: 'Selma Dridi', room: 'Studio 2', level: 'All Levels' },
-        { day: 'Thu', time: '18:00 – 19:30', class: 'Contemporary Repertory', teacher: 'Maya Chen', room: 'Studio 2', level: 'Advanced' },
+        { day: 'Thu', time: '18:00 – 19:30', class: 'Répertoire Contemporain', teacher: 'Maya Chen', room: 'Studio 2', level: 'Advanced' },
         { day: 'Thu', time: '19:45 – 21:15', class: 'Heels & Technique', teacher: 'Selma Dridi', room: 'Studio 1', level: 'Intermediate' },
         { day: 'Fri', time: '17:30 – 19:00', class: 'Jazz Isolations', teacher: 'Karim Jemal', room: 'Studio 2', level: 'All Levels' },
-        { day: 'Fri', time: '19:15 – 21:00', class: 'Open Cypher & Crew Jam', teacher: 'Collective', room: 'Studio 1', level: 'All Levels' },
+        { day: 'Fri', time: '19:15 – 21:00', class: 'Cypher Ouvert & Crew Jam', teacher: 'Collective', room: 'Studio 1', level: 'All Levels' },
         { day: 'Sat', time: '15:00 – 16:30', class: 'Breaking Power Lab', teacher: 'Yassine Ben Amor', room: 'Studio 1', level: 'Intermediate' },
         { day: 'Sat', time: '17:00 – 19:00', class: 'Masterclass Intensive', teacher: 'Rotating Guests', room: 'Studio 1', level: 'Advanced' },
         { day: 'Sun', time: '', class: '', teacher: '', room: '', level: '' } // Rest day
@@ -2176,14 +536,14 @@
           const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([^?&/]+)/i);
           const vm = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
           if (yt) {
-            visualWrap.innerHTML = `<iframe style="width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.35) brightness(0.9);" src="https://www.youtube.com/embed/${encodeURIComponent(yt[1])}?autoplay=1&mute=1&loop=1&playlist=${encodeURIComponent(yt[1])}&controls=0" title="Hero video" allow="autoplay" allowfullscreen></iframe>`;
+            visualWrap.innerHTML = `<iframe style="width:100%;height:100%;border:0;filter:contrast(1.05) saturate(1.12);" src="https://www.youtube.com/embed/${encodeURIComponent(yt[1])}?autoplay=1&mute=1&loop=1&playlist=${encodeURIComponent(yt[1])}&controls=0" title="Hero video" allow="autoplay" allowfullscreen></iframe>`;
           } else if (vm) {
-            visualWrap.innerHTML = `<iframe style="width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.35) brightness(0.9);" src="https://player.vimeo.com/video/${encodeURIComponent(vm[1])}?autoplay=1&muted=1&loop=1&background=1" title="Hero video" allow="autoplay" allowfullscreen></iframe>`;
+            visualWrap.innerHTML = `<iframe style="width:100%;height:100%;border:0;filter:contrast(1.05) saturate(1.12);" src="https://player.vimeo.com/video/${encodeURIComponent(vm[1])}?autoplay=1&muted=1&loop=1&background=1" title="Hero video" allow="autoplay" allowfullscreen></iframe>`;
           } else {
-            visualWrap.innerHTML = `<figure class="img-frame" style="height:100%;"><video autoplay muted loop playsinline poster="${h.posterUrl || ''}" src="${raw}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(0.9);"></video></figure>`;
+            visualWrap.innerHTML = `<figure class="img-frame" style="height:100%;"><video autoplay muted loop playsinline poster="${h.posterUrl || ''}" src="${raw}" style="width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.12);"></video></figure>`;
           }
         } else if (h.imageUrl) {
-          visualWrap.innerHTML = `<figure class="img-frame" style="height:100%;"><img src="${h.imageUrl}" alt="Solid hero movement" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(0.9);"></figure>`;
+          visualWrap.innerHTML = `<figure class="img-frame" style="height:100%;"><img src="${h.imageUrl}" alt="Solid hero movement" style="width:100%;height:100%;object-fit:cover;filter:contrast(1.05) saturate(1.12);"></figure>`;
         }
       }
       if (Array.isArray(h.headline) && h.headline.length >= 3) {
@@ -2244,9 +604,9 @@
       const container = document.getElementById('contactDetailsContainer');
       const details = [
         { label: 'EMAIL', value: CONFIG.email, href: `mailto:${CONFIG.email}` },
-        { label: 'PHONE', value: CONFIG.phone, href: `tel:${CONFIG.phone.replace(/\s+/g,'')}` },
+        { label: 'TÉLÉPHONE', value: CONFIG.phone, href: `tel:${CONFIG.phone.replace(/\s+/g,'')}` },
         { label: 'INSTAGRAM', value: CONFIG.instagram, href: CONFIG.instagramUrl, target: '_blank' },
-        { label: 'STUDIO ADDRESS', value: CONFIG.address, href: null }
+        { label: 'ADRESSE DU STUDIO', value: CONFIG.address, href: null }
       ];
 
       container.innerHTML = details.filter(d => Boolean(d.value && d.value.trim())).map(d => `
@@ -2339,7 +699,7 @@
 
     /* --- 4. SCHEDULE TABS & ROWS --- */
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const DAY_NAMES = { Mon: 'MONDAY', Tue: 'TUESDAY', Wed: 'WEDNESDAY', Thu: 'THURSDAY', Fri: 'FRIDAY', Sat: 'SATURDAY', Sun: 'SUNDAY' };
+    const DAY_NAMES = { Mon: 'LUNDI', Tue: 'MARDI', Wed: 'MERCREDI', Thu: 'JEUDI', Fri: 'VENDREDI', Sat: 'SAMEDI', Sun: 'DIMANCHE' };
     let currentSelectedDay = 'Mon';
 
     function renderSchedule() {
@@ -2389,7 +749,7 @@
       if (!items.length) {
         container.innerHTML = `
           <div class="empty-schedule">
-            No regular sessions scheduled on ${DAY_NAMES[dayKey]}. Studio open for private bookings & cyphers.
+            Aucune session régulière le ${DAY_NAMES[dayKey]}. Studio ouvert — réservations privées & cyphers.
           </div>
         `;
         return;
@@ -2408,7 +768,7 @@
           <div>
             <a href="#contact" class="btn btn-ghost magnetic-btn" data-cursor-label="BOOK">
               <span class="btn-wipe"></span>
-              <span class="btn-text">BOOK <span class="btn-arrow">→</span></span>
+              <span class="btn-text">RÉSERVER <span class="btn-arrow">→</span></span>
             </a>
           </div>
         </div>
@@ -2646,7 +1006,7 @@
         if (!name || !contact) {
           statusDiv.className = 'form-status active';
           statusDiv.style.borderColor = 'red';
-          statusDiv.textContent = 'Please enter your name and phone/email to continue.';
+          statusDiv.textContent = 'Entre ton nom et ton téléphone/email pour continuer.';
           return;
         }
 
@@ -2670,7 +1030,7 @@
         };
 
         // UI Feedback
-        submitBtn.querySelector('.btn-text').textContent = 'TRANSMITTING...';
+        submitBtn.querySelector('.btn-text').textContent = 'ENVOI...';
         submitBtn.disabled = true;
 
         try {
@@ -2688,14 +1048,14 @@
 
           statusDiv.className = 'form-status active';
           statusDiv.style.borderColor = 'var(--acid)';
-          statusDiv.innerHTML = `✓ RECORD REGISTERED. Welcome, ${name}. Our front desk will contact you via ${contact} within 24 hours.`;
+          statusDiv.innerHTML = `✓ INSCRIPTION ENREGISTRÉE. Bienvenue, ${name}. On te contacte via ${contact} sous 24 heures.`;
           form.reset();
         } catch (err) {
           console.warn('Submission server err:', err);
           statusDiv.className = 'form-status active';
-          statusDiv.textContent = '✓ Request registered locally. We will confirm your trial class shortly.';
+          statusDiv.textContent = '✓ Demande enregistrée. On confirme ton cours d'essai très vite.';
         } finally {
-          submitBtn.querySelector('.btn-text').innerHTML = 'JOIN SOLID <span class="btn-arrow">→</span>';
+          submitBtn.querySelector('.btn-text').innerHTML = 'REJOINDRE SOLID <span class="btn-arrow">→</span>';
           submitBtn.disabled = false;
         }
       });
@@ -2728,6 +1088,44 @@
         });
       });
     }
+  </script>
+
+  <!-- SOLID MOTION LANGUAGE — GSAP layer (progressive enhancement).
+       Only animates elements the engine does not touch. If the CDN
+       fails or reduced-motion is requested, everything stays visible. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+    (function solidMotion() {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || !window.gsap || !window.ScrollTrigger) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Section progress indicator
+      gsap.to('#gxProgress', { scaleX: 1, ease: 'none',
+        scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
+
+      // Masked reveals for headlines & blocks (initial state set here, never in CSS)
+      gsap.utils.toArray('[data-gx="reveal"]').forEach(function (el) {
+        gsap.fromTo(el, { y: 56, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 86%' } });
+      });
+
+      // Image mask reveals in the studio section
+      gsap.utils.toArray('[data-gx="mask"]').forEach(function (el) {
+        var img = el.querySelector('img');
+        gsap.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'power3.inOut',
+          scrollTrigger: { trigger: el, start: 'top 82%' } });
+        if (img) gsap.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 1.4, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 82%' } });
+      });
+
+      // Hero media: slow parallax drift (transform only)
+      gsap.to('.hero-visual', { yPercent: 10, ease: 'none',
+        scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to('.hero-ghost', { xPercent: -6, ease: 'none',
+        scrollTrigger: { trigger: '.hero-section', start: 'top top', end: 'bottom top', scrub: true } });
+    })();
   </script>
 </body>
 </html>

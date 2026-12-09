@@ -1053,7 +1053,7 @@
         } catch (err) {
           console.warn('Submission server err:', err);
           statusDiv.className = 'form-status active';
-          statusDiv.textContent = '✓ Demande enregistrée. On confirme ton cours d'essai très vite.';
+          statusDiv.textContent = '✓ Demande enregistrée. On confirme ton essai très vite.';
         } finally {
           submitBtn.querySelector('.btn-text').innerHTML = 'REJOINDRE SOLID <span class="btn-arrow">→</span>';
           submitBtn.disabled = false;
@@ -1090,6 +1090,15 @@
     }
   </script>
 
+  <script>
+    // Intro failsafe: if the engine has not lifted the curtain within
+    // 4s for any reason, lift it here so the page is never trapped.
+    setTimeout(function () {
+      var c = document.getElementById('wipeCurtain');
+      if (c && !c.classList.contains('loaded')) c.classList.add('loaded');
+      document.querySelectorAll('.hero-line').forEach(function (l) { l.style.transform = 'translateY(0%)'; });
+    }, 4000);
+  </script>
   <!-- SOLID MOTION LANGUAGE — GSAP layer (progressive enhancement).
        Only animates elements the engine does not touch. If the CDN
        fails or reduced-motion is requested, everything stays visible. -->

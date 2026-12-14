@@ -51,6 +51,9 @@ function renderStudio(){
 
     const courses=courseGroups(getData().classes)
     const names=[...new Set(courses.map(c=>c.name.trim()))]
+    const belt=document.querySelector('.style-belt')
+    const styles=names.map(name=>'<span>'+escapeHTML(name)+'</span>').join('')
+    if(belt)belt.innerHTML=styles?('<div>'+styles.repeat(Math.ceil(6/names.length))+'</div>').repeat(2):''
     const index=stage.parentElement.querySelector('[data-home-styles]')
     const opened=index.querySelector('details[open]')?.dataset.style
     index.innerHTML=names.map(name=>{

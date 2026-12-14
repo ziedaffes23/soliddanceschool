@@ -79,6 +79,7 @@ function renderStudio(){
   if(studio) studio.textContent = ui('La salle','The studio','القاعة')
   const heading = document.querySelector('.page-hero h1')
   document.title = (heading ? heading.innerText.replace(/\n/g,' ') : 'Sfax')+' — Solid Dance School'
+  window.renderSchoolContact?.()
 }
 const studioCopy = [
 ['SOLID / NEXT STEP','Prochaine étape','الخطوة التالية'],

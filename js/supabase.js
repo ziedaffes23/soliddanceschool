@@ -19,7 +19,7 @@
         const current=localData();
         if(json(current)!==json(result.data)){
           localStorage.setItem('solidData',json(result.data));
-          if(document.body.dataset.page==='home'){
+          if(['home','contact'].includes(document.body.dataset.page)){
             window.dispatchEvent(new Event('school-content'))
           }else if(document.readyState!=='loading')location.reload();
         }
@@ -34,7 +34,7 @@
   async function savePublicRegistration(entry){return api('/api/public-registration',{method:'POST',body:JSON.stringify({entry})})}
   async function session(){return api('/api/session')}
   window.solidCloud={enabled:true,restore,save,savePublicRegistration,session,api};
-  if(document.body.dataset.page==='home'){
+  if(['home','contact'].includes(document.body.dataset.page)){
     window.addEventListener('DOMContentLoaded',restore)
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})
     window.addEventListener('pageshow',e=>{if(e.persisted)restore()})

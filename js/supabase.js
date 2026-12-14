@@ -19,7 +19,9 @@
         const current=localData();
         if(json(current)!==json(result.data)){
           localStorage.setItem('solidData',json(result.data));
-          if(document.readyState!=='loading')location.reload();
+          if(document.body.dataset.page==='home'){
+            window.dispatchEvent(new Event('school-content'))
+          }else if(document.readyState!=='loading')location.reload();
         }
       }
     }catch(err){console.warn('[Solid API] restore skipped:',err.message||err)}

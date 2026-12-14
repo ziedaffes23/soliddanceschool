@@ -76,3 +76,144 @@ body{--accent:#ceff46;--pad:5vw;--bg:#f7f6ef;--fg:#151513;--display:"Barlow Cond
 .course li p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
 .stage h1,.page-hero h1,.section h2{font-synthesis:none;letter-spacing:.012em}
 .schedule-day-count{margin-inline-start:auto}
+
+/* Branded navigation wipe. The arriving page paints the logo before its scripts load. */
+.solid-curtain,.arriving::after {
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:#ceff46;
+  z-index:10000;
+  pointer-events:none;
+}
+.solid-curtain { transform:translateY(101%) }
+.solid-curtain img { width:min(55vw,460px); height:auto; mix-blend-mode:multiply }
+.arriving::after {
+  content:"";
+  background:#ceff46 url("/assets/solid-dance-school-logo.png") center / min(55vw,460px) auto no-repeat;
+  background-blend-mode:multiply;
+  animation:curtain-out .55s .18s cubic-bezier(.8,0,.2,1) both;
+}
+.departing .solid-curtain {
+  pointer-events:auto;
+  animation:curtain-in .38s cubic-bezier(.76,0,.24,1) both;
+}
+.departing .solid-curtain img { animation:stamp .4s cubic-bezier(.22,.8,.25,1) both }
+@keyframes curtain-in { to { transform:translateY(0) } }
+@keyframes curtain-out { to { transform:translateY(-101%) } }
+@keyframes stamp { from { transform:translateY(30%) scale(.65) rotate(-8deg); opacity:0 } }
+
+.site-header { border-bottom:1px solid #ffffff18 }
+.stage .hero-media { overflow:hidden }
+.stage .hero-media img { scale:1.025; transition:translate .8s ease-out }
+.stage .eyebrow { display:flex; align-items:center; gap:14px; font-size:clamp(10px,.85vw,14px) }
+.stage .eyebrow::before,.style-belt span::after {
+  content:"";
+  width:1.65em;
+  aspect-ratio:1;
+  border-radius:100%;
+  background:repeating-conic-gradient(currentColor 0deg 13deg,transparent 13deg 30deg);
+}
+.stage .eyebrow::before { animation:turn 14s linear infinite }
+.stage h1 { letter-spacing:.006em; font-size:clamp(64px,8.55vw,180px); line-height:.94 }
+.stage h1 span,.stage h1 em { display:block; width:fit-content }
+.stage h1 em { padding-inline-end:.14em }
+.stage-links a+a { text-decoration:none; border-bottom:1px solid #ffffff88; padding-block:6px }
+.stage-links a+a:hover { border-color:var(--accent); color:var(--accent) }
+.stage-down,.film-toggle {
+  position:absolute;
+  bottom:30px;
+  right:4vw;
+  width:52px;
+  height:52px;
+  border:1px solid #ffffff80;
+  border-radius:50%;
+  background:#1116;
+  color:white;
+  display:grid;
+  place-items:center;
+  font:26px Arial;
+}
+.stage-down:hover,.film-toggle:hover { color:black; background:var(--accent); border-color:var(--accent) }
+.stage.film .stage-down { display:none }
+.stage.film .hero-media { left:0; mask-image:linear-gradient(90deg,#0001,#0005 32%,black 68%); container-type:size }
+.stage.film .hero-media video,.stage.film .hero-media iframe {
+  position:absolute;
+  inset:0;
+  margin:auto;
+  filter:none;
+}
+.stage.film .hero-media iframe {
+  width:max(100cqw,177.78cqh);
+  height:max(100cqh,56.25cqw);
+  max-width:none;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+}
+.film-toggle::before { content:""; border:8px solid transparent; border-left:13px solid currentColor; margin-right:-10px }
+.film-toggle.playing::before { border:0; border-inline:4px solid currentColor; width:5px; height:16px; margin:0; box-sizing:content-box }
+.style-belt { display:flex; overflow:hidden; direction:ltr; color:#111; background:var(--accent) }
+.style-belt>div {
+  display:flex;
+  justify-content:space-around;
+  min-width:100%;
+  flex:none;
+  padding-block:14px;
+  animation:travel 32s linear infinite;
+}
+.style-belt span {
+  display:flex;
+  align-items:center;
+  white-space:nowrap;
+  text-transform:uppercase;
+  font:800 clamp(21px,2.25vw,42px)/1 var(--display);
+}
+.style-belt span::after { margin-inline:3vw; width:.62em; animation:turn 10s linear infinite }
+.style-belt:hover>div { animation-play-state:paused }
+.page-hero { position:relative; overflow:hidden; isolation:isolate }
+.page-hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 38%;
+  background:linear-gradient(90deg,#171716,transparent),url('/assets/dance.png') 50% 33%/cover;
+  opacity:.56;
+}
+.page-hero h1 { font-size:clamp(44px,6.2vw,125px) }
+.section .course { border-top-width:3px }
+.course h3 { text-transform:uppercase; font-size:clamp(34px,3.6vw,68px) }
+.course li span:first-child { font-weight:800; min-width:48px; text-align:center }
+.course li { gap:10px }
+.teacher-portrait { overflow:hidden }
+.teacher-image { width:100%; aspect-ratio:4/5; object-position:center 25% }
+@keyframes turn { to { rotate:360deg } }
+@keyframes travel { to { transform:translateX(-100%) } }
+@keyframes lift { from { opacity:0; transform:translateY(26px) } }
+@keyframes rise { from { clip-path:inset(0 0 100%); transform:translateY(38px) skewY(5deg) } to { clip-path:inset(-15%) } }
+@keyframes zoom { from { scale:1.13; opacity:.45 } }
+@media(prefers-reduced-motion:no-preference){
+  .arriving body { --delay:.45s }
+  .stage h1 span,.stage h1 em,.page-hero h1 { animation:rise .85s var(--delay,0s) cubic-bezier(.2,.75,.2,1) both }
+  .stage h1 em { animation-delay:calc(var(--delay,0s) + .12s) }
+  .stage .eyebrow,.stage-links,.in-view,.course { animation:lift .65s ease-out both }
+  .stage-links { animation-delay:calc(var(--delay,0s) + .28s) }
+  .stage .hero-media img { animation:zoom 1.45s var(--delay,0s) ease-out both }
+  .button,.filter,.film-toggle,.stage-down,.button::after,.teacher-image { transition:transform .35s, color .25s, background .25s }
+  .button:hover,.filter:hover { transform:translateY(-3px) }
+  .button:hover::after { transform:translate(3px,-3px) }
+  .teacher-feature:hover img { transform:scale(1.05) }
+}
+@media(max-width:720px){
+  .stage h1 { font-size:15vw }
+  .stage-down { display:none }
+  .film-toggle { width:44px; height:44px; top:4vw; right:4vw }
+  .stage.film .hero-media { mask-image:linear-gradient(black 54%,transparent) }
+  .style-belt span::after { margin-inline:20px }
+  .page-hero h1 { font-size:10vw }
+}
+@media(prefers-reduced-motion:reduce){
+  html { scroll-behavior:auto }
+  .arriving::after,.solid-curtain { display:none }
+  .style-belt>div,.style-belt span::after,.stage .eyebrow::before { animation:none }
+}

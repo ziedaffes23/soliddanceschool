@@ -39,14 +39,12 @@ function renderStudio(){
     const title = custom.length && custom.join(' ')!=='SOLID DANCE SCHOOL' ? [custom[0],custom.slice(1).join(' ')] : ui(['Trouve ton','rythme.'],['Find your','rhythm.'],['اكتشف','إيقاعك.'])
     stage.querySelector('h1 span').textContent = title[0]
     stage.querySelector('h1 em').textContent = title[1]
-    if(h.active !== false && (h.imageUrl || h.videoUrl)){
-      setupHero()
-      const image=stage.querySelector('img')
-      if(image){
-        image.onerror=()=>{image.onerror=null;image.src='/assets/dance.png'}
-        if(h.mobileImageUrl && matchMedia('(max-width:720px)').matches) image.src=h.mobileImageUrl
-      }
-    }
+    renderHeroMedia(stage,h.active===false?{}:h)
+    stage.querySelector('.stage-down').setAttribute('aria-label',t('classes'))
+    const belt=document.querySelector('.style-belt')
+    const names=[...new Set(courseGroups(getData().classes).map(c=>c.name.trim()))]
+    const group=names.map(name=>`<span>${escapeHTML(name)}</span>`).join('')
+    belt.innerHTML=group?`<div>${group.repeat(Math.max(1,Math.ceil(6/names.length)))}</div>`.repeat(2):''
     if(h.label && h.label!=='Sfax / Tunisia')stage.querySelector('.eyebrow').textContent=h.label
     if(h.ctaText && h.ctaText!=='Discover classes')stage.querySelector('.button').textContent=h.ctaText
     if(h.active!==false && h.ctaUrl && h.ctaUrl!=='/cours'){
@@ -120,3 +118,10 @@ function scheduleRows(data){
     return [{day,time,className:course.name,teacher:course.teacher,room:course.age,availability:course.level}]
   })
 }
+
+// Refresh the catalogue without replaying the entrance or clearing a trial form.
+window.addEventListener('school-content',()=>{
+  document.querySelector('.footer').outerHTML=renderFooter()
+  applyImageTreatment()
+  setLang(currentLang())
+})

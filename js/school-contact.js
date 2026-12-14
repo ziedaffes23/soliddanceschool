@@ -21,6 +21,9 @@ function renderSchoolContact(){
   }
   const footer=document.querySelector('.school-footer address')
   if(footer)footer.textContent=location
+  const signature=JSON.stringify([currentLang(),phones,email,whatsapp])
+  if(slot.dataset.signature===signature)return
+  slot.dataset.signature=signature
   slot.innerHTML=`
     <div class="school-details">
       <strong class="school-sign">Solid Dance School</strong>

@@ -46,7 +46,41 @@ window.cancelAdminUserEdit=function(){const f=document.querySelector('#adminUser
 window.removeAdminUser=async function(id){const u=adminUsersCache.find(x=>x.id===id),current=sessionStorage.getItem('solidAdminUser');if(!u)return;if(u.username===current){toast('You cannot remove the account currently in use');return}if(!confirm(`Remove user ${u.username}?`))return;try{const result=await window.solidCloud.api(`/api/admin-users/${encodeURIComponent(id)}`,{method:'DELETE'});adminUsersCache=result.users||[];renderAdminUsers();toast('User removed')}catch(err){toast(err.message||'User could not be removed')}}
 function setupAdminUsers(){const f=document.querySelector('#adminUserForm');if(!f||currentAdminRole()!=='admin')return;fetchAdminUsers().then(renderAdminUsers).catch(err=>toast(err.message||'Users could not be loaded'));f.onsubmit=async e=>{e.preventDefault();const username=String(f.elements.username.value||'').trim(),role=f.elements.role.value==='manager'?'manager':'admin',password=String(f.elements.password.value||''),userId=f.elements.userId.value;if(!/^[a-zA-Z0-9._-]{3,32}$/.test(username)){toast('Use 3–32 letters, numbers, dots, dashes, or underscores');return}if(!userId&&!password){toast('A password is required for a new user');return}if(password&&password.length<8){toast('Password must contain at least 8 characters');return}try{const result=await window.solidCloud.api('/api/admin-users',{method:'POST',body:JSON.stringify({id:userId||undefined,username,role,password})});adminUsersCache=result.users||[];cancelAdminUserEdit();renderAdminUsers();toast(userId?'User updated':'User added')}catch(err){toast(err.message||'User could not be saved')}};document.querySelector('#adminUserCancel').onclick=cancelAdminUserEdit}
 function setupImageSettings(){const f=document.querySelector('#imageSettingsForm');if(!f)return;const mode=getData().siteSettings.imageTreatment==='color'?'color':'bw';if(f.elements.imageTreatment)f.elements.imageTreatment.value=mode;f.onsubmit=e=>{e.preventDefault();const d=getData();d.siteSettings.imageTreatment=f.elements.imageTreatment.value==='color'?'color':'bw';saveData(d);toast(d.siteSettings.imageTreatment==='color'?'Image mode: original color':'Image mode: black & white')}}
-function setupHeroAdmin(){const f=document.querySelector('#heroForm');if(!f)return;const h=getData().hero;for(const [k,v] of Object.entries(h)){const el=f.elements[k];if(el)el.type==='checkbox'?el.checked=v:el.value=Array.isArray(v)?v.join('\n'):v}f.onsubmit=e=>{e.preventDefault();const d=getData();const fd=new FormData(f);Object.keys(h).forEach(k=>{const el=f.elements[k];if(!el)return;d.hero[k]=el.type==='checkbox'?el.checked:el.value});d.hero.headline=String(d.hero.headline).split('\n').filter(Boolean);saveData(d);toast('Hero saved')}}
+function setupHeroAdmin(){
+  const f=document.getElementById('heroForm')
+  const fr=adminLang()==='fr'
+  const h={...DEFAULT_DATA.hero,showCounts:true,showPhrases:true,...getData().hero}
+  if(!h.customTitle && [].concat(h.headline).join(' ')==='SOLID DANCE SCHOOL') h.headline=[]
+  f.previousElementSibling.textContent=fr?'Bannière et contenu':'Banner and content'
+  f.elements.headline.placeholder=fr?'Titre automatique selon la langue':'Automatic title by language'
+  f.querySelector('legend').textContent=fr?'Sections à afficher':'Visible sections'
+  f.querySelector('[name=showCounts]+span').textContent=fr?'Musicalité · En huit temps':'Musicality · Count to eight'
+  f.querySelector('[name=showPhrases]+span').textContent=fr?'Improvisation · Exercices animés':'Improvisation · Animated prompts'
+  const submit=f.querySelector('[type=submit]')
+  submit.textContent=fr?'Enregistrer la page':'Save homepage'
+  f.querySelector('a').textContent=fr?'Voir le site ↗':'View homepage ↗'
+  for(const field of f.elements){
+    if(!field.name)continue
+    const value=h[field.name]
+    if(field.type==='checkbox')field.checked=value!==false
+    else field.value=Array.isArray(value)?value.join('\n'):value??''
+  }
+  f.onsubmit=async e=>{
+    e.preventDefault()
+    const d=getData()
+    d.hero={...d.hero}
+    for(const field of f.elements){
+      if(field.name)d.hero[field.name]=field.type==='checkbox'?field.checked:field.value.trim()
+    }
+    d.hero.headline=d.hero.headline.split('\n').map(line=>line.trim()).filter(Boolean)
+    d.hero.customTitle=Boolean(d.hero.headline.length)
+    submit.disabled=true
+    try{
+      const result=await window.solidCloud.save(d)
+      if(result?.ok)toast(fr?'Page d’accueil enregistrée':'Homepage saved')
+    }finally{submit.disabled=false}
+  }
+}
 window.previewGalleryImage=function(url){const el=document.querySelector('#galleryImagePreview');if(!el)return;const raw=String(url||'').trim();if(!raw){el.hidden=true;el.innerHTML='';return}el.hidden=false;el.innerHTML=`<img src="${escapeHTML(raw)}" alt="Gallery preview" onerror="this.parentElement.innerHTML='<span>Image link could not be loaded.</span>'">`};
 function editEvent(index){
   const form=document.querySelector('[data-crud-form]')

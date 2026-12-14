@@ -35,8 +35,12 @@ function renderStudio(){
   const stage = document.querySelector('.stage')
   if(stage){
     const h = getData().hero || {}
-    const custom=Array.isArray(h.headline)?h.headline.filter(cleanField):[]
-    const title = custom.length && custom.join(' ')!=='SOLID DANCE SCHOOL' ? [custom[0],custom.slice(1).join(' ')] : ui(['Trouve ton','rythme.'],['Find your','rhythm.'],['اكتشف','إيقاعك.'])
+    stage.hidden=h.active===false
+    stage.style.setProperty('--shade', Math.max(0,Math.min(100,Number(h.overlay)||0))/100)
+    stage.querySelector('.stage-sub').textContent = h.subheadline || ''
+    homeDance(h)
+    const custom=(Array.isArray(h.headline)?h.headline:String(h.headline||'').split('\n')).filter(cleanField)
+    const title = custom.length && (h.customTitle || custom.join(' ')!=='SOLID DANCE SCHOOL') ? [custom[0],custom.slice(1).join('\n')] : ui(['Trouve ton','rythme.'],['Find your','rhythm.'],['اكتشف','إيقاعك.'])
     stage.querySelector('h1 span').textContent = title[0]
     stage.querySelector('h1 em').textContent = title[1]
     renderHeroMedia(stage,h.active===false?{}:h)
@@ -61,11 +65,10 @@ function renderStudio(){
     }).join('')
     const group=names.map(name=>`<span>${escapeHTML(name)}</span>`).join('')
     belt.innerHTML=group?`<div>${group.repeat(Math.max(1,Math.ceil(6/names.length)))}</div>`.repeat(2):''
-    if(h.label && h.label!=='Sfax / Tunisia')stage.querySelector('.eyebrow').textContent=h.label
-    if(h.ctaText && h.ctaText!=='Discover classes')stage.querySelector('.button').textContent=h.ctaText
-    if(h.active!==false && h.ctaUrl && h.ctaUrl!=='/cours'){
-      stage.querySelector('.button').href=cleanInternalUrl(h.ctaUrl)
-    }
+    stage.querySelector('.eyebrow').textContent=h.label || 'Solid Dance School · Sfax'
+    const primary=stage.querySelector('.button')
+    primary.textContent=h.ctaText || getData().translations?.[currentLang()]?.discover || t('discover')
+    primary.href=cleanInternalUrl(h.ctaUrl || '#classes')
   }
   window.initTeachers?.()
   const news = document.querySelector('[data-page="news"] .page-hero h1')

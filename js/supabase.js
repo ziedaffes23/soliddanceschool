@@ -14,7 +14,7 @@
     if(document.body.dataset.admin==='login')return;
     try{
       const scope=document.body.dataset.admin?'?scope=admin':'';
-      const result=await api(`/api/data${scope}`);
+      const result=await api(`/api/data${scope}`,{cache:'no-store'});
       if(result.data){
         const current=localData();
         if(json(current)!==json(result.data)){
@@ -34,5 +34,9 @@
   async function savePublicRegistration(entry){return api('/api/public-registration',{method:'POST',body:JSON.stringify({entry})})}
   async function session(){return api('/api/session')}
   window.solidCloud={enabled:true,restore,save,savePublicRegistration,session,api};
-  window.addEventListener('load',()=>setTimeout(restore,120));
+  if(document.body.dataset.page==='home'){
+    window.addEventListener('DOMContentLoaded',restore)
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})
+    window.addEventListener('pageshow',e=>{if(e.persisted)restore()})
+  }else window.addEventListener('load',()=>setTimeout(restore,120));
 })();

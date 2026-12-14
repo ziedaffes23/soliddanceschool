@@ -87,7 +87,7 @@ body{--accent:#ceff46;--pad:5vw;--bg:#f7f6ef;--fg:#151513;--display:"Barlow Cond
   z-index:10000;
   pointer-events:none;
 }
-.solid-curtain { transform:translateY(101%) }
+.solid-curtain { visibility:hidden; transform:translateY(101%) }
 .solid-curtain img { width:min(55vw,460px); height:auto; mix-blend-mode:multiply }
 .arriving::after {
   content:"";
@@ -96,6 +96,7 @@ body{--accent:#ceff46;--pad:5vw;--bg:#f7f6ef;--fg:#151513;--display:"Barlow Cond
   animation:curtain-out .55s .18s cubic-bezier(.8,0,.2,1) both;
 }
 .departing .solid-curtain {
+  visibility:visible;
   pointer-events:auto;
   animation:curtain-in .38s cubic-bezier(.76,0,.24,1) both;
 }
@@ -216,4 +217,124 @@ body{--accent:#ceff46;--pad:5vw;--bg:#f7f6ef;--fg:#151513;--display:"Barlow Cond
   html { scroll-behavior:auto }
   .arriving::after,.solid-curtain { display:none }
   .style-belt>div,.style-belt span::after,.stage .eyebrow::before { animation:none }
+}
+
+/* Homepage programme */
+.style-index details { border-top:1px solid var(--line) }
+.style-index details:last-child { border-bottom:1px solid var(--line) }
+.style-index summary {
+  list-style:none;
+  display:grid;
+  grid-template-columns:1fr auto 46px;
+  align-items:center;
+  gap:3vw;
+  cursor:pointer;
+  padding:20px 0;
+}
+.style-index summary::-webkit-details-marker { display:none }
+.style-index summary strong { font:800 clamp(28px,3.5vw,58px)/1 var(--display); text-transform:uppercase }
+.style-index summary>span { display:flex; gap:8px }
+.style-index summary span span,.week-row div span {
+  display:inline-block;
+  font-size:14px;
+  border:1px solid var(--line);
+  padding:5px 12px;
+  border-radius:24px;
+}
+.style-index summary::after,.team-plus {
+  content:"+";
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--accent);
+  color:#111;
+  font:26px Arial;
+}
+.style-index details[open] summary::after { transform:rotate(45deg); background:var(--fg); color:var(--bg) }
+.style-index details p { margin:0; padding:14px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 2fr 2fr 2fr; gap:8px }
+.style-index details p span:first-child { font-weight:bold }
+.style-more { display:inline-block; font-weight:700; margin-top:28px; border-bottom:1px solid; padding:4px 0 }
+#schedule .style-more::after { content:" ↗" }
+
+/* Faculty portraits and profiles */
+.section [data-teachers] { grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px }
+.team-card { position:relative; display:flex; flex-direction:column; padding:0; background:none; border:0; color:inherit; text-align:start; gap:6px }
+.team-photo { width:100%; aspect-ratio:4/5; background:#252525; color:var(--accent); display:grid; place-items:center; overflow:hidden; position:relative; font:800 70px var(--display) }
+.team-photo img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; object-position:50% 25% }
+body:not(.images-color) .team-card:not(:hover) img { filter:grayscale(1) }
+.team-name { font:800 clamp(23px,2.15vw,42px)/1 var(--display); text-transform:uppercase; margin-top:9px }
+.team-style { font-size:14px; color:var(--muted) }
+.team-plus { position:absolute; top:10px; right:10px; width:34px; font-size:22px }
+body:has(#teamProfile[open]) { overflow:hidden }
+#teamProfile { width:min(920px,92vw); max-width:none; max-height:88svh; color:var(--fg); background:var(--bg); border:0; padding:0; margin:auto; overscroll-behavior:contain }
+#teamProfile::backdrop { background:#000b; backdrop-filter:blur(6px) }
+.profile-layout { position:relative; display:grid; grid-template-columns:38% 1fr }
+.profile-layout form { position:absolute; top:14px; right:14px; z-index:1 }
+.profile-layout button { border:none; border-radius:50%; background:var(--accent); color:#121212; font:30px Arial; width:42px; height:42px }
+.profile-layout .team-photo { height:100%; aspect-ratio:auto }
+.profile-content { padding:64px 36px 32px; max-height:85svh; overflow:auto; line-height:1.65 }
+.profile-content h2 { margin:0 0 14px; font:800 clamp(36px,4vw,64px)/1 var(--display); text-transform:uppercase }
+.profile-content strong { color:#111; background:var(--accent); padding:4px 10px; font-size:14px }
+.profile-content p { white-space:pre-line; margin-bottom:0 }
+
+/* Timetable and tuition */
+.section [data-schedule-board] { display:block }
+.day-picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px }
+.day-picker button[aria-pressed=true] { color:#111; background:var(--accent); border-color:transparent }
+.week-day { display:grid; grid-template-columns:1fr 4fr; gap:12px; border-top:2px solid; margin-top:20px }
+.week-day h3 { margin:20px 0; text-transform:uppercase; font:800 30px/1 var(--display) }
+.week-day>div:only-child { grid-column:1/-1 }
+.week-row { display:grid; align-items:center; grid-template-columns:1fr 2fr 2fr minmax(190px,1.65fr); padding:18px 0; gap:12px }
+.week-row+.week-row { border-top:1px solid var(--line) }
+.week-row time { font:800 23px var(--display) }
+.week-row>div { display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap }
+.pack-options,.rate-total { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) }
+.pack-options article { padding:32px; background:#171716; color:white }
+.pack-options h3 { margin:0 0 20px; text-transform:uppercase; font-size:18px }
+.pack-options strong { font:800 clamp(42px,5vw,82px)/1 var(--display); color:var(--accent) }
+.pack-options p:empty { display:none }
+.rate-total { padding:26px; color:#111; background:var(--accent); align-items:center; margin-top:20px }
+.rate-total label { display:grid; font-size:14px; gap:6px }
+.rate-total :is(input,select) { color:black; width:100%; min-width:0; border:1px solid #0004; border-radius:4px; padding:12px; background:#ffffff80; font-size:16px }
+.rate-total output { font-weight:bold; font-size:22px }
+
+/* Footer */
+footer.school-footer { display:block; letter-spacing:0; text-transform:none; padding-bottom:24px; color:#faf9f4 }
+.school-footer .footer-grid { grid-template-columns:1.3fr 1fr .8fr 1.2fr; gap:30px; font-size:15px; line-height:1.5 }
+.school-footer .footer-grid>div { display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0 }
+.school-footer address { color:#bebeb9; font-style:normal }
+.footer-brand img { width:158px; height:auto; margin-bottom:8px }
+.school-footer a:not(.button):hover { color:var(--accent) }
+.footer-contact a { display:flex; gap:12px; align-items:center; overflow-wrap:anywhere; max-width:100% }
+.footer-contact svg { width:24px; height:24px; stroke:var(--accent); stroke-width:1.8; fill:none; flex:none }
+.footer-contact .button { margin-top:8px; padding:13px 20px }
+.school-credit { border-top:1px solid #ffffff38; display:flex; justify-content:space-between; font-size:13px; color:#bebeb9; margin-top:44px; padding-top:22px; gap:12px; flex-wrap:wrap }
+@media(prefers-reduced-motion:no-preference){
+  .team-photo img,.team-plus,.style-index summary::after,.style-index summary strong { transition:transform .35s,filter .35s }
+  .team-card:hover img { transform:scale(1.05) }
+  .team-card:hover .team-plus { transform:rotate(90deg) }
+  .style-index summary:hover strong { transform:translateX(8px) }
+  #teamProfile[open],.style-index details[open]>div,.week-day { animation:lift .3s ease-out }
+}
+@media(max-width:1000px){
+  .section [data-teachers] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .school-footer .footer-grid { grid-template-columns:1fr 1fr }
+  .week-day { display:block }
+}
+@media(max-width:700px){
+  .style-index summary { grid-template-columns:1fr 36px; gap:10px }
+  .style-index summary>span { grid-column:1 }
+  .style-index summary::after { grid-row:1/3; grid-column:2 }
+  .style-index details p,.week-row { grid-template-columns:1fr 1fr; font-size:14px }
+  .week-row { grid-template-columns:78px 1fr; gap:6px }
+  .week-row>span,.week-row>div { grid-column:2; justify-content:flex-start }
+  .day-picker button { font-size:13px; padding:9px 12px }
+  .section [data-teachers] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px }
+  .profile-layout { display:block }
+  .profile-layout .team-photo { height:32svh }
+  .profile-layout form { position:sticky; height:0; text-align:right; padding-right:14px }
+  .profile-content { padding:24px; max-height:none; overflow:visible }
+  .school-footer .footer-grid { gap:28px 12px; font-size:14px }
+  .school-footer .footer-grid>div:first-child,.school-footer .footer-contact { grid-column:1/-1 }
 }

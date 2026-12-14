@@ -21,7 +21,7 @@
           <div class="field"><label for="classLevel">Level</label><input id="classLevel" name="level" placeholder="Beginner, Open..."></div>
           <div class="field"><label for="classTeacher">Teacher</label><input id="classTeacher" name="teacher"></div>
           <div class="field"><label for="classSchedule">Schedule</label><input id="classSchedule" name="schedule" placeholder="Monday · 18:00"></div>
-          <div class="field full"><label for="classDescription">Description</label><textarea id="classDescription" name="description" placeholder="Describe the class for the public website."></textarea></div>
+          <div class="field full"><label for="classDescription">Description</label><textarea id="classDescription" name="description" placeholder="Describe the class for the public website."></textarea></div><div class="field full"><label for="descriptionFr">Description en français</label><textarea id="descriptionFr" name="descriptionFr"></textarea></div>
           <div class="field full admin-actions">
             <button class="admin-btn" type="submit" id="classSaveButton">Save class</button>
             <button class="admin-btn secondary" type="button" id="classCancelButton" hidden>Cancel edit</button>
@@ -35,10 +35,10 @@
     </main>
   </div>
   <div class="toast"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <script src="/js/supabase-config.js"></script>
   <script src="/js/supabase.js"></script>
-  <script src="/js/admin.js?v=classes2"></script>
+  <script src="/js/admin-language.js"></script><script src="/js/admin.js?v=10"></script>
   <script>initAdmin('classes');</script>
 </body>
 </html>

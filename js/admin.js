@@ -65,8 +65,10 @@ function setupHeroAdmin(){
     if(field.type==='checkbox')field.checked=value!==false
     else field.value=Array.isArray(value)?value.join('\n'):value??''
   }
+  const upload=bannerUpload(f,fr)
   f.onsubmit=async e=>{
     e.preventDefault()
+    if(submit.disabled || !await upload())return
     const d=getData()
     d.hero={...d.hero}
     for(const field of f.elements){

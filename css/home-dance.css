@@ -4,24 +4,31 @@
 .stage h1 {white-space:pre-line}
 .stage-sub:not(:empty) {max-width:42ch;font-size:clamp(16px,1.4vw,22px);line-height:1.5;margin:0 0 1.6em}
 
-#style-wall[hidden],#school-story[hidden],[data-home-styles][hidden],.shot-info [hidden]{display:none}
-.style-shots {display:flex;gap:6px;overflow:auto;scrollbar-width:thin}
-.style-shots button {position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;overflow:hidden;flex:1;min-width:15%;height:clamp(330px,34vw,600px);padding:1.6vw;background:#20211f;color:white;border:none;text-align:start;cursor:pointer}
-.style-shots button[aria-pressed=true] {flex:1.8;background:#30352a}
-.style-shots img,.style-shots button::after {position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
-.style-shots button::after {content:"";z-index:-1;background:linear-gradient(transparent 40%,#000c)}
-.style-shots button:is(:hover,[aria-pressed=true]) img {filter:none;transform:scale(1.035)}
-.style-shots span {display:grid;place-items:center;border-radius:50%;height:40px;width:40px;background:#111c;font:bold 13px Arial}
-.style-shots button[aria-pressed=true] span,.shot-ages button[aria-pressed=true],.archive-copy button:hover {background:var(--accent);color:#111}
-.style-shots strong,.style-sheet h3 {font-synthesis:none;font:700 clamp(24px,2.6vw,60px)/1.03 var(--display);letter-spacing:.025em;word-spacing:.045em;text-transform:uppercase;overflow-wrap:anywhere}
-.style-shots [aria-pressed=true] strong {color:var(--accent)}
-.style-sheet {display:grid;grid-template-columns:1fr 2fr;gap:22px;padding:26px 0;border-bottom:1px solid var(--line)}
-.style-sheet h3,.style-sheet p {margin:0}
-.style-sheet p {font-size:16px;line-height:1.5;margin-top:6px}
-.shot-ages,.shot-info p:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.shot-ages span,.archive-label {font:bold 12px Arial;letter-spacing:.1em;text-transform:uppercase}
-.shot-ages button,.archive-copy button {font:600 14px Arial;background:none;color:inherit;border:1px solid;border-radius:50px;padding:10px 17px;cursor:pointer}
-.shot-info p span+span::before {content:" / ";opacity:.55;margin-inline-end:6px}
+
+#dance-words[hidden],#school-story[hidden]{display:none}
+#dance-words{position:relative;isolation:isolate;overflow:hidden;padding:6vw var(--pad);background:#141513;color:#faf9f4;direction:ltr;border-top:1px solid #ffffff26}
+.word-row{position:relative;display:flex;align-items:center;width:fit-content;font:700 min(13vw,22svh)/1.035 var(--display);font-synthesis:none;letter-spacing:.015em;text-transform:uppercase;white-space:nowrap}
+.word-row:first-child svg{width:.64em;height:.64em;margin-left:.18em;stroke:var(--accent);stroke-width:13}
+.word-row:nth-child(2){margin-inline:auto;color:transparent;-webkit-text-stroke:max(1px,.011em) #faf9f4}
+.word-row:nth-child(2) svg{position:absolute;width:136%;height:132%;left:-18%;top:-15%;fill:none;stroke:var(--accent);stroke-width:4;overflow:visible}
+.word-row:last-child{margin-left:auto;color:var(--accent)}
+.word-row:last-child span{transform:skewX(-9deg);padding-right:.07em}
+[dir=rtl] .word-row{font-family:Arial,sans-serif;line-height:1.24;letter-spacing:0}
+[dir=rtl] .word-row:last-child span{transform:none}
+@media(max-width:700px){
+  #dance-words{padding-block:13vw}
+  .word-row{font-size:17vw;line-height:1.09;letter-spacing:0}
+  .word-row:nth-child(2) svg{width:122%;left:-11%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .word-row{transform:translate3d(var(--slide,0),0,0)}
+  .word-row:first-child svg{transform:rotate(var(--spin,0deg))}
+  .word-row:nth-child(2) path{stroke-dasharray:1;stroke-dashoffset:var(--ink-left,0)}
+}
+.style-index summary>span{flex-wrap:wrap}
+.archive-copy button:hover{background:var(--accent);color:#111}
+.archive-label{font:bold 12px Arial;letter-spacing:.1em;text-transform:uppercase}
+.archive-copy button{font:600 14px Arial;background:none;color:inherit;border:1px solid;border-radius:50px;cursor:pointer}
 #school-story {display:grid;grid-template-columns:45% 55%;background:#141513;color:white}
 .archive-photo {position:relative;overflow:hidden;min-height:42vw}
 .archive-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:grayscale(1)}
@@ -33,19 +40,13 @@
 .archive-copy button {margin-top:14px;padding:15px 24px}
 [dir=rtl] .archive-copy h2 {line-height:1.3}
 @media(max-width:800px){
-  .style-shots {display:grid;grid-template-columns:1fr 1fr}
-  .style-shots button {height:55vw;padding:13px;min-width:0}
-  .style-shots strong {font-size:clamp(18px,5vw,32px)}
-  .style-shots span {width:32px;height:32px}
-  .style-sheet,#school-story {grid-template-columns:100%}
-  .style-sheet {gap:14px}
+  #school-story {grid-template-columns:100%}
+
   .archive-photo {min-height:91vw}
   .archive-photo span {font-size:38vw}
   .archive-copy {padding:42px var(--pad)}
 }
 @media(prefers-reduced-motion:no-preference){
-  .style-shots button,.style-shots img {transition:flex .55s cubic-bezier(.22,.65,.2,1),filter .4s,transform .75s}
-  .style-sheet>div,.shot-info p:not([hidden]) {animation:lift .38s ease-out both}
   @supports (animation-timeline:view()){
     .archive-photo span,.archive-copy h2 {animation:archive-rise linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
     @keyframes archive-rise {from{transform:translateY(36%);opacity:.1}to{transform:none;opacity:1}}

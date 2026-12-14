@@ -54,7 +54,7 @@ function setupHeroAdmin(){
   f.previousElementSibling.textContent=fr?'Bannière et contenu':'Banner and content'
   f.elements.headline.placeholder=fr?'Titre automatique selon la langue':'Automatic title by language'
   f.querySelector('legend').textContent=fr?'Sections à afficher':'Visible sections'
-  f.querySelector('[name=showStyleWall]+span').textContent=fr?'Cours en photos':'Class photos'
+  f.querySelector('[name=showStyleWall]+span').textContent=fr?'Mots animés au défilement':'Scrolling dance words'
   f.querySelector('[name=showStory]+span').textContent=fr?'Histoire de l’école':'School story'
   const submit=f.querySelector('[type=submit]')
   submit.textContent=fr?'Enregistrer la page':'Save homepage'

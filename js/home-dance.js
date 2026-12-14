@@ -1,79 +1,12 @@
-// The catalogue remains available when the photographic view is switched off.
-function homeDance(h, courses, index){
+function homeDance(h){
+  const words=document.querySelector('#dance-words')
+  words.hidden=h.showStyleWall===false
+  const copy=ui(['Rythme','Énergie','Liberté'],['Rhythm','Energy','Freedom'],['إيقاع','طاقة','حرية'])
+  words.querySelectorAll('span').forEach((line,i)=>line.textContent=copy[i])
   const teachers=publicPublished(getData().teachers)
   const key=name=>String(name||'').trim().toLowerCase()
   const photo=person=>cleanField(person?.imageurl)||cleanField(person?.imageUrl)
-  const wall=document.querySelector('#style-wall')
   const story=document.querySelector('#school-story')
-  const rows=[...index.querySelectorAll('details')]
-  const portraits=rows.map(row=>{
-    const candidates=courses.filter(c=>c.name.trim()===row.dataset.style)
-    return teachers.find(t=>photo(t)&&key(t.name)&&candidates.some(c=>key(c.teacher)===key(t.name)))
-  })
-  wall.hidden=h.showStyleWall===false||!portraits.some(Boolean)
-  index.hidden=!wall.hidden
-  if(!wall.hidden){
-    const previous=wall.querySelector('[aria-pressed=true]')?.dataset.name
-    wall.innerHTML='<div class="style-shots"></div><div class="style-sheet" aria-live="polite"></div>'
-    const shots=wall.firstElementChild
-    const sheet=wall.lastElementChild
-    function choose(i){
-      const teacher=portraits[i]
-      const row=rows[i]
-      ;[...shots.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-      const data=row.querySelector('div').cloneNode(true)
-      sheet.innerHTML=`<div><h3>${escapeHTML(row.dataset.style)}</h3>
-        ${teacher?'<p>'+escapeHTML(teacher.name)+'</p>':''}</div>
-        <div class="shot-info"></div>`
-      const info=sheet.lastElementChild
-      const groups=[...data.children]
-      const list=courses.filter(c=>c.name.trim()===row.dataset.style)
-      groups.forEach(line=>{
-        if(teacher&&key(line.lastElementChild?.textContent)===key(teacher.name))line.lastElementChild.remove()
-      })
-      const ages=[...new Set(list.map(c=>c.age))]
-      if(ages.length>1){
-        const options=document.createElement('div')
-        options.className='shot-ages'
-        const label=document.createElement('span')
-        label.textContent=ui('Groupe','Group','المجموعة')
-        options.append(label)
-        ages.forEach((age,n)=>{
-          const option=document.createElement('button')
-          option.type='button'
-          option.textContent=age||ui('Tous âges','All ages','كل الأعمار')
-          option.setAttribute('aria-pressed',n===0)
-          option.onclick=()=>{
-            groups.forEach((p,j)=>p.hidden=list[j].age!==age)
-            options.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
-          }
-          options.append(option)
-        })
-        info.append(options)
-        options.querySelector('button').click()
-      }
-      info.append(data)
-    }
-    rows.forEach((row,i)=>{
-      const b=document.createElement('button')
-      b.type='button'
-      b.dataset.name=row.dataset.style
-      const src=photo(portraits[i])
-      b.innerHTML=`<span aria-hidden="true">${String(i+1).padStart(2,'0')}</span><strong>${escapeHTML(row.dataset.style)}</strong>`
-      if(src){
-        const image=new Image()
-        image.alt=''
-        image.loading='lazy'
-        image.onerror=()=>image.remove()
-        image.src=src
-        b.prepend(image)
-      }
-      b.onclick=()=>choose(i)
-      shots.append(b)
-    })
-    choose(Math.max(0,rows.findIndex(row=>row.dataset.style===previous)))
-  }else wall.replaceChildren()
-
   const founder=teachers.find(t=>/^tar[ae]k bouzid$/i.test(t.name?.trim()))
   story.hidden=h.showStory===false||!founder||!photo(founder)
   if(story.hidden){story.replaceChildren();return}

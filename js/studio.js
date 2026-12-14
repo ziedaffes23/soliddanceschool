@@ -48,7 +48,7 @@ function renderStudio(){
     const events=document.querySelector('#next-events')
     if(events)events.hidden=!events.querySelector('.event-card')
     stage.querySelector('.stage-down').setAttribute('aria-label',t('classes'))
-    const belt=document.querySelector('.style-belt')
+
     const courses=courseGroups(getData().classes)
     const names=[...new Set(courses.map(c=>c.name.trim()))]
     const index=stage.parentElement.querySelector('[data-home-styles]')
@@ -63,9 +63,7 @@ function renderStudio(){
         <div>${group.map(c=>`<p>${[c.age,c.level,c.schedule,c.teacher].map(cleanField).filter(Boolean).map(item=>`<span>${escapeHTML(item)}</span>`).join('')}</p>`).join('')}</div>
       </details>`
     }).join('')
-    homeDance(h,courses,index)
-    const group=names.map(name=>`<span>${escapeHTML(name)}</span>`).join('')
-    belt.innerHTML=group?`<div>${group.repeat(Math.max(1,Math.ceil(6/names.length)))}</div>`.repeat(2):''
+    homeDance(h)
     stage.querySelector('.eyebrow').textContent=h.label || 'Solid Dance School · Sfax'
     const primary=stage.querySelector('.button')
     primary.textContent=h.ctaText || getData().translations?.[currentLang()]?.discover || t('discover')

@@ -53,7 +53,7 @@ h2 {font-size:21px;letter-spacing:-.03em;margin-bottom:18px}
 .nav-expanded .nav-more-toggle b {transform:rotate(45deg)}
 .ops-sidebar-footer {margin-top:auto;padding-top:28px;display:flex;gap:8px;flex-wrap:wrap}
 .ops-sidebar-footer>* {padding:9px;font-size:13px;border:1px solid #ffffff30}
-.ops-content {padding:clamp(24px,3.5vw,64px);min-width:0;width:100%;max-width:1660px;margin:auto}
+.ops-content {padding:clamp(24px,3.5vw,64px);min-width:0;width:100%;max-width:1660px;margin:0 auto}
 .desk-heading {display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:30px}
 time {color:var(--muted);font-size:14px}
 .desk-heading time::first-letter {text-transform:uppercase}
@@ -104,4 +104,132 @@ time {color:var(--muted);font-size:14px}
   .metrics strong {font-size:24px}
   .history article {align-items:start;flex-direction:column;gap:4px}
   .history time {margin:0}
+}
+
+/* Shared workspace */
+.ops-content {overflow-wrap:anywhere}
+.ops-sidebar {scrollbar-width:thin;scrollbar-color:#55594e transparent}
+.nav-group {margin:16px 0}
+.admin-nav a {padding-block:9px}
+.ops-sidebar-footer {padding-top:18px}
+.ops-sidebar-footer>* {padding:8px}
+[hidden] {display:none!important}
+.admin-panel,.ops-modal-card,.payment-command-stats>div {
+  background:white;border:1px solid var(--line);padding:clamp(16px,2vw,32px);
+  min-width:0;border-radius:18px;margin-bottom:20px
+}
+.admin-panel h3,.ops-modal h3 {margin:0 0 6px;font-size:17px}
+.admin-panel p,.ops-modal p,.field-help,.ops-footnote,.payment-command p,small {color:var(--muted);font-size:14px}
+.admin-panel img,.ops-modal img {max-width:100%;height:auto}
+.admin-panel :is(form,h2):not(:first-child),.ops-footnote,.admin-users-list {margin-top:18px}
+.admin-panel :is(h2,h3):has(+p) {margin-bottom:6px}
+.ops-kicker,.payment-overview-label,.ops-history-title,.pay-summary small,.payment-account-numbers small {
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)
+}
+.form-grid,.ops-form,.admin-user-form,.profile-grid,.pay-summary,.installment-row {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px
+}
+.full,.ops-modal-actions,.admin-user-form-actions,.ops-form>button,.pay-summary>:is(.progress,p),.profile-grid>section {grid-column:1/-1}
+.field,.ops-form label,.admin-user-form label {display:grid;align-content:start;gap:7px;min-width:0}
+.ops-root label,.ops-modal label {font-size:14px;font-weight:600}
+:is(.ops-root,.ops-modal) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+  width:100%;min-width:0;max-width:100%;border:1px solid #cfd4c8;border-radius:10px;
+  padding:11px 13px;font:400 15px/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#fafbf8
+}
+:is(.ops-root,.ops-modal) :is(input,select,textarea):focus {outline:3px solid #ccff4666;border-color:#85a731;background:white}
+textarea {min-height:106px;resize:vertical}
+input {accent-color:#729619}
+input::file-selector-button {background:var(--ink);border:0;padding:7px 12px;border-radius:6px;margin-right:12px;color:white;cursor:pointer}
+.admin-actions,.ops-actions,.ops-toolbar,.ops-modal-actions,.profile-statuses,.profile-primary-actions,.profile-payment-actions,
+.payment-account-actions,.payment-queue-toolbar,.admin-user-actions,.admin-user-form-actions,.language-preference,
+.class-list>div:first-child,.payment-account-head,.admin-user-row,.ops-modal-head,.fiche-preview-head {
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px
+}
+.ops-toolbar,.payment-queue-toolbar,.ops-modal-head,.fiche-preview-head {margin-bottom:18px}
+.ops-toolbar>*,.payment-queue-toolbar>*,.language-preference select {flex:1 1 156px}
+.ops-toolbar .ops-search,.payment-queue-toolbar .ops-search {flex:2 1 220px}
+.admin-btn,.modal-close,.link-button {
+  display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid transparent;
+  padding:11px 16px;font:600 14px/1.4 "Segoe UI",Arial,sans-serif;background:var(--lime);
+  color:var(--ink);max-width:100%;transition:background .16s,border-color .16s
+}
+.admin-btn.secondary,.modal-close,.link-button {border-color:var(--line);background:white}
+.admin-btn.danger,.link-button.danger {color:#992c24;background:#fff3ef;border-color:#f7d6cf}
+.admin-btn:hover,.modal-close:hover,.link-button:hover {background:#e4f9af;border-color:#afcf57}
+.admin-btn.danger:hover {background:#ffded8;border-color:#da9489}
+.ops-modal-actions,.profile-primary-actions,.profile-payment-actions,.payment-account-actions,.installment-row,.ops-history,.ops-notes,.profile-statuses {margin-top:16px}
+.profile-payment-actions>span {width:100%}
+.ops-details {display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ops-details dt {color:var(--muted)}
+.ops-details dd {margin:0;font-weight:600}
+.table-wrap,[data-table],[data-class-table],.fiche-print-area,.payment-schedule-web,.ops-history,.admin-panel>div:has(>table) {
+  overflow-x:auto;max-width:100%;scrollbar-width:thin
+}
+table {width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+th,td {text-align:start;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th {background:var(--paper);color:var(--muted);font-size:12px;white-space:nowrap}
+td {min-width:84px;max-width:360px;overflow-wrap:break-word}
+td:first-child {font-weight:600}
+td.ops-actions {display:table-cell;min-width:175px}
+tbody tr:hover {background:#fafcf6}
+td :is(.admin-btn,.link-button) {font-size:13px;padding:7px 10px;margin:2px}
+.ops-status,.fiche-status,.admin-user-role {display:inline-block;background:var(--paper);border-radius:20px;padding:5px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ops-confirmed,.ops-paid,.ops-positive {background:#def5cb;color:#245625}
+.ops-partial,.ops-pending {background:#fff2cc;color:#76500a}
+.ops-overdue,.ops-unpaid {background:#ffebe5;color:#99341e}
+.class-list,.admin-user-row,.notification-item,.ops-history>div {border-top:1px solid var(--line);padding:16px 0}
+.class-list>div:first-child,.payment-account-head,.ops-modal-head,.fiche-preview-head {justify-content:space-between;margin-bottom:16px}
+.gallery-admin-preview {width:100px;object-fit:cover;border-radius:8px}
+.settings-card-icon,.admin-user-avatar {display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--lime);font-weight:700}
+.admin-users-panel,.admin-language-panel {display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}
+.admin-user-actions {margin-left:auto}
+
+/* Account and plan cards */
+.payment-command-copy {margin-bottom:18px}
+.payment-command-copy h2 {margin:5px 0}
+.payment-command-stats,.pack-grid,.payment-account-grid,.payment-account-numbers {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px
+}
+.payment-command-stats>div:first-child {background:var(--lime)}
+.payment-command-stats strong,.pack-card>strong {display:block;font-size:clamp(22px,2.2vw,36px);letter-spacing:-.04em}
+.payment-account-grid,.pack-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.payment-account-card,.pack-card,.notice,.modal-context,.pay-summary>div:not(.progress) {padding:16px;border-radius:13px;background:var(--paper)}
+.payment-account-card,.pack-card {border:1px solid var(--line)}
+.payment-account-head small,td .link-button+small {display:block;margin-top:4px}
+.payment-account-plan {display:flex;gap:6px 14px;flex-wrap:wrap}
+.payment-account-name,.profile-name {font-weight:700;font-size:21px;letter-spacing:-.03em}
+.payment-account-numbers,.payment-account-plan,.progress,.payment-progress,.notice,.modal-context,.installment-list,.pay-summary {margin:14px 0}
+.payment-account-numbers :is(span,small,strong),.pay-summary strong {display:block}
+.pay-summary .pay-summary-paid {background:#e5f8c8}
+.progress,.payment-progress {height:7px;overflow:hidden;background:#daddd3;border-radius:6px}
+.progress span,.payment-progress span {display:block;height:100%;background:#80ac28}
+.pay-summary .progress {margin:0}
+
+/* Dialogs and feedback */
+body:has(.ops-modal.open) {overflow:hidden}
+.ops-modal.open {position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:#0a0f09a8;padding:3vw;overflow:auto;overscroll-behavior:contain}
+.ops-modal-card {width:min(94vw,780px);margin:0;overflow-wrap:anywhere;box-shadow:0 20px 80px #0003}
+:is(.profile,.fiche-modal,.payment-modal) .ops-modal-card {width:min(94vw,1060px)}
+.ops-modal-head {border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:nowrap}
+.ops-modal-head .ops-kicker {font-size:15px;letter-spacing:.03em;color:var(--ink)}
+.modal-close {font-size:24px;padding:0;flex:0 0 38px;height:38px}
+.toast {display:none}
+.toast.show {display:block;position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);z-index:40;background:var(--ink);color:white;border-left:5px solid var(--lime);border-radius:12px;padding:14px 20px}
+@media(prefers-reduced-motion:no-preference) {
+  .ops-modal.open .ops-modal-card,.toast.show {animation:desk-enter .2s ease-out}
+  @keyframes desk-enter {from {opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:680px) {
+  .form-grid,.ops-form,.admin-user-form,.profile-grid,.payment-command-stats,.admin-users-panel,.admin-language-panel {grid-template-columns:minmax(0,1fr)}
+  .payment-command-stats {gap:8px;margin-bottom:16px}
+  .payment-command-stats>div {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px}
+  .payment-command-stats span {font-size:14px;text-align:end}
+  .ops-toolbar>*,.payment-queue-toolbar>* {flex-basis:100%}
+  .settings-card-icon {display:none}
+  .desk-heading {gap:8px;margin-bottom:20px}
+  .pay-summary,.payment-account-numbers {gap:8px}
+  .payment-account-numbers {font-size:13px}
+  .pay-summary>div:not(.progress) {padding:10px}
+  .ops-modal-card {padding:15px}
+  .admin-actions .admin-btn,.ops-modal-actions .admin-btn {flex:1 1 auto}
 }

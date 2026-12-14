@@ -1,39 +1,53 @@
-.stage[hidden],.dance-lab[hidden] {display:none}
+.stage[hidden] {display:none}
 .stage .hero-media::after {display:block;content:"";position:absolute;inset:0;background:linear-gradient(90deg,black,rgba(0,0,0,.15) 65%);opacity:var(--shade,0);pointer-events:none}
 .stage-copy {max-width:100%;overflow-wrap:anywhere}
 .stage h1 {white-space:pre-line}
 .stage-sub:not(:empty) {max-width:42ch;font-size:clamp(16px,1.4vw,22px);line-height:1.5;margin:0 0 1.6em}
-.dance-lab {display:grid;grid-template-columns:1fr 1fr;align-items:center;color:#121311;background:var(--accent);gap:6vw;padding:clamp(52px,6vw,110px) var(--pad)}
-.dance-lab>* {min-width:0}
-.dance-lab h2,.counter output {display:block;font:700 clamp(50px,6.3vw,124px)/1 var(--display);letter-spacing:.02em;word-spacing:.06em;font-synthesis:none;text-transform:uppercase;margin:20px 0;overflow-wrap:anywhere}
-.dance-lab p {font-size:clamp(16px,1.25vw,22px);line-height:1.55;max-width:38ch;margin:0}
-.dance-lab .dance-tag,.move-controls {font:bold 12px/1.5 Arial;letter-spacing:.12em;text-transform:uppercase}
-.dance-lab button,.dance-lab select {border:1px solid;border-radius:40px;background:none;color:inherit;font:bold 15px Arial;padding:14px 22px;cursor:pointer}
-.counter button {background:#121311;color:white;min-width:135px}
-.counter button:hover {background:white;color:#111}
-.counter ol {display:grid;grid-template-columns:repeat(8,1fr);gap:.5vw;margin:20px 0 26px;padding:0}
-.counter li {display:grid;place-items:center;border:1px solid #12131166;border-radius:50%;font:bold clamp(16px,1.6vw,32px) Arial;aspect-ratio:1}
-.counter li.now {color:var(--accent);background:#121311}
-.counter output {font-size:clamp(36px,3.8vw,72px);margin:0}
-.counter>div,.move-controls {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#phrases {background:#111;color:#faf9f4;padding:0;gap:0}
-.move-copy {padding:clamp(48px,5vw,100px) var(--pad)}
-.move-controls {margin-top:28px;width:fit-content;gap:20px}
-.move-controls button {font-size:22px;width:50px;height:50px;padding:0}
-.move-controls button:hover {background:var(--accent);color:#111}
-.trace {align-self:stretch;position:relative;overflow:hidden;background:#1d201b}
-.trace svg {position:absolute;width:100%;height:100%;inset:0;fill:none;stroke:var(--accent);stroke-width:2}
-.trace path {opacity:calc(.3 + .043 * var(--i))}
-[dir=rtl] .dance-lab :is(h2,output) {line-height:1.35;letter-spacing:0}
-@media(prefers-reduced-motion:no-preference){
-  .onstage .trace path {stroke-dasharray:1;animation:draw-step 1.25s cubic-bezier(.3,.1,.1,1) calc(30ms * var(--i)) both}
-  @keyframes draw-step {from {stroke-dashoffset:1}to {stroke-dashoffset:0}}
-  .onstage .move-copy h2,.onstage .counter {animation:lift .55s ease-out both}
-  .running li.now {animation:tap-step .35s ease-out}
-  @keyframes tap-step {from {transform:translateY(-10px) scale(1.09)}}
+
+#style-wall[hidden],#school-story[hidden],[data-home-styles][hidden],.shot-info [hidden]{display:none}
+.style-shots {display:flex;gap:6px;overflow:auto;scrollbar-width:thin}
+.style-shots button {position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;overflow:hidden;flex:1;min-width:15%;height:clamp(330px,34vw,600px);padding:1.6vw;background:#20211f;color:white;border:none;text-align:start;cursor:pointer}
+.style-shots button[aria-pressed=true] {flex:1.8;background:#30352a}
+.style-shots img,.style-shots button::after {position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:50% 28%;filter:grayscale(1)}
+.style-shots button::after {content:"";z-index:-1;background:linear-gradient(transparent 40%,#000c)}
+.style-shots button:is(:hover,[aria-pressed=true]) img {filter:none;transform:scale(1.035)}
+.style-shots span {display:grid;place-items:center;border-radius:50%;height:40px;width:40px;background:#111c;font:bold 13px Arial}
+.style-shots button[aria-pressed=true] span,.shot-ages button[aria-pressed=true],.archive-copy button:hover {background:var(--accent);color:#111}
+.style-shots strong,.style-sheet h3 {font-synthesis:none;font:700 clamp(24px,2.6vw,60px)/1.03 var(--display);letter-spacing:.025em;word-spacing:.045em;text-transform:uppercase;overflow-wrap:anywhere}
+.style-shots [aria-pressed=true] strong {color:var(--accent)}
+.style-sheet {display:grid;grid-template-columns:1fr 2fr;gap:22px;padding:26px 0;border-bottom:1px solid var(--line)}
+.style-sheet h3,.style-sheet p {margin:0}
+.style-sheet p {font-size:16px;line-height:1.5;margin-top:6px}
+.shot-ages,.shot-info p:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shot-ages span,.archive-label {font:bold 12px Arial;letter-spacing:.1em;text-transform:uppercase}
+.shot-ages button,.archive-copy button {font:600 14px Arial;background:none;color:inherit;border:1px solid;border-radius:50px;padding:10px 17px;cursor:pointer}
+.shot-info p span+span::before {content:" / ";opacity:.55;margin-inline-end:6px}
+#school-story {display:grid;grid-template-columns:45% 55%;background:#141513;color:white}
+.archive-photo {position:relative;overflow:hidden;min-height:42vw}
+.archive-photo img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;filter:grayscale(1)}
+.archive-photo span {position:absolute;bottom:-.075em;left:-.02em;font-synthesis:none;font:700 17vw/.9 var(--display);letter-spacing:-.02em;color:transparent;-webkit-text-stroke:2px var(--accent)}
+.archive-copy {align-self:center;padding:6vw;min-width:0}
+.archive-copy h2 {font-synthesis:none;font:700 clamp(46px,5.6vw,118px)/1 var(--display);text-transform:uppercase;letter-spacing:.025em;word-spacing:.045em;margin:24px 0;overflow-wrap:anywhere}
+.archive-copy em {color:var(--accent);display:block}
+.archive-copy p:not(.archive-label) {line-height:1.6;font-size:clamp(16px,1.3vw,22px);max-width:46ch;color:#dedfd9}
+.archive-copy button {margin-top:14px;padding:15px 24px}
+[dir=rtl] .archive-copy h2 {line-height:1.3}
+@media(max-width:800px){
+  .style-shots {display:grid;grid-template-columns:1fr 1fr}
+  .style-shots button {height:55vw;padding:13px;min-width:0}
+  .style-shots strong {font-size:clamp(18px,5vw,32px)}
+  .style-shots span {width:32px;height:32px}
+  .style-sheet,#school-story {grid-template-columns:100%}
+  .style-sheet {gap:14px}
+  .archive-photo {min-height:91vw}
+  .archive-photo span {font-size:38vw}
+  .archive-copy {padding:42px var(--pad)}
 }
-@media(max-width:780px){
-  .dance-lab {grid-template-columns:100%;gap:32px}
-  .trace {height:52vw}
-  .counter ol {gap:4px}
+@media(prefers-reduced-motion:no-preference){
+  .style-shots button,.style-shots img {transition:flex .55s cubic-bezier(.22,.65,.2,1),filter .4s,transform .75s}
+  .style-sheet>div,.shot-info p:not([hidden]) {animation:lift .38s ease-out both}
+  @supports (animation-timeline:view()){
+    .archive-photo span,.archive-copy h2 {animation:archive-rise linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+    @keyframes archive-rise {from{transform:translateY(36%);opacity:.1}to{transform:none;opacity:1}}
+  }
 }

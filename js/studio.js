@@ -38,7 +38,7 @@ function renderStudio(){
     stage.hidden=h.active===false
     stage.style.setProperty('--shade', Math.max(0,Math.min(100,Number(h.overlay)||0))/100)
     stage.querySelector('.stage-sub').textContent = h.subheadline || ''
-    homeDance(h)
+
     const custom=(Array.isArray(h.headline)?h.headline:String(h.headline||'').split('\n')).filter(cleanField)
     const title = custom.length && (h.customTitle || custom.join(' ')!=='SOLID DANCE SCHOOL') ? [custom[0],custom.slice(1).join('\n')] : ui(['Trouve ton','rythme.'],['Find your','rhythm.'],['اكتشف','إيقاعك.'])
     stage.querySelector('h1 span').textContent = title[0]
@@ -63,6 +63,7 @@ function renderStudio(){
         <div>${group.map(c=>`<p>${[c.age,c.level,c.schedule,c.teacher].map(cleanField).filter(Boolean).map(item=>`<span>${escapeHTML(item)}</span>`).join('')}</p>`).join('')}</div>
       </details>`
     }).join('')
+    homeDance(h,courses,index)
     const group=names.map(name=>`<span>${escapeHTML(name)}</span>`).join('')
     belt.innerHTML=group?`<div>${group.repeat(Math.max(1,Math.ceil(6/names.length)))}</div>`.repeat(2):''
     stage.querySelector('.eyebrow').textContent=h.label || 'Solid Dance School · Sfax'

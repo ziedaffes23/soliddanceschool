@@ -1,78 +1,94 @@
-// Localised practice prompts and a silent eight-count metronome.
-const homeDance = (() => {
-  let timer, count = 0, move = 0
-  const beats = document.getElementById('counts')
-  const phrases = document.getElementById('phrases')
-  const stops = matchMedia('(prefers-reduced-motion: reduce)')
-  function stop(){
-    clearInterval(timer)
-    timer = null
-    const button = beats.querySelector('button')
-    if(button) button.textContent = '▶  ' + ui('Démarrer','Start','ابدأ')
-    beats.classList.remove('running')
-  }
-  function mark(){
-    beats.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('now',i===count))
-    beats.querySelector('output').textContent = count % 2 ? ui('Touche','Tap','لمسة') :
-      count % 4 ? ui('À gauche','Step left','خطوة لليسار') : ui('À droite','Step right','خطوة لليمين')
-  }
-  function rhythm(){
-    beats.innerHTML = `<div><p class="dance-tag">01 / ${ui('Musicalité','Musicality','الإيقاع')}</p>
-      <h2>${ui('En huit temps.','Count to eight.','ثماني عدّات.')}</h2>
-      <p>${ui('Un pas à droite, ramène le pied gauche et touche le sol. Inverse le mouvement et répète.','Step right, bring your left foot in and tap. Reverse the move and repeat.','اخطُ يمينًا وقرّب قدمك اليسرى لتلمس الأرض. اعكس الحركة وكرّرها.')}</p></div>
-      <div class="counter"><output aria-live="off"></output>
-      <ol dir="ltr">${Array.from({length:8},(_,i)=>'<li>'+(i+1)+'</li>').join('')}</ol>
-      <div><button type="button"></button><select aria-label="${ui('Tempo','Tempo','السرعة')}">
-      ${[72,96,120].map(n=>`<option value="${n}" ${n===96?'selected':''}>${n} BPM</option>`).join('')}</select></div></div>`
-    const button = beats.querySelector('button')
-    const tempo = beats.querySelector('select')
-    function start(){
-      stop()
-      count = 0
-      mark()
-      beats.classList.add('running')
-      button.textContent = 'Ⅱ  ' + ui('Arrêter','Stop','توقّف')
-      timer = setInterval(()=>{count=(count+1)%8;mark()},60000/Number(tempo.value))
-    }
-    button.onclick = ()=>timer ? stop() : start()
-    tempo.onchange = ()=>{if(timer) start()}
-    stop()
-    count = 0
-    mark()
-  }
-  function phrase(){
-    const items = [
-      [ui('Vague','Wave','موجة'),ui('Fais voyager une vague du bout des doigts jusqu’à l’autre main, en passant par les épaules.','Send a wave from your fingertips through your shoulders and out to the other hand.','مرّر موجة من أطراف أصابعك عبر كتفيك وصولاً إلى اليد الأخرى.'),'M0 150 C130 -130 230 430 360 150 S590 430 720 150'],
-      [ui('Rebond','Bounce','ارتداد'),ui('Sur chaque temps, plie légèrement les genoux. Laisse tes épaules suivre le rebond.','Soften your knees on each beat. Let your shoulders follow the bounce.','اثنِ ركبتيك قليلاً مع كلّ نبضة ودع كتفيك يتبعان الحركة.'),'M0 235 Q90 -135 180 235 Q270 -135 360 235 Q450 -135 540 235 Q630 -135 720 235'],
-      [ui('Arrêt','Freeze','ثبات'),ui('Improvise pendant sept temps. Au huitième, fige ta pose et tiens-la jusqu’au prochain temps fort.','Freestyle for seven counts. Freeze on eight and hold until the next downbeat.','ارتجل لسبع عدّات. اثبت في العدّة الثامنة حتى بداية الجملة التالية.'),'M0 155 H115 L160 50 L208 245 L285 70 L346 212 L405 155 H720']
-    ]
-    const [name,copy,path]=items[move]
-    phrases.innerHTML=`<div class="trace"><svg viewBox="0 0 720 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      ${Array.from({length:17},(_,i)=>`<path d="${path}" transform="translate(0 ${(i-8)*7})" pathLength="1" style="--i:${i}"/>`).join('')}</svg></div>
-      <div class="move-copy"><p class="dance-tag">02 / ${ui('Improvisation','Improvisation','ارتجال')}</p>
-      <div aria-live="polite"><h2>${name}.</h2><p>${copy}</p></div>
-      <div class="move-controls" dir="ltr"><button aria-label="${ui('Précédent','Previous','السابق')}">←</button> 0${move+1} / 03 <button aria-label="${ui('Suivant','Next','التالي')}">→</button></div></div>`
-    phrases.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
-      move=(move+(i?1:2))%3
-      phrase()
-      phrases.querySelectorAll('button')[i].focus({preventScroll:true})
-    })
-  }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
-  window.addEventListener('pagehide',stop)
-  const observer = new IntersectionObserver(entries=>{
-    for(const {target,isIntersecting} of entries){
-      if(target===beats && !isIntersecting)stop()
-      if(isIntersecting && !stops.matches)target.classList.add('onstage')
-    }
+// The catalogue remains available when the photographic view is switched off.
+function homeDance(h, courses, index){
+  const teachers=publicPublished(getData().teachers)
+  const key=name=>String(name||'').trim().toLowerCase()
+  const photo=person=>cleanField(person?.imageurl)||cleanField(person?.imageUrl)
+  const wall=document.querySelector('#style-wall')
+  const story=document.querySelector('#school-story')
+  const rows=[...index.querySelectorAll('details')]
+  const portraits=rows.map(row=>{
+    const candidates=courses.filter(c=>c.name.trim()===row.dataset.style)
+    return teachers.find(t=>photo(t)&&key(t.name)&&candidates.some(c=>key(c.teacher)===key(t.name)))
   })
-  observer.observe(beats)
-  observer.observe(phrases)
-  return h=>{
-    stop()
-    beats.hidden=h.showCounts===false
-    phrases.hidden=h.showPhrases===false
-    if(!beats.hidden)rhythm()
-    if(!phrases.hidden)phrase()
+  wall.hidden=h.showStyleWall===false||!portraits.some(Boolean)
+  index.hidden=!wall.hidden
+  if(!wall.hidden){
+    const previous=wall.querySelector('[aria-pressed=true]')?.dataset.name
+    wall.innerHTML='<div class="style-shots"></div><div class="style-sheet" aria-live="polite"></div>'
+    const shots=wall.firstElementChild
+    const sheet=wall.lastElementChild
+    function choose(i){
+      const teacher=portraits[i]
+      const row=rows[i]
+      ;[...shots.children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+      const data=row.querySelector('div').cloneNode(true)
+      sheet.innerHTML=`<div><h3>${escapeHTML(row.dataset.style)}</h3>
+        ${teacher?'<p>'+escapeHTML(teacher.name)+'</p>':''}</div>
+        <div class="shot-info"></div>`
+      const info=sheet.lastElementChild
+      const groups=[...data.children]
+      const list=courses.filter(c=>c.name.trim()===row.dataset.style)
+      groups.forEach(line=>{
+        if(teacher&&key(line.lastElementChild?.textContent)===key(teacher.name))line.lastElementChild.remove()
+      })
+      if(groups.length>1){
+        const options=document.createElement('div')
+        options.className='shot-ages'
+        const label=document.createElement('span')
+        label.textContent=ui('Groupe','Group','المجموعة')
+        options.append(label)
+        groups.forEach((line,n)=>{
+          const option=document.createElement('button')
+          option.type='button'
+          const age=list[n]?.age
+          option.textContent=age&&list.filter(c=>c.age===age).length===1 ? age : [age,list[n]?.level,n+1].filter(Boolean).join(' · ')
+          option.setAttribute('aria-pressed',n===0)
+          line.hidden=n!==0
+          option.onclick=()=>{
+            groups.forEach((p,j)=>p.hidden=j!==n)
+            options.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
+          }
+          options.append(option)
+        })
+        info.append(options)
+      }
+      info.append(data)
+    }
+    rows.forEach((row,i)=>{
+      const b=document.createElement('button')
+      b.type='button'
+      b.dataset.name=row.dataset.style
+      const src=photo(portraits[i])
+      b.innerHTML=`<span aria-hidden="true">${String(i+1).padStart(2,'0')}</span><strong>${escapeHTML(row.dataset.style)}</strong>`
+      if(src){
+        const image=new Image()
+        image.alt=''
+        image.loading='lazy'
+        image.onerror=()=>image.remove()
+        image.src=src
+        b.prepend(image)
+      }
+      b.onclick=()=>choose(i)
+      shots.append(b)
+    })
+    choose(Math.max(0,rows.findIndex(row=>row.dataset.style===previous)))
+  }else wall.replaceChildren()
+
+  const founder=teachers.find(t=>/^tar[ae]k bouzid$/i.test(t.name?.trim()))
+  story.hidden=h.showStory===false||!founder||!photo(founder)
+  if(story.hidden){story.replaceChildren();return}
+  story.innerHTML=`<div class="archive-photo">
+      <img loading="lazy" src="${escapeHTML(photo(founder))}" alt="Tarek Bouzid">
+      <span aria-hidden="true">2019</span></div>
+    <div class="archive-copy">
+      <p class="archive-label">${ui('L’école','The school','المدرسة')} &nbsp; / &nbsp; SFAX · TN</p>
+      <h2>${ui('Tout a commencé','It started','البداية كانت')} <em>${ui('à Sfax.','in Sfax.','في صفاقس.')}</em></h2>
+      <p>${ui('En 2019, le danseur et chorégraphe Tarek Bouzid fonde Solid Dance School à Sfax. Du breaking à la danse contemporaine, ses créations mêlent la danse, le théâtre et les arts visuels.','Dancer and choreographer Tarek Bouzid founded Solid Dance School in Sfax in 2019. His work brings breaking and contemporary dance into conversation with theatre and visual art.','أسّس الراقص ومصمّم الرقصات طارق بوزيد مدرسة سوليد في صفاقس سنة 2019. تجمع أعماله بين البريكينغ والرقص المعاصر والمسرح والفنون البصرية.')}</p>
+      <button type="button" aria-haspopup="dialog">${ui('Découvrir Tarek Bouzid','Meet Tarek Bouzid','تعرّف على طارق بوزيد')} ↗</button>
+    </div>`
+  story.querySelector('img').onerror=()=>story.hidden=true
+  story.querySelector('button').onclick=()=>{
+    const card=[...document.querySelectorAll('.team-card')].find(c=>key(c.querySelector('.team-name').textContent)===key(founder.name))
+    card?.click()
   }
-})()
+}

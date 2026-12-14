@@ -49,13 +49,13 @@ function setupImageSettings(){const f=document.querySelector('#imageSettingsForm
 function setupHeroAdmin(){
   const f=document.getElementById('heroForm')
   const fr=adminLang()==='fr'
-  const h={...DEFAULT_DATA.hero,showCounts:true,showPhrases:true,...getData().hero}
+  const h={...DEFAULT_DATA.hero,showStyleWall:true,showStory:true,...getData().hero}
   if(!h.customTitle && [].concat(h.headline).join(' ')==='SOLID DANCE SCHOOL') h.headline=[]
   f.previousElementSibling.textContent=fr?'Bannière et contenu':'Banner and content'
   f.elements.headline.placeholder=fr?'Titre automatique selon la langue':'Automatic title by language'
   f.querySelector('legend').textContent=fr?'Sections à afficher':'Visible sections'
-  f.querySelector('[name=showCounts]+span').textContent=fr?'Musicalité · En huit temps':'Musicality · Count to eight'
-  f.querySelector('[name=showPhrases]+span').textContent=fr?'Improvisation · Exercices animés':'Improvisation · Animated prompts'
+  f.querySelector('[name=showStyleWall]+span').textContent=fr?'Cours en photos':'Class photos'
+  f.querySelector('[name=showStory]+span').textContent=fr?'Histoire de l’école':'School story'
   const submit=f.querySelector('[type=submit]')
   submit.textContent=fr?'Enregistrer la page':'Save homepage'
   f.querySelector('a').textContent=fr?'Voir le site ↗':'View homepage ↗'

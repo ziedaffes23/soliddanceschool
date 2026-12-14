@@ -13,7 +13,7 @@
   const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
   const id=prefix=>prefix+Date.now().toString().slice(-7);
   const clone=o=>JSON.parse(JSON.stringify(o));
-  function rawData(){try{return JSON.parse(localStorage.getItem('solidData')||'{}')}catch{return {}}}
+  function rawData(){try{return window.solidCloud.read()||{}}catch{return {}}}
   function normalize(r){
     const row=Object.assign({id:id('R'),name:'',dob:'',phone:'',email:'',parentName:'',parentPhone:'',address:'',classId:'',className:'',danceStyle:'',ageGroup:'',level:'',trial:'',registrationDate:'',interestStatus:'',studentStatus:'lead',paymentMethod:'',paymentStatus:'unpaid',packId:'',notes:'',paymentPlan:{total:0,insurance:0,classPrice:0,showFee:0,payments:[]},audit:[]},r||{});
     row.paymentPlan=Object.assign({total:0,insurance:0,classPrice:0,showFee:0,payments:[]},row.paymentPlan||{}); row.paymentPlan.payments=Array.isArray(row.paymentPlan.payments)?row.paymentPlan.payments:[];
@@ -31,7 +31,7 @@
     } return d;
   }
   let activePage
-  function save(d){localStorage.setItem('solidData',JSON.stringify(d));window.solidCloud?.save(d)}
+  function save(d){window.solidCloud?.save(d)}
   function record(d,r,action,detail=''){const at=new Date().toISOString(),actor=sessionStorage.getItem('solidAdminUser')||sessionStorage.getItem('solidAdminRole')||'system';r.audit.unshift({id:id('A'),at,action,detail,actor});d.notifications=d.notifications||[];d.notifications.unshift({id:id('N'),at,actor,action,detail,studentId:r.id,studentName:r.name||'Unnamed',paymentStatus:r.paymentStatus||''});d.notifications=d.notifications.slice(0,200);}
   function packFor(d,r){return d.packs.find(p=>p.id===r.packId)||null}
   function totalFor(d,r){const p=packFor(d,r); if(p){r.paymentPlan.classPrice=Number(p.classPrice)||0;r.paymentPlan.insurance=Number(p.insurance)||0;r.paymentPlan.showFee=Number(p.showFee)||0;r.paymentPlan.total=r.paymentPlan.classPrice+r.paymentPlan.insurance+r.paymentPlan.showFee} return Number(r.paymentPlan.total)||0}
@@ -49,7 +49,7 @@ function adminText(en){return adminLang()==='fr'?(ADMIN_FR[String(en).toUpperCas
 function translateAdminDOM(root=document){if(adminLang()!=='fr')return;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return !p||p.closest('script,style,input,textarea,select,option')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{const raw=n.nodeValue||'',trim=raw.trim(),translated=ADMIN_FR[trim.toUpperCase()];if(translated&&translated!==trim){const lead=raw.match(/^\s*/)?.[0]||'',trail=raw.match(/\s*$/)?.[0]||'';n.nodeValue=lead+translated+trail}})}
 function role(){return sessionStorage.getItem('solidAdminRole')||'manager'}
   function allowed(section){return role()==='admin'||MANAGER_ACCESS.includes(section)}
-  function nav(active){const groups=[['OPERATIONS',[['dashboard','Dashboard','/admin'],['registrations','Registrations','/admin/registrations'],['students','Students / Classes','/admin/students']]],['MONEY',[['payments','Payments / Facilité','/admin/payments']]],['STUDIO',[['classes','Classes','/admin/classes']]],['MORE TOOLS',[['leads','Leads / Interested','/admin/leads'],['packs','Packs & Pricing','/admin/packs'],['schedules','Schedules','/admin/schedules'],['teachers','Teachers','/admin/teachers'],['events','Events','/admin/events'],['news','News','/admin/news'],['videos','Videos','/admin/videos'],['gallery','Gallery','/admin/gallery'],['hero','Homepage','/admin/hero'],['pages','Page content','/admin/pages'],['settings','Settings','/admin/settings']]]],advanced=['leads','packs','schedules','teachers','events','news','videos','gallery','hero','pages','settings'].includes(active),visibleGroups=groups.map(([label,items])=>[label,items.filter(g=>allowed(g[0]))]).filter(([,items])=>items.length);return `<aside class="admin-sidebar ops-sidebar ${advanced?'nav-expanded':''}"><a class="ops-brand" href="/admin"><img src="/assets/solid-dance-school-logo.png" alt="Solid Dance School"></a><div class="ops-sidebar-meta"><span class="ops-rail-label">${role().toUpperCase()} ACCOUNT</span><span class="ops-sidebar-status"><i></i> ${adminLang()==='fr'?'Opérations en direct':'Live operations'}</span></div><nav class="admin-nav">${visibleGroups.map(([label,items])=>label==='MORE TOOLS'?`<button type="button" class="nav-more-toggle" onclick="toggleAdminMore(event)"><span>MORE TOOLS</span><b>+</b></button><div class="nav-group nav-advanced">${items.map(g=>`<a class="${active===g[0]?'active':''}" href="${g[2]}"><span>${adminText(g[1])}</span></a>`).join('')}</div>`:`<div class="nav-group"><span class="nav-group-label">${adminText(label)}</span>${items.map(g=>`<a class="${active===g[0]?'active':''}" href="${g[2]}"><span>${adminText(g[1])}</span>${g[0]==='payments'?'<b class="nav-dot">●</b>':''}</a>`).join('')}</div>`).join('')}</nav><div class="ops-sidebar-footer"><a class="admin-btn secondary" href="/">View site</a><button class="admin-btn secondary" onclick="window.solidCloud?.api('/api/logout',{method:'POST'}).finally(()=>{sessionStorage.removeItem('solidAdmin');sessionStorage.removeItem('solidAdminRole');sessionStorage.removeItem('solidAdminUser');location.href='/admin/login'})">Log out</button></div></aside>`}
+  function nav(active){const groups=[['OPERATIONS',[['dashboard','Dashboard','/admin'],['registrations','Registrations','/admin/registrations'],['students','Students / Classes','/admin/students']]],['MONEY',[['payments','Payments / Facilité','/admin/payments']]],['STUDIO',[['classes','Classes','/admin/classes']]],['MORE TOOLS',[['leads','Leads / Interested','/admin/leads'],['packs','Packs & Pricing','/admin/packs'],['schedules','Schedules','/admin/schedules'],['teachers','Teachers','/admin/teachers'],['events','Events','/admin/events'],['news','News','/admin/news'],['videos','Videos','/admin/videos'],['gallery','Gallery','/admin/gallery'],['hero','Homepage','/admin/hero'],['pages','Page content','/admin/pages'],['settings','Settings','/admin/settings']]]],advanced=['leads','packs','schedules','teachers','events','news','videos','gallery','hero','pages','settings'].includes(active),visibleGroups=groups.map(([label,items])=>[label,items.filter(g=>allowed(g[0]))]).filter(([,items])=>items.length);return `<aside class="admin-sidebar ops-sidebar ${advanced?'nav-expanded':''}"><a class="ops-brand" href="/admin"><img src="${active==='dashboard'?'/assets/solid-dance-school-logo-dark.png':'/assets/solid-dance-school-logo.png'}" alt="Solid Dance School"></a><div class="ops-sidebar-meta"><span class="ops-rail-label">${role().toUpperCase()} ACCOUNT</span><span class="ops-sidebar-status"><i></i> ${adminLang()==='fr'?'Opérations en direct':'Live operations'}</span></div>${active==='dashboard'?'<button class="desk-menu" aria-expanded="false" onclick="this.setAttribute(&quot;aria-expanded&quot;,this.closest(&quot;aside&quot;).classList.toggle(&quot;menu-open&quot;))">Menu</button>':''}<nav class="admin-nav">${visibleGroups.map(([label,items])=>label==='MORE TOOLS'?`<button type="button" class="nav-more-toggle" onclick="toggleAdminMore(event)"><span>MORE TOOLS</span><b>+</b></button><div class="nav-group nav-advanced">${items.map(g=>`<a class="${active===g[0]?'active':''}" href="${g[2]}"><span>${adminText(g[1])}</span></a>`).join('')}</div>`:`<div class="nav-group"><span class="nav-group-label">${adminText(label)}</span>${items.map(g=>`<a class="${active===g[0]?'active':''}" href="${g[2]}"><span>${adminText(g[1])}</span>${g[0]==='payments'?'<b class="nav-dot">●</b>':''}</a>`).join('')}</div>`).join('')}</nav><div class="ops-sidebar-footer"><a class="admin-btn secondary" href="/">View site</a><button class="admin-btn secondary" onclick="window.solidCloud.logout()">Log out</button></div></aside>`}
   window.toggleAdminMore=function(ev){ev.preventDefault();document.querySelector('.ops-sidebar')?.classList.toggle('nav-expanded')};
   function auth(active){if(sessionStorage.getItem('solidAdmin')!=='true'){location.href='/admin/login';return false}if(active&&!allowed(active)){location.href='/admin';return false}return true}
   function shell(active){if(!auth(active))return false;const root=document.querySelector('.ops-root');root.insertAdjacentHTML('afterbegin',nav(active));root.insertAdjacentHTML('beforeend','<div class="toast"></div><div class="ops-modal" id="opsModal"></div>');return true}
@@ -227,8 +227,59 @@ function role(){return sessionStorage.getItem('solidAdminRole')||'manager'}
   function notificationLabel(n){return `${esc(n.action||'Activity')} · ${esc(n.studentName||'Account')}`}
   function notificationsPanel(d){const rows=(d.notifications||[]).slice(0,30);return panel('Notifications & activity',`<div class="notification-intro"><span class="ops-kicker">SHARED ACCOUNT FEED</span><p>Payment, registration, student, class, and account activity appears here for both admin accounts.</p></div><div class="notification-list">${rows.map(n=>`<article class="notification-item"><div class="notification-mark">${n.paymentStatus==='fully_paid'?'$':'•'}</div><div><strong>${notificationLabel(n)}</strong><p>${esc(n.detail||'No additional details')}</p><small>${esc(n.actor||'system')} · ${date(n.at)}</small></div></article>`).join('')||'<div class="notice">No activity yet. New registrations and payment actions will appear here.</div>'}</div>`)}
   window.clearNotifications=function(){const d=data();d.notifications=[];save(d);renderPage('dashboard');notify('Activity feed cleared')}
-  function dashboardPage(){const d=data(),all=d.registrations,confirmed=all.filter(r=>r.studentStatus==='confirmed'),facilite=all.filter(r=>r.paymentMethod==='facilite'),outstanding=all.reduce((n,r)=>n+remainingFor(d,r),0),pending=all.filter(r=>r.interestStatus==='pending'),unpaid=all.filter(r=>r.paymentStatus!=='fully_paid'),unassigned=confirmed.filter(r=>!classKey(r,d)),user=sessionStorage.getItem('solidAdminUser')||role()||'Admin',kpis=[['REGISTRATIONS',all.length,'All incoming records','/admin/registrations'],['ACTIVE STUDENTS',confirmed.length,'Confirmed students','/admin/students'],['TO COLLECT',money(outstanding),'Outstanding balance','/admin/payments'],['FACILITÉ PLANS',facilite.length,'Payment agreements','/admin/payments']],attention=[pending.length?{tone:'coral',number:pending.length,label:'registrations need review',url:'/admin/registrations',text:'Review registrations'}:null,unpaid.length?{tone:'yellow',number:unpaid.length,label:'accounts have a balance',url:'/admin/payments',text:'Review payments'}:null,unassigned.length?{tone:'blue',number:unassigned.length,label:'students need a class',url:'/admin/students',text:'Assign classes'}:null].filter(Boolean),activity=(d.notifications||[]).slice(0,6);return `<div class="dashboard-welcome"><div><span class="ops-kicker">SOLID / OPERATIONS DESK</span><h2>Good to see you, ${esc(user)}.</h2><p>Here is the short version of what needs your attention today.</p></div><div class="dashboard-welcome-mark">${new Date().toLocaleDateString(adminLang()==='fr'?'fr-FR':'en-GB',{day:'2-digit',month:'short'})}</div></div><div class="ops-kpis">${kpis.map(x=>`<a class="ops-kpi" href="${x[3]}"><span>${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small><i>Open →</i></a>`).join('')}</div><div class="dashboard-focus-grid"><div>${attention.length?panel('Needs attention',`<p class="dashboard-help">Start here. These are the actions that may need a decision today.</p><div class="attention-list">${attention.map(a=>`<a class="attention-item ${a.tone}" href="${a.url}"><strong>${a.number}</strong><span>${a.label}</span><em>${a.text} →</em></a>`).join('')}</div>`):panel('All clear',`<div class="dashboard-empty"><strong>No urgent actions right now.</strong><span>New registrations, payments, and student updates will appear here.</span></div>`)}</div><div>${panel('Quick actions',`<p class="dashboard-help">Go directly to the task you want to complete.</p><div class="dashboard-quick-actions"><a href="/admin/registrations"><b>01</b><strong>Review registrations</strong><span>${pending.length} pending</span></a><a href="/admin/payments"><b>02</b><strong>Collect a payment</strong><span>Open payment accounts</span></a><a href="/admin/students"><b>03</b><strong>Assign a class</strong><span>${unassigned.length} unassigned</span></a>${allowed('classes')?'<a href="/admin/classes"><b>04</b><strong>Manage classes</strong><span>Classes and schedules</span></a>':''}</div>`)}</div></div><div class="dashboard-activity-grid">${panel('Recent activity',`<div class="dashboard-activity-list">${activity.map(n=>`<article><span class="notification-mark">${n.paymentStatus==='fully_paid'?'$':'•'}</span><div><strong>${notificationLabel(n)}</strong><p>${esc(n.detail||'No additional details')}</p><small>${esc(n.actor||'system')} · ${date(n.at)}</small></div></article>`).join('')||'<div class="notice">No activity yet.</div>'}</div>`)}</div>`}
-  function renderPage(page){const root=document.querySelector('.ops-content');if(!root)return;root.innerHTML=`<div class="ops-top"><div><span class="ops-kicker">SOLID / OPERATIONS</span><h1 class="admin-title">${PAGE_TITLES[page]||page.toUpperCase()}</h1></div>${page==='dashboard'?'<span class="ops-date">'+new Date().toLocaleDateString('fr-FR',{dateStyle:'full'})+'</span>':''}</div>${page==='dashboard'?dashboardPage():page==='registrations'?registrationPage():page==='leads'?leadsPage():page==='students'?studentsPage():page==='payments'?paymentsPage():page==='packs'?packsPage():''}`;translateAdminDOM(root)}
+  function dashboardPage(){
+    const d=data()
+    const fr=adminLang()==='fr'
+    const word=(french,english)=>fr?french:english
+    const students=d.registrations.filter(r=>r.studentStatus==='confirmed')
+    const pending=d.registrations.filter(r=>r.interestStatus==='pending')
+    const unassigned=students.filter(r=>!classKey(r,d))
+    const balances=d.registrations.map(r=>remainingFor(d,r)).filter(balance=>balance>0)
+    const total=balances.reduce((sum,balance)=>sum+balance,0)
+    const stats=[
+      ['registrations',word('Inscriptions','Registrations'),d.registrations.length],
+      ['students',word('Élèves actifs','Active students'),students.length],
+      ['payments',word('Solde à encaisser','Outstanding balance'),money(total)],
+      ['payments',word('Paiements échelonnés','Payment plans'),d.registrations.filter(r=>r.paymentMethod==='facilite').length]
+    ]
+    const tasks=[
+      ['registrations',word('Inscriptions à examiner','Registrations to review'),pending.length],
+      ['payments',word('Comptes à régler','Accounts with a balance'),balances.length],
+      ['students',word('Élèves sans cours','Students without a class'),unassigned.length]
+    ]
+    const links=[
+      ['registrations',word('Voir les inscriptions','View registrations')],
+      ['students',word('Gérer les élèves','Manage students')],
+      ['payments',word('Enregistrer un paiement','Record a payment')],
+      ['classes',word('Gérer les cours','Manage classes')]
+    ]
+    const recent=d.notifications.slice(0,6)
+    const today=new Date().toLocaleDateString(fr?'fr-FR':'en-GB',{dateStyle:'full'})
+    return `<header class="desk-heading">
+        <div><p class="desk-label">${esc(sessionStorage.getItem('solidAdminUser'))}</p>
+        <h1 class="admin-title">${word('Tableau de bord','Dashboard')}</h1></div>
+        <time>${today}</time>
+      </header>
+      <div class="metrics">${stats.map(([path,label,value])=>`
+        <a href="/admin/${path}"><span>${label}</span><strong>${value}</strong></a>`).join('')}
+      </div>
+      <div class="desk-grid">
+        <section class="desk-block">
+          <h2>${word('À traiter','Needs attention')}</h2>
+          ${tasks.map(([path,label,n])=>`<a href="/admin/${path}" class="task-link"><b>${n}</b><span>${label}</span></a>`).join('')}
+        </section>
+        <section class="desk-block shortcuts">
+          <h2>${word('Accès rapide','Quick actions')}</h2>
+          ${links.filter(([path])=>allowed(path)).map(([path,label])=>`<a href="/admin/${path}">${label}</a>`).join('')}
+        </section>
+        <section class="desk-block history">
+          <h2>${word('Activité récente','Recent activity')}</h2>
+          ${recent.map(n=>`<article><div><strong>${notificationLabel(n)}</strong>
+            ${n.detail?`<p>${esc(n.detail)}</p>`:''}</div><time>${date(n.at)}</time></article>`).join('')||`<p>${word('Aucune activité pour le moment.','No recent activity.')}</p>`}
+        </section>
+      </div>`
+  }
+  function renderPage(page){const root=document.querySelector('.ops-content');if(!root)return;if(page==='dashboard'){root.innerHTML=dashboardPage();return}root.innerHTML=`<div class="ops-top"><div><span class="ops-kicker">SOLID / OPERATIONS</span><h1 class="admin-title">${PAGE_TITLES[page]||page.toUpperCase()}</h1></div></div>${page==='registrations'?registrationPage():page==='leads'?leadsPage():page==='students'?studentsPage():page==='payments'?paymentsPage():page==='packs'?packsPage():''}`;translateAdminDOM(root)}
   window.renderPage=renderPage;
   window.opsInit=function(page){activePage=page;if(!shell(page))return;renderPage(page)};
 })();

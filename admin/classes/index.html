@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/main.css">
   <link rel="stylesheet" href="/css/solid-2026.css?v=1">
 <link rel="stylesheet" href="/css/uploaded-direction.css?v=4"></head>
-<body data-admin="true">
+<body aria-busy="true" data-admin="true">
   <div class="ops-root">
     <main class="ops-content">
       <div class="admin-top"><h1 class="admin-title">CLASSES.</h1></div>
@@ -36,9 +36,8 @@
   </div>
   <div class="toast"></div>
   
-  <script src="/js/supabase-config.js"></script>
-  <script src="/js/supabase.js"></script>
-  <script src="/js/admin-language.js"></script><script src="/js/admin.js?v=10"></script>
-  <script>initAdmin('classes');</script>
+  <script src="/js/desk-session.js?v=1"></script>
+  <script src="/js/admin-language.js"></script><script src="/js/admin.js?v=12"></script>
+  <script>solidCloud.start(()=>initAdmin('classes'))</script>
 </body>
 </html>

@@ -31,26 +31,26 @@ function homeDance(h, courses, index){
       groups.forEach(line=>{
         if(teacher&&key(line.lastElementChild?.textContent)===key(teacher.name))line.lastElementChild.remove()
       })
-      if(groups.length>1){
+      const ages=[...new Set(list.map(c=>c.age))]
+      if(ages.length>1){
         const options=document.createElement('div')
         options.className='shot-ages'
         const label=document.createElement('span')
         label.textContent=ui('Groupe','Group','المجموعة')
         options.append(label)
-        groups.forEach((line,n)=>{
+        ages.forEach((age,n)=>{
           const option=document.createElement('button')
           option.type='button'
-          const age=list[n]?.age
-          option.textContent=age&&list.filter(c=>c.age===age).length===1 ? age : [age,list[n]?.level,n+1].filter(Boolean).join(' · ')
+          option.textContent=age||ui('Tous âges','All ages','كل الأعمار')
           option.setAttribute('aria-pressed',n===0)
-          line.hidden=n!==0
           option.onclick=()=>{
-            groups.forEach((p,j)=>p.hidden=j!==n)
+            groups.forEach((p,j)=>p.hidden=list[j].age!==age)
             options.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
           }
           options.append(option)
         })
         info.append(options)
+        options.querySelector('button').click()
       }
       info.append(data)
     }

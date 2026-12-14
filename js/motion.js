@@ -50,6 +50,33 @@
 
   const hero=document.querySelector('.stage')
   if(!hero)return
+  const stagger=()=>{
+    for(const selector of ['#classes details','#teachers .team-card','#schedule .day-picker button']){
+      document.querySelectorAll(selector).forEach((element,index)=>{
+        element.style.setProperty('--item',Math.min(index,7))
+      })
+    }
+  }
+  stagger()
+  window.addEventListener('school-content',stagger)
+  document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',stagger))
+
+  let frame=0
+  function syncScroll(){
+    const distance=Math.max(0,Math.min(scrollY,hero.offsetHeight))
+    const progress=scrollY/Math.max(1,root.scrollHeight-innerHeight)
+    root.style.setProperty('--reading',Math.max(0,Math.min(progress,1)))
+    hero.style.setProperty('--drift',distance*.14+'px')
+    hero.style.setProperty('--copy-drift',distance*.06+'px')
+    frame=0
+  }
+  function queueScroll(){
+    if(!frame)frame=requestAnimationFrame(syncScroll)
+  }
+  window.addEventListener('scroll',queueScroll,{passive:true})
+  window.addEventListener('resize',queueScroll)
+  new ResizeObserver(queueScroll).observe(document.body)
+  syncScroll()
   const photo=hero.querySelector('.hero-media img')
   if(photo && matchMedia('(pointer:fine)').matches){
     hero.addEventListener('pointermove',event=>{

@@ -16,7 +16,6 @@ function renderSchoolContact(){
   const call=icon('M4 3h4l2 5-3 2c1.5 3 4 5.5 7 7l2-3 5 2v4c-1 3-9 0-14-5S0 4 4 3Z')
   const mail=icon('M2 5h20v14H2z M2 5l10 8L22 5')
   if(detail){
-    document.title=t('registerTitle')+' · Solid Dance School'
     document.querySelector('.jump-form').textContent=ui('Aller au formulaire ↓','Go to form ↓','انتقل إلى الاستمارة ↓')
   }
   const footer=document.querySelector('.school-footer address')

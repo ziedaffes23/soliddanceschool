@@ -69,8 +69,6 @@ function renderStudio(){
   if(news) news.textContent = ui('Actualités','News','الأخبار')
   const studio = document.querySelector('[data-page="studio"] .page-hero h1')
   if(studio) studio.textContent = ui('La salle','The studio','القاعة')
-  const heading = document.querySelector('.page-hero h1')
-  document.title = (heading ? heading.innerText.replace(/\n/g,' ') : 'Sfax')+' — Solid Dance School'
   window.renderSchoolContact?.()
 }
 const studioCopy = [

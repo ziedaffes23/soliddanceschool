@@ -37,12 +37,7 @@ function renderStudio(){
     const h = getData().hero || {}
     stage.hidden=h.active===false
     stage.style.setProperty('--shade', Math.max(0,Math.min(100,Number(h.overlay)||0))/100)
-    stage.querySelector('.stage-sub').textContent = h.subheadline || ''
-
-    const custom=(Array.isArray(h.headline)?h.headline:String(h.headline||'').split('\n')).filter(cleanField)
-    const title = custom.length && (h.customTitle || custom.join(' ')!=='SOLID DANCE SCHOOL') ? [custom[0],custom.slice(1).join('\n')] : ui(['Trouve ton','rythme.'],['Find your','rhythm.'],['اكتشف','إيقاعك.'])
-    stage.querySelector('h1 span').textContent = title[0]
-    stage.querySelector('h1 em').textContent = title[1]
+    paintBanner(stage.querySelector('.stage-copy'),bannerText(h,currentLang(),getData().translations))
     renderHeroMedia(stage,h.active===false?{}:h)
     stage.classList.toggle('studio-photo',stage.querySelector('.hero-media img')?.getAttribute('src')==='/assets/dance.png'&&!stage.classList.contains('film'))
     const events=document.querySelector('#next-events')
@@ -67,10 +62,7 @@ function renderStudio(){
       </details>`
     }).join('')
     homeDance(h)
-    stage.querySelector('.eyebrow').textContent=h.label || 'Solid Dance School · Sfax'
-    const primary=stage.querySelector('.button')
-    primary.textContent=h.ctaText || getData().translations?.[currentLang()]?.discover || t('discover')
-    primary.href=cleanInternalUrl(h.ctaUrl || '#classes')
+    stage.querySelector('.stage-links .button').href=cleanInternalUrl(h.ctaUrl || '#classes')
   }
   window.initTeachers?.()
   const news = document.querySelector('[data-page="news"] .page-hero h1')

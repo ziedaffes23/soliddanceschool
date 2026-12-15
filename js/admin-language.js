@@ -304,7 +304,7 @@ function installAdminLanguage(dictionary) {
     while(walker.nextNode()){
       const node=walker.currentNode
       const parent=node.parentElement
-      if(parent.closest('script,style,textarea,[contenteditable],.link-button,.profile-name'))continue
+      if(parent.closest('script,style,textarea,[translate=no],[contenteditable],.link-button,.profile-name'))continue
       const translated=translate(node.data)
       if(translated===node.data)continue
       if(parent.matches('option:not([value])'))parent.value=parent.textContent

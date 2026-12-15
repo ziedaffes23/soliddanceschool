@@ -52,7 +52,7 @@ function setupHeroAdmin(){
   const h={...DEFAULT_DATA.hero,showStyleWall:true,showStory:true,...getData().hero}
   if(!h.customTitle && [].concat(h.headline).join(' ')==='SOLID DANCE SCHOOL') h.headline=[]
   f.previousElementSibling.textContent=fr?'Bannière et contenu':'Banner and content'
-  f.elements.headline.placeholder=fr?'Titre automatique selon la langue':'Automatic title by language'
+
   f.querySelector('legend').textContent=fr?'Sections à afficher':'Visible sections'
   f.querySelector('[name=showStyleWall]+span').textContent=fr?'Mots animés au défilement':'Scrolling dance words'
   f.querySelector('[name=showStory]+span').textContent=fr?'Histoire de l’école':'School story'
@@ -66,6 +66,7 @@ function setupHeroAdmin(){
     else field.value=Array.isArray(value)?value.join('\n'):value??''
   }
   const upload=bannerUpload(f,fr)
+  const getOverlayText=setupBannerEditor(f,h,fr)
   f.onsubmit=async e=>{
     e.preventDefault()
     if(submit.disabled || !await upload())return
@@ -74,8 +75,7 @@ function setupHeroAdmin(){
     for(const field of f.elements){
       if(field.name)d.hero[field.name]=field.type==='checkbox'?field.checked:field.value.trim()
     }
-    d.hero.headline=d.hero.headline.split('\n').map(line=>line.trim()).filter(Boolean)
-    d.hero.customTitle=Boolean(d.hero.headline.length)
+    d.hero.overlayText=getOverlayText()
     submit.disabled=true
     try{
       const result=await window.solidCloud.save(d)

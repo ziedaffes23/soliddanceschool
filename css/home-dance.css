@@ -52,3 +52,6 @@
     @keyframes archive-rise {from{transform:translateY(36%);opacity:.1}to{transform:none;opacity:1}}
   }
 }
+
+.stage-copy [hidden],.stage-copy h1:has(span[hidden]+em[hidden]){display:none!important}
+.stage-copy .stage-links a{max-width:100%;white-space:normal;overflow-wrap:anywhere}

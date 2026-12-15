@@ -213,6 +213,33 @@ body:has(.ops-modal.open) {overflow:hidden}
 .ops-modal-head {border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:nowrap}
 .ops-modal-head .ops-kicker {font-size:15px;letter-spacing:.03em;color:var(--ink)}
 .modal-close {font-size:24px;padding:0;flex:0 0 38px;height:38px}
+.ops-modal.profile.open {padding:clamp(8px,2.5vw,32px);overflow:hidden}
+.profile .ops-modal-card {
+  display:flex;flex-direction:column;width:min(100%,880px);max-height:calc(100dvh - 2 * clamp(8px,2.5vw,32px));
+  padding:0;overflow:hidden;border-radius:18px;
+}
+.student-profile-header {
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:clamp(14px,3vw,24px);background:var(--paper);border-bottom:1px solid var(--line);
+}
+.student-profile-header>div {min-width:0}
+.student-profile-header .ops-kicker {margin:0 0 5px}
+.student-profile-header .profile-name {margin:0;font-size:clamp(20px,4vw,30px);line-height:1.12}
+.student-profile-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(14px,3vw,24px)}
+.student-profile-body .profile-grid>section {grid-column:auto;min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px}
+.student-profile-body .ops-details {display:grid;grid-template-columns:minmax(70px,auto) minmax(0,1fr);gap:9px 12px;margin:16px 0}
+.student-profile-body .ops-details dt {color:var(--muted);font-size:13px}
+.student-profile-body .ops-details dd {margin:0}
+.student-profile-body .profile-statuses {margin-top:10px}
+.student-profile-body .pay-summary {gap:8px}
+.student-profile-body .pay-summary strong {display:block}
+.student-profile-body .pay-summary p {margin:0;display:flex;align-items:center;justify-content:space-between}
+.student-profile-notes,.student-profile-history {margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.student-profile-notes .ops-notes {display:block;margin:8px 0;min-height:90px}
+.student-profile-history ul {list-style:none;margin:8px 0 0;padding:0}
+.student-profile-history li {display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.student-profile-history time,.student-profile-history li>span {color:var(--muted);font-size:13px}
+.student-profile-history li>span {flex-basis:100%}
 .toast {display:none}
 .toast.show {display:block;position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 32px);z-index:40;background:var(--ink);color:white;border-left:5px solid var(--lime);border-radius:12px;padding:14px 20px}
 @media(prefers-reduced-motion:no-preference) {

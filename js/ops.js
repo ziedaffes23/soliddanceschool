@@ -53,10 +53,125 @@ function role(){return sessionStorage.getItem('solidAdminRole')||'manager'}
   function shell(active){if(!auth(active))return false;const root=document.querySelector('.ops-root');mountDesk(active,allowed,role());root.insertAdjacentHTML('beforeend','<div class="toast"></div><div class="ops-modal" id="opsModal"></div>');return true}
   function panel(title,body,cls=''){return `<section class="admin-panel ops-panel ${cls}"><div class="ops-panel-head"><h2>${title}</h2></div>${body}</section>`}
   function action(label,fn,cls='admin-btn'){return `<button type="button" class="${cls}" onclick="${fn}">${label}</button>`}
-  function profile(idValue){const d=data(),r=d.registrations.find(x=>x.id===idValue);if(!r)return; const p=packFor(d,r); const payments=r.paymentPlan.payments||[]; const audit=r.audit||[]; openModal(`<div class="ops-modal-head"><span class="ops-kicker">PROFILE / ${esc(r.id)}</span><button class="modal-close" onclick="closeModal()">×</button></div><div class="profile-grid"><div><h2 class="profile-name">${esc(r.name||'Unnamed')}</h2><div class="profile-statuses">${status(r.interestStatus)} ${status(r.paymentMethod||'lead')} ${status(r.paymentStatus)}</div><dl class="ops-details"><dt>Phone</dt><dd>${esc(r.phone||'—')}</dd><dt>Email</dt><dd>${esc(r.email||'—')}</dd><dt>Parent</dt><dd>${esc(r.parentName||'—')} ${esc(r.parentPhone||'')}</dd><dt>Address</dt><dd>${esc(r.address||'—')}</dd><dt>Class</dt><dd>${esc(classNameFor(d,r)||'Unassigned')}</dd><dt>Teacher</dt><dd>${esc((d.teachers.find(t=>t.id===r.teacherId)||{}).name||r.teacher||'—')}</dd><dt>Pack</dt><dd>${esc(p?.name||'—')}</dd></dl></div><div>${paymentSummary(d,r)}<div class="profile-payment-actions"><span class="ops-kicker">PAYMENT ACTIONS</span><div>${action('RECORD PAYMENT NOW',`openAddInstallment('${r.id}')`,'admin-btn ops-positive')}${r.paymentMethod==='facilite'||facilityPlan(r).months?action('Open payment plan',`openInstallments('${r.id}')`,'admin-btn'):action('Set payment plan',`openFacilityFiche('${r.id}')`,'admin-btn')}</div></div><h3>NOTES</h3><textarea id="profileNotes" class="ops-notes">${esc(r.notes||'')}</textarea><div class="profile-primary-actions">${r.studentStatus==="confirmed"?action("ASSIGN CLASS",`openAssignClass('${r.id}')`):""}${action('SAVE NOTES',`saveNotes('${r.id}')`,'admin-btn secondary')}${action('RECORD PAYMENT NOW',`openAddInstallment('${r.id}')`,'admin-btn ops-positive')}</div><h3 class="ops-history-title">HISTORY</h3><div class="ops-history">${audit.slice(0,12).map(a=>`<div><time>${date(a.at)}</time><strong>${esc(a.action)}</strong><span>${esc(a.detail)}</span></div>`).join('')||'<p>No history yet.</p>'}</div></div></div>`,'profile');}
-  function paymentSummary(d,r){const paid=paidFor(r),total=totalFor(d,r),remaining=Math.max(total-paid,0),pct=total?Math.min(100,Math.round(paid/total*100)):0;const next=facilityRows(facilityPlan(r)).map(row=>({...row,date:row.dueDate})).concat(r.paymentPlan.payments||[]).filter(p=>p.status!=='paid'&&p.date).sort((a,b)=>a.date.localeCompare(b.date))[0];return `<div class="payment-overview-label">PARENT PAYMENT OVERVIEW</div><div class="pay-summary"><div class="pay-summary-total"><small>TOTAL AGREEMENT</small><strong>${money(total)}</strong></div><div class="pay-summary-paid"><small>PARENT PAID</small><strong>${money(paid)}</strong></div><div class="pay-summary-remaining"><small>REMAINING TO PAY</small><strong>${money(remaining)}</strong></div><div><small>NEXT PAYMENT</small><strong>${next?date(next.date):'—'}</strong></div><div class="progress"><span style="width:${pct}%"></span></div><p>${pct}% collected · ${statusLabel(r.paymentStatus)}</p></div>`}
-  function openModal(html,cls=''){const m=document.querySelector('#opsModal');m.className=`ops-modal open ${cls}`;m.innerHTML=`<div class="ops-modal-card">${html}</div>`;translateAdminDOM(m)}
-  function closeModal(){const m=document.querySelector('#opsModal');if(m)m.className='ops-modal'}
+  function profile(idValue) {
+    const d = data()
+    const r = d.registrations.find(student => student.id === idValue)
+    if (!r) return
+    const name = r.name || [r.firstName, r.lastName].filter(Boolean).join(' ') || '—'
+    const studentId = esc(JSON.stringify(r.id))
+    const label = (en, fr) => adminLang() === 'fr' ? fr : en
+    const hasPlan = r.paymentMethod === 'facilite' || facilityPlan(r).months > 0
+    const details = [
+      ['Phone', r.phone || r.parentPhone || r.fatherPhone || r.motherPhone],
+      ['Email', r.email || r.fatherEmail],
+      ['Parent', r.parentName || r.fatherName || r.motherName],
+      ['Address', r.address || r.fatherAddress],
+      ['Class', classNameFor(d, r) || adminText('Unassigned')],
+      ['Teacher', d.teachers.find(t => t.id === r.teacherId)?.name || r.teacher],
+      ['Pack', packFor(d, r)?.name],
+    ]
+    const history = r.audit.slice(0,12).filter(Boolean).map(entry =>
+      `<li><time>${date(entry.at)}</time><strong>${esc(entry.action || '—')}</strong>${entry.detail ? `<span>${esc(entry.detail)}</span>` : ''}</li>`
+    ).join('')
+    openModal(`
+      <header class="student-profile-header">
+        <div>
+          <p class="ops-kicker">${label('Student profile', 'Fiche élève')} · ${esc(r.id)}</p>
+          <h2 id="student-profile-title" class="profile-name" tabindex="-1">${esc(name)}</h2>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="${adminText('Close')}">×</button>
+      </header>
+      <div class="student-profile-body">
+        <div class="profile-grid">
+          <section aria-labelledby="student-details-title">
+            <h3 id="student-details-title">${label('Student information', 'Informations élève')}</h3>
+            <div class="profile-statuses">${status(r.studentStatus)} ${status(r.interestStatus)}</div>
+            <dl class="ops-details">${details.map(([key,value]) => `<dt>${adminText(key)}</dt><dd>${esc(value || '—')}</dd>`).join('')}</dl>
+            ${action('Assign class', `openAssignClass(${studentId})`, 'admin-btn secondary')}
+          </section>
+          <section aria-labelledby="student-payments-title">
+            <h3 id="student-payments-title">${label('Payments', 'Paiements')}</h3>
+            ${paymentSummary(d, r)}
+            <div class="profile-payment-actions">
+              ${action(label('Record a payment', 'Enregistrer un paiement'), `openAddInstallment(${studentId})`, 'admin-btn ops-positive')}
+              ${action(hasPlan ? label('Open payment plan', 'Voir l’échéancier') : label('Set payment plan', 'Créer un échéancier'),
+                hasPlan ? `openInstallments(${studentId})` : `openFacilityFiche(${studentId})`, 'admin-btn secondary')}
+            </div>
+          </section>
+        </div>
+        <section class="student-profile-notes">
+          <label for="profileNotes">${adminText('Notes')}</label>
+          <textarea id="profileNotes" class="ops-notes">${esc(r.notes || '')}</textarea>
+          ${action('Save notes', `saveNotes(${studentId})`, 'admin-btn secondary')}
+        </section>
+        <section class="student-profile-history">
+          <h3>${adminText('History')}</h3>
+          ${history ? `<ul>${history}</ul>` : '<p>No history yet.</p>'}
+        </section>
+      </div>`, 'profile')
+  }
+  function paymentSummary(d, r) {
+    const paid = paidFor(r)
+    const total = totalFor(d, r)
+    const remaining = remainingFor(d, r)
+    const progress = total > 0 ? Math.min(100, Math.round(paid / total * 100)) : 0
+    const plan = facilityPlan(r)
+    const installments = plan.months > 0
+      ? facilityRows(plan).filter(row => row.amount > row.paidAmount).map(row => row.dueDate)
+      : r.paymentPlan.payments.filter(entry => entry?.status === 'pending' && Number(entry.amount) > 0)
+        .map(entry => entry.dueDate || entry.date)
+    const next = remaining > 0 ? installments.filter(value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)).sort()[0] : ''
+    return `<div class="pay-summary">
+      <div><small>Total</small><strong>${total > 0 ? money(total) : '—'}</strong></div>
+      <div><small>Paid</small><strong>${money(paid)}</strong></div>
+      <div><small>Remaining</small><strong>${total > 0 ? money(remaining) : '—'}</strong></div>
+      <div><small>Next payment</small><strong>${next ? date(next) : '—'}</strong></div>
+      <div class="progress" aria-hidden="true"><span style="width:${progress}%"></span></div>
+      <p>${status(r.paymentStatus)} ${total > 0 ? `<span>${progress} %</span>` : ''}</p>
+    </div>`
+  }
+  let modalOpener
+  function openModal(html, cls = '') {
+    const modal = document.querySelector('#opsModal')
+    if (!modal) return
+    if (!modal.classList.contains('open')) modalOpener = document.activeElement
+    modal.className = `ops-modal open ${cls}`
+    modal.innerHTML = `<div class="ops-modal-card" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`
+    const card = modal.firstElementChild
+    const heading = card.querySelector('#student-profile-title')
+    if (heading) card.setAttribute('aria-labelledby', heading.id)
+    else card.setAttribute('aria-label', card.querySelector('.ops-modal-head .ops-kicker')?.textContent || adminText('Profile'))
+    translateAdminDOM(modal)
+    modal.scrollTop = 0
+    ;(heading || card.querySelector('.modal-close') || card).focus({preventScroll:true})
+    modal.onkeydown = event => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeModal()
+      }
+      if (event.key !== 'Tab') return
+      const controls = [...card.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled)')]
+        .filter(element => element.getClientRects().length)
+      const first = controls[0], last = controls.at(-1)
+      if (!first) {
+        event.preventDefault()
+      } else if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+  }
+  function closeModal() {
+    const modal = document.querySelector('#opsModal')
+    if (!modal) return
+    modal.className = 'ops-modal'
+    modal.replaceChildren()
+    if (modalOpener?.isConnected) modalOpener.focus({preventScroll:true})
+    modalOpener = null
+  }
   window.closeModal=closeModal;window.openModal=openModal;window.viewProfile=profile;
   window.saveNotes=function(idValue){const d=data(),r=d.registrations.find(x=>x.id===idValue);if(!r)return;r.notes=document.querySelector('#profileNotes').value;record(d,r,'Notes updated');save(d);closeModal();notify('Notes saved');};
   function registrationRows(list,view='all'){return list.map(r=>`<tr><td><button class="link-button" onclick="viewProfile('${r.id}')">${esc(r.name||'Unnamed')}</button><small>${esc(r.id)}</small></td><td>${esc(r.phone||'—')}</td><td>${esc(classNameFor(rawData(),r)||'—')}</td><td>${esc(r.level||'—')}</td><td>${date(r.registrationDate)}</td><td>${status(r.interestStatus)}</td><td>${status(r.paymentStatus)}</td><td class="ops-actions">${view!=='not_interested'?action('✓ INTERESTED',`setInterest('${r.id}','interested')`,'admin-btn ops-positive'):''}${action('✕ NOT INTERESTED',`setInterest('${r.id}','not_interested')`,'admin-btn secondary')}${action('PROFILE',`viewProfile('${r.id}')`,'admin-btn secondary')}${action('REMOVE',`removeStudent('${r.id}')`,'admin-btn secondary')}</td></tr>`).join('')||'<tr><td colspan="8"><div class="notice">No records match this view.</div></td></tr>'}

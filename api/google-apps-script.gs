@@ -104,8 +104,7 @@ function buildReport_(data,today,tomorrow){
     const packName=pack?.name||r.packId
     events.push(['registration:'+r.id,'Nouvelle inscription','Une inscription a été enregistrée.','registrations',[
       ...student,['Date d’inscription',emailDate_(r.registrationDate||r.date)],['Tranche d’âge',course?.age||r.ageGroup],['Niveau',r.level||course?.level],
-      ['Professeur',course?.teacher||r.teacher],['Contact famille',r.parentName||r.fatherName||r.motherName],
-      ['Téléphone',r.parentPhone||r.fatherPhone||r.phone||r.motherPhone],['E-mail',r.fatherEmail||r.email],
+      ['Professeur',course?.teacher||r.teacher],
       ['Formule',packName],['Statut',state_(r.studentStatus)]
     ]])
     function due(id,date,amount,credit,note){

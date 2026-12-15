@@ -1,6 +1,6 @@
 // Standalone private Apps Script. The spreadsheet is a read-only mirror of the school.
 const OWNER=Session.getEffectiveUser().getEmail()
-const SITE='https://solid-dance-redesign.ziedaffes678.workers.dev'
+const SITE='https://soliddance.com'
 const SERVER='https://solid-dance-school.ziedaffes678.workers.dev'
 const ZONE='Africa/Tunis'
 function owner_(){
@@ -44,6 +44,43 @@ function state_(s){
   const names={paid:'Payé',pending:'En attente',confirmed:'Confirmé',lead:'Prospect',unpaid:'Impayé',partially_paid:'Partiel',fully_paid:'Soldé',interested:'Intéressé',not_interested:'Non intéressé'}
   return Object.prototype.hasOwnProperty.call(names,s)?names[s]:s||''
 }
+function emailDate_(value){
+  const text=String(value||'')
+  const date=text.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/)
+  return date ? [date[3],date[2],date[1]].join('/') : text
+}
+function amountLabel_(amount){
+  return money_(amount).toFixed(2).replace('.',',')+' DT'
+}
+function escapeEmail_(value){
+  const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
+  return String(value).replace(/[&<>"']/g,char=>entities[char])
+}
+function emailMessage_(event,bookUrl){
+  const dashboard=SITE+'/admin/'+event.page
+  const rows=event.details.filter(([,value])=>value!=null&&String(value).trim()!=='')
+  const escape=escapeEmail_
+  const details=rows.map(([label,value])=>
+    '<tr><th scope="row" align="left" width="40%" style="padding:12px 10px 12px 0;border-bottom:1px solid #e6e8e1;color:#495142;font-size:13px;font-weight:600">'+escape(label)+'</th>'+
+    '<td style="padding:12px 0;border-bottom:1px solid #e6e8e1;color:#172015;font-size:15px;overflow-wrap:anywhere">'+escape(value)+'</td></tr>'
+  ).join('')
+  const body=[event.subject,event.description,'',...rows.map(([label,value])=>label+' : '+value),'','Ouvrir le tableau de bord : '+dashboard,'Ouvrir le suivi Google Sheets : '+bookUrl].join('\n')
+  const htmlBody=`<!doctype html><html lang="fr"><body style="margin:0;background:#eef0ea;font-family:Arial,sans-serif;color:#172015">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0ea"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff">
+<tr><td style="background:#c8ff33;padding:19px 24px;color:#111a0c"><strong style="font-size:23px;letter-spacing:2px">SOLID DANCE</strong><span style="display:block;font-size:12px;margin-top:4px">École de danse · Sfax</span></td></tr>
+<tr><td style="background:#121810;color:#fff;padding:26px 24px">
+<p style="margin:0 0 8px;font-size:12px;color:#c8ff33;letter-spacing:1px">ALERTE ADMINISTRATION</p>
+<h1 style="margin:0 0 8px;font-size:26px;line-height:1.2">${escape(event.subject)}</h1>
+<p style="margin:0;font-size:16px;line-height:1.5">${escape(event.description)}</p></td></tr>
+<tr><td style="padding:12px 24px 26px">
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${details}</table>
+<p style="margin:22px 0 14px"><a href="${escape(dashboard)}" style="background:#c8ff33;color:#151d0f;display:inline-block;padding:13px 17px;text-decoration:none;border-radius:5px;font-weight:bold">Ouvrir le tableau de bord</a></p>
+<p style="margin:0"><a href="${escape(bookUrl)}" style="color:#2b4924;font-size:14px">Ouvrir le suivi Google Sheets</a></p></td></tr>
+<tr><td style="padding:14px 24px;background:#f4f5f0;color:#495142;font-size:12px">Notification automatique destinée à l’administration de Solid Dance School.</td></tr>
+</table></td></tr></table></body></html>`
+  return {to:OWNER,name:'Solid Dance School',subject:'Solid Dance School · '+event.subject,body,htmlBody}
+}
 function buildReport_(data,today,tomorrow){
   const people=[],payments=[],dues=[],events=[]
   for(const r of data.registrations){
@@ -63,19 +100,33 @@ function buildReport_(data,today,tomorrow){
     const settled=(total>0&&balance===0)||(!total&&r.paymentStatus==='fully_paid')
     const status=settled?'fully_paid':paid>0?'partially_paid':'unpaid'
     people.push([r.id,name,r.registrationDate||r.date,r.birthInfo||r.dob,r.danceStyle,group,course?.age||r.ageGroup,r.level||course?.level,course?.teacher||r.teacher,r.fatherName||r.parentName,r.fatherPhone||r.parentPhone||r.phone,r.fatherEmail||r.email,r.fatherAddress||r.address,r.motherName,r.motherPhone,state_(r.interestStatus),state_(r.studentStatus),pack?.name||r.packId,r.paymentMethod,total,paid,balance,state_(status)])
-    events.push(['registration:'+r.id,'Nouvelle inscription',name+' · '+group,'registrations'])
+    const student=[['Élève',name],['Référence',r.id],['Cours / groupe',group]]
+    const packName=pack?.name||r.packId
+    events.push(['registration:'+r.id,'Nouvelle inscription','Une inscription a été enregistrée.','registrations',[
+      ...student,['Date d’inscription',emailDate_(r.registrationDate||r.date)],['Tranche d’âge',course?.age||r.ageGroup],['Niveau',r.level||course?.level],
+      ['Professeur',course?.teacher||r.teacher],['Contact famille',r.parentName||r.fatherName||r.motherName],
+      ['Téléphone',r.parentPhone||r.fatherPhone||r.phone||r.motherPhone],['E-mail',r.fatherEmail||r.email],
+      ['Formule',packName],['Statut',state_(r.studentStatus)]
+    ]])
     function due(id,date,amount,credit,note){
       const remaining=money_(Math.max(0,amount-credit))
       dues.push([r.id,name,date,amount,credit,remaining,remaining?'À régler':'Payé',note])
       if(!remaining||settled||!date||![today,tomorrow].includes(date))return
       const when=date===today?'aujourd’hui':'demain'
-      events.push([['due',r.id,id,date,today].join(':'),'Échéance '+when,name+' · '+remaining.toFixed(2)+' DT à régler le '+date,'payments'])
+      events.push([['due',r.id,id,date,today].join(':'),'Échéance '+when,amountLabel_(remaining)+' à régler le '+emailDate_(date),'payments',[
+        ...student,['Formule',packName],['Date d’échéance',emailDate_(date)],['Montant prévu',amountLabel_(amount)],
+        ['Déjà réglé pour cette échéance',amountLabel_(credit)],['Reste à régler pour cette échéance',amountLabel_(remaining)]
+      ]])
     }
     list.forEach((p,i)=>{
       const id=p.id||[p.date,p.amount,i].join('-')
       const amount=money_(p.amount)
       payments.push([r.id,name,id,p.date,p.paidAt,p.method,amount,state_(p.status),p.ficheMonth,p.kind,p.note])
-      if(p.status==='paid'&&amount>0)events.push(['payment:'+r.id+':'+id,'Paiement reçu',name+' · '+amount.toFixed(2)+' DT · '+(p.date||'')+' · '+(p.method||''),'payments'])
+      if(p.status==='paid'&&amount>0)events.push(['payment:'+r.id+':'+id,'Paiement reçu',amountLabel_(amount)+' encaissés','payments',[
+        ...student,['Référence du paiement',id],['Formule',packName],['Date de paiement',emailDate_(p.paidAt||p.date)],
+        ['Mode de paiement',p.method||r.paymentMethod],['Montant encaissé',amountLabel_(amount)],['Total réglé',amountLabel_(paid)],
+        ['Solde de la formule',total>0?amountLabel_(balance):''],['État du paiement',state_(status)]
+      ]])
       if(!facility.months&&p.status==='pending'&&amount>0)due(id,p.dueDate||p.date,amount,0,p.note)
     })
     for(const row of facilityRows({...facility,payments:list}))due(row.month,row.dueDate,row.amount,row.paidAmount,row.note)
@@ -183,12 +234,12 @@ function syncSolid(){
     const baseline=!props.getProperty('INITIALIZED')
     const initial=[]
     const pending=new Map()
-    for(const [key,subject,description,page] of report.events){
+    for(const [key,subject,description,page,details] of report.events){
       if(seen.has(key)||pending.has(key))continue
       if(key.startsWith('due:')){
         if(!remind)continue
       }else if(baseline){initial.push([key,now]);continue}
-      pending.set(key,{subject,description,page})
+      pending.set(key,{subject,description,page,details})
     }
     if(initial.length){
       if(initial.length>log.getMaxRows())log.insertRowsAfter(log.getMaxRows(),initial.length)
@@ -197,8 +248,7 @@ function syncSolid(){
     props.setProperty('INITIALIZED','yes')
     for(const [key,event] of pending){
       if(MailApp.getRemainingDailyQuota()<1)return
-      MailApp.sendEmail({to:OWNER,name:'Solid Dance School',subject:'Solid Dance School · '+event.subject,
-        body:event.description+'\n\nTableau de bord : '+SITE+'/admin/'+event.page+'\nSuivi : '+book.getUrl()})
+      MailApp.sendEmail(emailMessage_(event,book.getUrl()))
       log.appendRow([key,new Date()])
       SpreadsheetApp.flush()
     }

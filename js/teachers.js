@@ -6,24 +6,40 @@ const founderBio = {
   "ar": "طارق بوزيد راقص ومصمّم رقص وفنّان تونسي متعدّد الاختصاصات. أسّس سنة 2019 مدرسة SOLID Dance School وشركة Art Movement Company (AMC) في صفاقس، ويتولّى إدارتهما.\n\nانطلق من ثقافة الهيب هوب وجمع في أعماله بين البريكينغ والرقص المعاصر والمسرح والفنون البصرية. ومن خلال عمله في السينوغرافيا والفضاءات العامة، يستكشف علاقة الجسد بالمكان.\n\nمن أعماله Marionnette وUrgence وI… وRésurrection وAbsurd. ويساهم في تنشيط مشهد الرقص في تونس من خلال Nehtaflou Chtih وPanorama du Corps وPhilosofloor."
 }
 
-function teacherBiography(teacher){
-  const source=String(cleanField(teacher.bio)||'').trim().replaceAll('Tarak Bouzid','Tarek Bouzid')
-  if(currentLang()==='fr' && teacher.bioFr?.trim())return teacher.bioFr
-  if(source===founderSource)return founderBio[currentLang()]
-  return catalogueText(source)
+const teacherFrench={
+  "passionate Tunisian dancer who has been building his artistic journey since 2018 through urban and contemporary dance. His experience in battles, choreographic creations, and stage performances has shaped his approach to movement, which is rooted in musicality, energy, and body expression.\n\nAs a Hip-Hop instructor at SOLIDE DANCE SCHOOL, he has developed a teaching approach that combines technical learning, creativity, and artistic development. His classes focus on mastering the fundamentals, coordination, rhythm, movement precision, and personal exploration. He is committed to guiding each student throughout their progress, adapting his teaching methods to their individual level and potential.\n\nThrough his classes, he encourages students to push their limits, build self-confidence, and develop their own dance identity, while sharing the core values of Hip-Hop culture: discipline, perseverance, sharing, and freedom of expression.": "Ce danseur tunisien pratique les danses urbaines et contemporaines depuis 2018. Les battles, les créations chorégraphiques et la scène ont nourri son sens du rythme et de l’expression corporelle.\n\nDans ses cours de hip-hop à SOLIDE, il associe technique et créativité. Chaque élève travaille les bases, la coordination, la précision et la musicalité à son rythme. Il encourage chacun à prendre confiance, à se dépasser et à trouver son style dans le respect des valeurs du hip-hop, de la persévérance au partage et à la liberté d’expression.",
+  "graduate in Sales Techniques with diverse experience in administrative management, communication, marketing, and customer relations. Her professional background and involvement in AIESEC have allowed her to develop strong organizational skills, coordination abilities, and a high level of adaptability.\n\nAt SOLIDE DANCE SCHOOL, she is responsible for administrative follow-up and contributes to the smooth daily operation of the school. Through welcoming students, communicating with students and parents, managing information, and coordinating activities, she helps create an organized, welcoming, and supportive learning environment.\n\nOrganized, dynamic, and attentive, she plays an essential role in maintaining the connection between the administration, teachers, students, and their families, contributing every day to the quality of the experience at the school.": "Diplômée en techniques de vente, elle a travaillé dans la gestion administrative, la communication, le marketing et la relation client. Son parcours et son engagement auprès d’AIESEC ont développé son sens de l’organisation et sa capacité d’adaptation.\n\nÀ SOLIDE, elle assure le suivi administratif, accueille les élèves et coordonne les activités. Elle fait circuler les informations entre les familles, l’équipe pédagogique et l’administration pour que chacun se sente accompagné au quotidien.",
+  "Passionate about dance and the world of K-Pop, Ghada Atay develops her artistic approach around musicality, movement precision, and stage expression. Inspired by the richness of Korean choreography, she places particular importance on energy, synchronization, and stage presence.\n\nAs a K-Pop instructor at SOLIDE DANCE SCHOOL, she offers classes focused on choreography learning, coordination, memorization, and movement mastery. Her teaching approach encourages students to build self-confidence, develop their sense of rhythm, and improve their ability to dance as a group, while exploring their own artistic expression.\n\nThrough her classes, she aims to share the joy of dancing, inspire creativity, and support each student in their artistic development, within a dynamic environment built on sharing, discipline, and teamwork.": "Ghada Atay puise dans les chorégraphies coréennes pour travailler la musicalité, la précision du geste et la présence scénique. Elle accorde une attention particulière à l’énergie et à la synchronisation du groupe.\n\nDans ses cours de K-pop à SOLIDE, les élèves apprennent à mémoriser des chorégraphies, à coordonner leurs mouvements et à danser ensemble. Ghada encourage chacun à gagner en assurance et à développer son expression personnelle dans un esprit de partage et de discipline.",
+  "Tunisian dancer, choreographer, and performer who has been developing his artistic career since 2015, deeply rooted in Hip-Hop culture and Break Dance. Recognized for his movement mastery, battle experience, and commitment to the urban dance scene, he continues to expand his artistic approach through choreographic creations and collaborations across different artistic disciplines. He is also the founder of the FALLAGA collective and a member of the Tunisian National Breaking Team.\n\nAs a Break Dance instructor at SOLIDE DANCE SCHOOL, he offers classes focused on technical mastery, physical development, and individual expression. His teaching approach is based on the progressive learning of Breaking fundamentals, including footwork, balance, coordination, and the different movement categories: Toprock, Footwork, Freezes, and Powermoves. He guides each student in developing their abilities while encouraging creativity, musicality, and the discovery of their own personal style.\n\nThrough his classes, he also promotes the fundamental values of Hip-Hop culture: respect, perseverance, self-improvement, and sharing, with the aim of developing independent, expressive dancers who are confident in their artistic identity.": "Danseur, chorégraphe et interprète tunisien, il évolue dans le hip-hop et le breaking depuis 2015. Son expérience des battles nourrit ses créations et ses collaborations avec des artistes d’autres disciplines. Il a fondé le collectif FALLAGA et fait partie de l’équipe nationale tunisienne de breaking.\n\nÀ SOLIDE, il enseigne progressivement les bases du breaking, du toprock aux powermoves en passant par le footwork et les freezes. Il accompagne les élèves dans le travail de l’équilibre, de la coordination et de la musicalité. Le respect, la persévérance et le partage aident chacun à gagner en autonomie et à affirmer son style.",
 }
 
-function initTeachers(){
-  const grid=document.querySelector('[data-teachers]')
-  if(!grid)return
-  const priority=t=>{
+function profileBios(teacher){
+  const source=String(teacher.bio||'').trim()
+  const original=source.replaceAll('Tarak Bouzid','Tarek Bouzid')===founderSource
+  return {
+    bio:original?founderBio.en:source,
+    bioFr:teacher.bioFr??(original?founderBio.fr:teacherFrench[source]||''),
+    bioAr:teacher.bioAr??(original?founderBio.ar:'')
+  }
+}
+
+function teacherBiography(teacher){
+  const {bio,bioFr,bioAr}=profileBios(teacher)
+  return (currentLang()==='fr'?bioFr:currentLang()==='ar'?bioAr:bio)||bio||bioFr||bioAr||''
+}
+
+function teacherPriority(t){
     const name=t.name.toLowerCase().trim().replace(/\s+/g,' ')
     if(/^tar[ae]k bouzid$/.test(name))return 0
     if(name==='nadine ben amor')return 1
     return 2
   }
+
+function initTeachers(){
+  const grid=document.querySelector('[data-teachers]')
+  if(!grid)return
   const teachers=publicPublished(getData().teachers).filter(t=>cleanField(t.name))
-    .sort((a,b)=>priority(a)-priority(b))
+    .sort((a,b)=>teacherPriority(a)-teacherPriority(b))
   grid.innerHTML=''
   if(!teachers.length){
     grid.textContent=ui('L’équipe sera présentée prochainement.','Meet our team soon.','تعرّف على فريقنا قريبًا.')
@@ -52,7 +68,7 @@ function initTeachers(){
     card.innerHTML=`
       <span class="team-photo">
         <span aria-hidden="true">${escapeHTML(name.slice(0,1))}</span>
-        ${photo?`<img loading="lazy" src="${escapeHTML(photo)}" alt="" onerror="this.remove()">`:''}
+        ${photo?`<img loading="lazy" src="${escapeHTML(photo)}" alt="${escapeHTML(teacher.alt||'')}" onerror="this.remove()">`:''}
       </span>
       <span class="team-name">${escapeHTML(name)}</span>
       <span class="team-style">${escapeHTML(styles||'')}</span>
@@ -65,7 +81,7 @@ function initTeachers(){
         <div class="profile-content" tabindex="0">
           <h2 id="profileName">${escapeHTML(name)}</h2>
           ${styles?`<strong>${escapeHTML(styles)}</strong>`:''}
-          ${bio.split(/\n\s*\n/).map(paragraph=>`<p>${escapeHTML(paragraph)}</p>`).join('')}
+          ${bio.split(/\n\s*\n/).map(paragraph=>`<p translate="no" dir="auto">${escapeHTML(paragraph)}</p>`).join('')}
         </div>
       </div>`
       translatePublicUI()

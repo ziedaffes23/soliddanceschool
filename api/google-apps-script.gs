@@ -81,6 +81,44 @@ function emailMessage_(event,bookUrl){
 </table></td></tr></table></body></html>`
   return {to:OWNER,name:'Solid Dance School',subject:'Solid Dance School · '+event.subject,body,htmlBody}
 }
+function registrationReceipt_(to){
+  const subject='Solid Dance School · Préinscription reçue'
+  const message='Nous avons bien reçu votre demande de préinscription. Notre équipe vous contactera pour vous indiquer les prochaines étapes.'
+  const followUp='Pour toute question, répondez à ce message.'
+  return {
+    to,replyTo:OWNER,name:'Solid Dance School',subject,
+    body:[message,followUp,SITE].join('\n\n'),
+    htmlBody:`<!doctype html><html lang="fr"><body style="margin:0;background:#eef0ea;font-family:Arial,sans-serif;color:#172015">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:white">
+<tr><td style="background:#c8ff33;padding:19px 24px;font-size:23px;letter-spacing:2px"><strong>SOLID DANCE</strong></td></tr>
+<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:25px">Préinscription reçue</h1>
+<p style="line-height:1.55">${message}</p><p>${followUp}</p>
+<p style="margin:24px 0 0"><a style="color:#2b4924;font-weight:bold" href="${SITE}">Visiter le site de Solid Dance School</a></p></td></tr>
+</table></td></tr></table></body></html>`
+  }
+}
+function registrationReceipts_(registrations,since){
+  return registrations.flatMap(record=>{
+    const to=String(record.email||'').trim()
+    const acceptedAt=Date.parse(record.registrationDate)
+    if(record.registrationChannel!=='website'||!record.id||
+       !Number.isFinite(acceptedAt)||acceptedAt<since||
+       !/^[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+$/.test(to))return []
+    return [['receipt:'+record.id,to]]
+  })
+}
+function mailDiagnostics(){
+  owner_()
+  const props=PropertiesService.getScriptProperties()
+  const {data}=snapshot_(props)
+  const book=SpreadsheetApp.openById(props.getProperty('BOOK_ID'))
+  const journal=book.getSheetByName('_Journal')
+  const entries=journal?.getLastRow()?journal.getRange(1,1,journal.getLastRow(),2).getValues():[]
+  const latest=data.registrations.filter(record=>record.id).sort((a,b)=>Date.parse(b.registrationDate)-Date.parse(a.registrationDate))[0]
+  const sent=latest&&entries.find(([key])=>key==='registration:'+latest.id)
+  console.log(JSON.stringify({registrationFound:!!latest,ownerAlertJournalTime:sent?.[1]||null,remainingDailyRecipients:MailApp.getRemainingDailyQuota()}))
+}
 function buildReport_(data,today,tomorrow){
   const people=[],payments=[],dues=[],events=[]
   for(const r of data.registrations){
@@ -214,7 +252,8 @@ function syncSolid(){
     const today=fmt(now),tomorrow=fmt(new Date(now.getTime()+86400000))
     const remind=Number(Utilities.formatDate(now,ZONE,'H'))>=8
     const result=snapshot_(props)
-    const signature=JSON.stringify([result.rev,today,remind])
+    if(!props.getProperty('RECEIPTS_SINCE'))props.setProperty('RECEIPTS_SINCE',String(now.getTime()))
+    const signature=JSON.stringify([result.rev,today,remind,'registration-receipts'])
     if(result.rev!=null&&props.getProperty('LAST')===signature)return
     const report=buildReport_(result.data,today,tomorrow)
     let id=props.getProperty('BOOK_ID')
@@ -250,6 +289,14 @@ function syncSolid(){
       MailApp.sendEmail(emailMessage_(event,book.getUrl()))
       log.appendRow([key,new Date()])
       SpreadsheetApp.flush()
+    }
+    for(const [key,to] of registrationReceipts_(result.data.registrations,Number(props.getProperty('RECEIPTS_SINCE')))){
+      if(seen.has(key))continue
+      if(MailApp.getRemainingDailyQuota()<1)return
+      MailApp.sendEmail(registrationReceipt_(to))
+      log.appendRow([key,new Date()])
+      SpreadsheetApp.flush()
+      seen.add(key)
     }
     props.setProperty('LAST',signature)
   }finally{lock.releaseLock()}

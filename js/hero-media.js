@@ -3,6 +3,12 @@ function renderHeroMedia(stage,hero){
   const media=stage.querySelector('.hero-media')
   const url=String(hero.videoUrl||'').trim()
   const videoMode=hero.type==='video' && /^https?:\/\//i.test(url)
+  const localVideo=videoMode && url.startsWith(location.origin+'/media/')
+  const mobile=matchMedia('(max-width: 800px)').matches || navigator.connection?.saveData
+  const playback=localVideo?url.split('?')[0]+'?quality='+(mobile?'mobile':'desktop'):url
+  const effect=hero.videoColor==='bw'?'grayscale(1)':'none'
+  const current=media.querySelector('video,iframe')
+  if(current)current.style.filter=effect
   const still=matchMedia('(max-width:720px)').matches && hero.mobileImageUrl || hero.imageUrl
   const poster=videoMode && hero.posterUrl || still || '/assets/dance.png'
   const signature=JSON.stringify([videoMode,url,poster])
@@ -26,6 +32,7 @@ function renderHeroMedia(stage,hero){
   if(youtube)embed='https://www.youtube.com/embed/'+youtube[1]+'?autoplay=1&mute=1&loop=1&playlist='+youtube[1]+'&controls=0&playsinline=1'
   if(vimeo)embed='https://player.vimeo.com/video/'+vimeo[1]+'?autoplay=1&muted=1&loop=1&background=1'
   const player=document.createElement(embed?'iframe':'video')
+  player.style.filter=effect
   const button=document.createElement('button')
   button.type='button'
   button.className='film-toggle'
@@ -56,7 +63,10 @@ function renderHeroMedia(stage,hero){
     }
   }
   if(!embed){
-    player.preload='none'
+    player.preload='auto'
+    player.autoplay=true
+    player.setAttribute('muted','')
+    player.setAttribute('playsinline','')
     player.muted=true
     player.defaultMuted=true
     player.loop=true
@@ -64,11 +74,20 @@ function renderHeroMedia(stage,hero){
     player.poster=poster
     player.onplaying=()=>update(true)
     player.onpause=()=>update(false)
-    player.onerror=()=>{player.remove();button.remove();stage.classList.remove('film')}
-    player.src=url
+    player.onerror=()=>{
+      if(player.src!==url && localVideo){
+        player.src=url
+        start()
+        return
+      }
+      player.remove()
+      button.remove()
+      stage.classList.remove('film')
+    }
+    player.src=playback
     media.append(player)
   }
   button.onclick=()=>playing?stop():start()
   update(false)
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)start()
+  start()
 }

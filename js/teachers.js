@@ -16,7 +16,14 @@ function teacherBiography(teacher){
 function initTeachers(){
   const grid=document.querySelector('[data-teachers]')
   if(!grid)return
+  const priority=t=>{
+    const name=t.name.toLowerCase().trim().replace(/\s+/g,' ')
+    if(/^tar[ae]k bouzid$/.test(name))return 0
+    if(name==='nadine ben amor')return 1
+    return 2
+  }
   const teachers=publicPublished(getData().teachers).filter(t=>cleanField(t.name))
+    .sort((a,b)=>priority(a)-priority(b))
   grid.innerHTML=''
   if(!teachers.length){
     grid.textContent=ui('L’équipe sera présentée prochainement.','Meet our team soon.','تعرّف على فريقنا قريبًا.')

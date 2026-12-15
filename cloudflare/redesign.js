@@ -76,7 +76,11 @@ async function uploadBanner(request,url){
 async function playBanner(request,url){
   const id=url.pathname.slice(7)
   if(!['GET','HEAD'].includes(request.method)||!/^[a-f0-9-]{36}\.(mp4|webm)$/.test(id))return videoError(404)
-  const meta=await VIDEO.get('video:'+id,'json')
+  const quality=url.searchParams.get('quality')
+  const variant=['mobile','desktop'].includes(quality)
+    ? await VIDEO.get('quality:'+id+':'+quality,'json')
+    : null
+  const meta=variant||await VIDEO.get('video:'+id,'json')
   if(!meta)return videoError(404)
   const {size,token,ext}=meta
   const headers=new Headers({'Content-Type':'video/'+ext,'Accept-Ranges':'bytes','X-Content-Type-Options':'nosniff','Cache-Control':'public,max-age=31536000,immutable'})
@@ -99,10 +103,19 @@ async function playBanner(request,url){
   const writer=stream.writable.getWriter()
   async function pump(){
     for(let i=Math.floor(start/chunkSize);i<=Math.floor(end/chunkSize);i++){
-      const chunk=await VIDEO.get(token+':'+(i+1),'arrayBuffer')
+      const chunk=await VIDEO.get(token+':'+(i+1),'stream')
       if(!chunk)throw Error('Video unavailable')
-      const offset=i*chunkSize
-      await writer.write(new Uint8Array(chunk).subarray(Math.max(0,start-offset),end-offset+1))
+      const reader=chunk.getReader()
+      let offset=i*chunkSize
+      try{
+        while(offset<=end){
+          const {done,value}=await reader.read()
+          if(done)break
+          const next=offset+value.byteLength
+          if(next>start)await writer.write(value.subarray(Math.max(0,start-offset),end-offset+1))
+          offset=next
+        }
+      }finally{await reader.cancel().catch(()=>{})}
     }
     await writer.close()
   }

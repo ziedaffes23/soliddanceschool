@@ -14,7 +14,9 @@
     if(document.body.dataset.admin==='login')return;
     try{
       const scope=document.body.dataset.admin?'?scope=admin':'';
-      const result=await api(`/api/data${scope}`,{cache:'no-store'});
+      const initial=window.homeContent
+      delete window.homeContent
+      const result=(await initial)||await api(`/api/data${scope}`,{cache:'no-store'});
       if(result.data){
         const current=localData();
         if(json(current)!==json(result.data)){

@@ -13,7 +13,26 @@ function bannerUpload(form,fr){
   const status=box.querySelector('[role=status]'), meter=box.querySelector('progress')
   const remove=box.querySelector('button'), url=form.elements.videoUrl
   const type=form.elements.type, active=form.elements.active
+  const color=form.elements.videoColor
+  const choices=form.querySelectorAll('[data-color]')
+  function selectColor(value){
+    color.value=value==='bw'?'bw':'original'
+    preview.style.filter=color.value==='bw'?'grayscale(1)':'none'
+    choices.forEach(button=>button.setAttribute('aria-pressed',button.dataset.color===color.value))
+  }
+  document.getElementById('lookTitle').textContent=say('Rendu de la vidéo','Video appearance')
+  choices[0].textContent=say('Couleurs d’origine','Original colors')
+  choices[1].textContent=say('Noir et blanc','Black and white')
+  choices.forEach(button=>button.onclick=()=>selectColor(button.dataset.color))
+  selectColor(color.value)
   let local,previous,selected,busy=false
+  function showSaved(){
+    if(!local&&url.value.startsWith(location.origin+'/media/')){
+      preview.src=url.value.split('?')[0]+'?quality=mobile'
+      preview.hidden=false
+    }
+  }
+  showSaved()
   function clear(){
     if(local)URL.revokeObjectURL(local)
     local=null
@@ -29,6 +48,7 @@ function bannerUpload(form,fr){
     clear()
     type.value=previous.type
     active.checked=previous.active
+    showSaved()
   }
   file.onchange=()=>{
     const video=file.files[0]
@@ -92,6 +112,7 @@ function bannerUpload(form,fr){
       const result=await send('/complete',JSON.stringify({token,parts}))
       url.value=new URL(result.path,location.origin).href
       clear()
+      showSaved()
       status.textContent=say('Vidéo transférée.','Video uploaded.')
       return true
     }catch(e){

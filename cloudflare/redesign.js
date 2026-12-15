@@ -8,6 +8,11 @@ async function serve(request) {
   if(url.pathname.startsWith('/media/'))return playBanner(request,url)
   if(url.pathname.startsWith('/api/')) {
     if(url.pathname==='/api/data' && !url.search && request.method==='GET')return SCHOOL.fetch(origin+'/api/data')
+    if(url.pathname==='/api/public-registration'){
+      if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return videoError(403)
+      if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return videoError(415)
+      return SCHOOL.fetch(request)
+    }
     const accountRoute=/^\/api\/(session|login|logout|change-password|admin-users(?:\/[\w-]+)?|data)$/.test(url.pathname)
     if(!accountRoute)return Response.json({error:'Aperçu en lecture seule.'},{status:403})
     if(!['GET','HEAD'].includes(request.method) && request.headers.get('Origin')!==url.origin)

@@ -272,7 +272,9 @@ body:has(#teamProfile[open]) { overflow:hidden }
 .profile-layout { position:relative; display:grid; grid-template-columns:38% 1fr }
 .profile-layout form { position:absolute; top:14px; right:14px; z-index:1 }
 .profile-layout button { border:none; border-radius:50%; background:var(--accent); color:#121212; font:30px Arial; width:42px; height:42px }
-.profile-layout .team-photo { height:100%; aspect-ratio:auto }
+.profile-layout .team-photo { height:100%; min-height:min(54svh,420px); aspect-ratio:auto }
+.profile-layout .team-photo img { object-fit:contain; object-position:center }
+.profile-layout .team-photo:has(img)>span { visibility:hidden }
 .profile-content { padding:64px 36px 32px; max-height:85svh; overflow:auto; line-height:1.65 }
 .profile-content h2 { margin:0 0 14px; font:800 clamp(36px,4vw,64px)/1 var(--display); text-transform:uppercase }
 .profile-content strong { color:#111; background:var(--accent); padding:4px 10px; font-size:14px }
@@ -332,7 +334,7 @@ footer.school-footer { display:block; letter-spacing:0; text-transform:none; pad
   .day-picker button { font-size:13px; padding:9px 12px }
   .section [data-teachers] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px }
   .profile-layout { display:block }
-  .profile-layout .team-photo { height:32svh }
+  .profile-layout .team-photo { height:clamp(190px,43svh,390px); min-height:0 }
   .profile-layout form { position:sticky; height:0; text-align:right; padding-right:14px }
   .profile-content { padding:24px; max-height:none; overflow:visible }
   .school-footer .footer-grid { gap:28px 12px; font-size:14px }

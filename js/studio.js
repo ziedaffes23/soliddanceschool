@@ -10,27 +10,6 @@ function courseGroups(list){
     level:/^(medium|meduim)$/i.test(course.level)?'Intermediate':course.level
   })).sort((a,b)=>(parseInt(a.age)||Infinity)-(parseInt(b.age)||Infinity))
 }
-function groupCourses(classes) {
-  const groups = new Map()
-  for (const course of classes) {
-    const key = course.name.trim().toLowerCase()
-    if (!groups.has(key)) groups.set(key, [])
-    groups.get(key).push(course)
-  }
-  return [...groups.values()].map(group => {
-    const first = group[0]
-    const sameDescription = group.every(c => c.description === first.description)
-    const rows = group.map(c => {
-      const details = [c.age, c.level, c.schedule, c.teacher].map(cleanField).filter(Boolean)
-      return `<li>${details.map(value => `<span>${escapeHTML(value)}</span>`).join('')}
-      ${!sameDescription && c.description ? '<p>'+escapeHTML(c.description)+'</p>' : ''}</li>`
-    })
-    return `<article class="course"><h3>${escapeHTML(first.name)}</h3>
-    ${sameDescription && first.description ? '<p>'+escapeHTML(first.description)+'</p>' : ''}
-    <ul>${[...new Set(rows)].join('')}</ul></article>`
-  }).join('')
-}
-
 function renderStudio(){
   const stage = document.querySelector('.stage')
   if(stage){

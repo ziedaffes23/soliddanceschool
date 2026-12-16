@@ -1,10 +1,34 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOLID DANCE</title><link rel="icon" type="image/png" sizes="64x64" href="/assets/solid-dance-favicon.png"><meta name="description" content="Solid Dance School in Sfax, Tunisia — contemporary movement, classes and community."><link rel="canonical" href="https://soliddanceschool.netlify.app/cours"><meta property="og:title" content="Classes — Solid Dance School"><meta property="og:description" content="Move different with Solid Dance School."><meta property="og:type" content="website"><link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/studio.css?v=4"><link rel="preload" as="image" href="/assets/solid-dance-school-logo.png">
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOLID DANCE</title><link rel="icon" type="image/png" sizes="64x64" href="/assets/solid-dance-favicon.png"><meta name="description" content="Solid Dance School in Sfax, Tunisia — contemporary movement, classes and community."><link rel="canonical" href="https://soliddance.com/cours"><meta property="og:title" content="Classes — Solid Dance School"><meta property="og:description" content="Move different with Solid Dance School."><meta property="og:type" content="website"><link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/studio.css?v=4">
+  <link rel="stylesheet" href="/css/courses.css?v=1"><link rel="preload" as="image" href="/assets/solid-dance-school-logo.png">
 <script>
 try {
   const [path,time]=JSON.parse(sessionStorage.getItem('solidArrival')||'[]')
   sessionStorage.removeItem('solidArrival')
   if(path===location.pathname && Date.now()-time<10000)document.documentElement.classList.add('arriving')
 } catch {}
-</script></head><body data-page="classes"><main><section class="page-hero"><div class="eyebrow">Solid / Practice</div><h1>CLASSES<br>THAT MOVE.</h1></section><section class="section"><div class="filters" data-course-filters></div><div class="class-grid" data-course-list></div></section><section class="page-cta"><div><span class="eyebrow">SOLID / NEXT STEP</span><h2>READY TO MOVE?</h2></div><a class="button invert" data-i18n="preRegister" href="/contact">Pre-register</a></section></main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js"></script><script src="/js/main.js?v=11"></script><script src="/js/studio.js?v=4"></script><script>initPublic();</script>
+</script></head><body data-page="classes"><main>
+  <section class="courses-hero" aria-labelledby="courses-title">
+    <div class="courses-hero-copy">
+      <h1 id="courses-title" data-course-copy="title">Les cours</h1>
+      <p data-course-copy="intro">Trouvez votre style et le groupe qui vous correspond.</p>
+      <a class="button" href="#styles" data-course-copy="jump">Voir les styles</a>
+    </div>
+  </section>
+  <section class="courses-catalogue" id="styles" data-course-catalogue aria-labelledby="course-styles-title">
+    <header class="courses-heading">
+      <h2 id="course-styles-title" data-course-copy="heading">Styles de danse</h2>
+      <div class="courses-controls" data-course-filters></div>
+    </header>
+    <div data-course-list></div>
+    <p class="courses-status" data-course-status role="status" hidden></p>
+  </section>
+  <section class="courses-next" aria-labelledby="course-next-title">
+    <h2 id="course-next-title" data-course-copy="cta">Prêt à danser ?</h2>
+    <div class="courses-next-actions">
+      <a href="/horaires-tarifs" data-course-copy="schedule">Voir les horaires et tarifs</a>
+      <a class="button" data-i18n="preRegister" href="/contact">Préinscription</a>
+    </div>
+  </section>
+</main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js"></script><script src="/js/main.js?v=courses"></script><script src="/js/studio.js?v=4"></script><script src="/js/courses.js?v=1"></script><script>initPublic();</script>
 <script src="/js/motion.js?v=4"></script></body></html>

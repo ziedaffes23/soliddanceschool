@@ -329,7 +329,7 @@ function role(){return sessionStorage.getItem('solidAdminRole')||'manager'}
   function paymentAccounts(d){return d.registrations.map(r=>{const plan=facilityPlan(r),rows=facilityRows(plan),paid=paidFor(r),total=totalFor(d,r),remaining=Math.max(total-paid,0),next=rows.find(x=>x.status!=='paid')||null;return {r,plan,rows,paid,total,remaining,next}}).filter(x=>x.total>0||x.plan.months>0||x.r.paymentStatus!=='fully_paid')}
   function paymentAccountCards(list){return list.map(x=>{const {r,plan,rows,paid,total,remaining,next}=x,pct=total?Math.min(100,Math.round(paid/total*100)):0,paidMonths=rows.filter(y=>y.status==='paid').length;return `<article class="payment-account-card"><div class="payment-account-head"><div><button class="link-button payment-account-name" onclick="viewProfile('${r.id}')">${esc(r.name||'Unnamed')}</button><small>${esc(classNameFor(rawData(),r)||'No class')} · ${esc(r.phone||r.email||r.id)}</small></div>${status(r.paymentStatus)}</div><div class="payment-account-numbers"><div><span>Remaining</span><strong>${money(remaining)}</strong></div><div><span>Paid</span><strong>${money(paid)}</strong></div><div><span>Next due</span><strong>${next?.dueDate?date(next.dueDate):'—'}</strong></div></div>${plan.months?`<div class="payment-account-plan"><span>Facilité: ${plan.months} months · day ${plan.paymentDay||'—'} · ${money(plan.monthlyAmount)}/month</span><span>${paidMonths}/${rows.length} months paid</span></div>`:''}<div class="payment-progress"><span style="width:${pct}%"></span></div><div class="payment-account-actions">${r.paymentMethod==='facilite'||plan.months?action('Open plan',`openInstallments('${r.id}')`,'admin-btn ops-positive'):action('Set payment plan',`openFacilityFiche('${r.id}')`,'admin-btn ops-positive')}${remaining>0?action('RECORD PAYMENT',`openAddInstallment('${r.id}')`,'admin-btn ops-positive'):action('PAYMENT COMPLETE',`viewProfile('${r.id}')`,'admin-btn secondary')}${action('Profile',`viewProfile('${r.id}')`,'admin-btn secondary')}</div></article>`}).join('')||'<div class="notice">No accounts need payment action.</div>'}
   function paymentsPage(){const d=data(),accounts=paymentAccounts(d),outstanding=accounts.filter(x=>x.remaining>0).reduce((n,x)=>n+x.remaining,0),plans=accounts.filter(x=>x.plan.months>0).length,due=accounts.filter(x=>x.next?.dueDate&&x.next.dueDate<=isoToday()).length;window.currentFilteredPayments=allPayments(d);return `<div class="payment-command"><div class="payment-command-copy"><span class="ops-kicker">FINANCE / QUICK WORKFLOW</span><h2>Who needs a payment action?</h2><p>Open an account, set the parent’s plan, record money received, or mark the next month paid.</p></div><div class="payment-command-stats"><div><strong>${money(outstanding)}</strong><span>To collect</span></div><div><strong>${plans}</strong><span>Active plans</span></div><div><strong>${due}</strong><span>Due today / overdue</span></div></div></div>${panel('Payment accounts',`<div class="payment-queue-toolbar"><input id="paymentAccountSearch" class="ops-search" placeholder="Search student, phone, class" oninput="filterPaymentAccounts()"><select id="paymentAccountView" onchange="filterPaymentAccounts()"><option value="action">Needs action</option><option value="all">All payment accounts</option><option value="overdue">Due / overdue</option><option value="plans">Facilité plans</option></select></div><div class="payment-account-grid" id="paymentAccountRows">${paymentAccountCards(accounts.filter(x=>x.remaining>0||x.plan.months>0))}</div>`)}${panel('Detailed payments & export',`<div class="ops-toolbar ops-filters"><input id="paySearch" class="ops-search" placeholder="Student, class, phone" oninput="filterPayments()"><input id="payMonth" type="month" onchange="filterPayments()"><select id="payView" onchange="filterPayments()"><option value="all">All payments</option><option value="outstanding">Outstanding</option><option value="installments">Installments</option></select><select id="payStatus" onchange="filterPayments()"><option value="all">All status</option><option value="paid">Paid</option><option value="pending">Pending</option></select>${action('EXPORT CSV','exportPayments()','admin-btn')}${action('PRINT','printPayments()','admin-btn secondary')}</div><div class="table-wrap"><table class="data-table ops-table" id="paymentTable"><thead><tr><th>Student</th><th>Class</th><th>Payment date</th><th>Amount</th><th>Method</th><th>Status</th><th>Note</th></tr></thead><tbody id="paymentRows">${paymentRows(allPayments(d))}</tbody></table></div>`)} )}`}
-  window.filterPaymentAccounts=function(){const d=data(),q=(document.querySelector('#paymentAccountSearch')?.value||'').toLowerCase(),view=document.querySelector('#paymentAccountView')?.value||'action',rows=paymentAccounts(d).filter(x=>(!q||[x.r.name,x.r.phone,x.r.email,x.r.className,x.r.id].some(v=>String(v||'').toLowerCase().includes(q)))&&(view==='all'||(view==='action'&&(x.remaining>0||x.plan.months>0))||(view==='overdue'&&x.next?.dueDate&&x.next.dueDate<=isoToday())||(view==='plans'&&x.plan.months>0)));document.querySelector('#paymentAccountRows').innerHTML=paymentAccountCards(rows)};
+  window.filterPaymentAccounts=function(){const d=data(),q=(document.querySelector('#paymentAccountSearch')?.value||'').toLowerCase(),view=document.querySelector('#paymentAccountView')?.value||'action',rows=paymentAccounts(d).filter(x=>(!q||[x.r.name,x.r.phone,x.r.email,x.r.className,x.r.id].some(v=>String(v||'').toLowerCase().includes(q)))&&(view==='all'||(view==='action'&&(x.remaining>0||x.plan.months>0))||(view==='overdue'&&x.remaining>0&&x.next?.dueDate&&x.next.dueDate<=isoToday())||(view==='plans'&&x.plan.months>0)));document.querySelector('#paymentAccountRows').innerHTML=paymentAccountCards(rows)};
   window.filterPayments=function(){const d=data(),q=(document.querySelector('#paySearch')?.value||'').toLowerCase(),month=document.querySelector('#payMonth')?.value||'',view=document.querySelector('#payView')?.value||'all',st=document.querySelector('#payStatus')?.value||'all',method=document.querySelector('#payMethod')?.value||'all',cls=document.querySelector('#payClass')?.value||'all',teacher=document.querySelector('#payTeacher')?.value||'all',pack=document.querySelector('#payPack')?.value||'all';const source=view==='outstanding'?outstandingPayments(d):allPayments(d);const rows=source.filter(x=>(!q||[x.r.name,x.r.phone,x.r.email,x.r.id,x.r.className].some(v=>String(v||'').toLowerCase().includes(q)))&&(!month||String(x.p.date||'').startsWith(month))&&(view==='all'||(view==='outstanding'&&x.p.status!=='paid')||(view==='installments'&&x.p.kind==='installment'))&&(st==='all'||x.p.status===st)&&(method==='all'||x.p.method===method)&&(cls==='all'||x.r.className===cls)&&(teacher==='all'||String(x.r.teacherId||x.r.teacher||'')===teacher)&&(pack==='all'||x.r.packId===pack));window.currentFilteredPayments=rows;document.querySelector('#paymentRows').innerHTML=paymentRows(rows)};
   window.exportPayments=function(){const rows=window.currentFilteredPayments||allPayments(data()),csv=[['Student','Class','Payment Date','Amount','Method','Status','Note'],...rows.map(x=>[x.r.name,x.r.className,x.p.date,x.p.amount,x.p.method,x.p.status,x.p.note])].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`solid-payments-${isoToday()}.csv`;a.click();URL.revokeObjectURL(a.href)};
   window.printPayments=function(){window.print()};
@@ -347,52 +347,87 @@ function role(){return sessionStorage.getItem('solidAdminRole')||'manager'}
     const students=d.registrations.filter(r=>r.studentStatus==='confirmed')
     const pending=d.registrations.filter(r=>r.interestStatus==='pending')
     const unassigned=students.filter(r=>!classKey(r,d))
-    const balances=d.registrations.map(r=>remainingFor(d,r)).filter(balance=>balance>0)
-    const total=balances.reduce((sum,balance)=>sum+balance,0)
+    const accounts=paymentAccounts(d).filter(account=>account.remaining>0)
+    const today=isoToday()
+    const overdue=accounts.filter(account=>account.next?.dueDate&&account.next.dueDate<=today)
+    const outstanding=accounts.reduce((sum,account)=>sum+account.remaining,0)
+    const followUp=[
+      ['/admin/payments?view=overdue',word('Échéances à vérifier','Installments to review'),word('Aujourd’hui ou en retard','Due today or overdue'),overdue.length],
+      ['/admin/students?class=unassigned',word('Élèves sans groupe','Students without a group'),word('Affecter un cours','Assign a class'),unassigned.length]
+    ]
     const stats=[
-      ['registrations',word('Inscriptions','Registrations'),d.registrations.length],
-      ['students',word('Élèves actifs','Active students'),students.length],
-      ['payments',word('Solde à encaisser','Outstanding balance'),money(total)],
-      ['payments',word('Paiements échelonnés','Payment plans'),d.registrations.filter(r=>r.paymentMethod==='facilite').length]
+      ['/admin/registrations',word('Demandes reçues','Registration requests'),d.registrations.length],
+      ['/admin/students',word('Élèves confirmés','Confirmed students'),students.length],
+      ['/admin/payments',word('Solde à encaisser','Outstanding balance'),money(outstanding)]
     ]
-    const tasks=[
-      ['registrations',word('Inscriptions à examiner','Registrations to review'),pending.length],
-      ['payments',word('Comptes à régler','Accounts with a balance'),balances.length],
-      ['students',word('Élèves sans cours','Students without a class'),unassigned.length]
-    ]
-    const links=[
-      ['registrations',word('Voir les inscriptions','View registrations')],
-      ['students',word('Gérer les élèves','Manage students')],
-      ['payments',word('Enregistrer un paiement','Record a payment')],
-      ['classes',word('Gérer les cours','Manage classes')]
-    ]
-    const recent=d.notifications.slice(0,6)
-    const today=new Date().toLocaleDateString(fr?'fr-FR':'en-GB',{dateStyle:'full'})
-    return `<header class="desk-heading">
-        <div><p class="desk-label">${esc(sessionStorage.getItem('solidAdminUser'))}</p>
-        <h1 class="admin-title">${word('Tableau de bord','Dashboard')}</h1></div>
-        <time>${today}</time>
+    const recent=[...d.registrations].sort((a,b)=>String(b.registrationDate||'').localeCompare(String(a.registrationDate||''))).slice(0,5)
+    const activity=[...d.notifications].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).slice(0,4)
+    const displayDate=new Date().toLocaleDateString(fr?'fr-FR':'en-GB',{dateStyle:'full',timeZone:'Africa/Tunis'})
+    const queueTitle=pending.length===1?word('Une inscription à examiner','One registration to review'):
+      pending.length>1?word(`${pending.length} inscriptions à examiner`,`${pending.length} registrations to review`):
+      word('Les inscriptions sont à jour','Registrations are up to date')
+    const reviewLink=pending.length?'/admin/registrations?view=pending':'/admin/registrations'
+    return `<div class="desk-overview">
+      <header class="desk-heading desk-overview-heading">
+        <div><h1 class="admin-title">${word('Tableau de bord','Dashboard')}</h1></div>
+        <time datetime="${today}">${displayDate}</time>
       </header>
-      <div class="metrics">${stats.map(([path,label,value])=>`
-        <a href="/admin/${path}"><span>${label}</span><strong>${value}</strong></a>`).join('')}
+      <div class="desk-priority-grid">
+        <section class="desk-priority" aria-labelledby="desk-queue-title">
+          <p class="desk-section-label">${word('Inscriptions','Registrations')}</p>
+          <h2 id="desk-queue-title">${queueTitle}</h2>
+          <a class="desk-primary-action" href="${reviewLink}">${pending.length?word('Examiner les demandes','Review requests'):word('Voir les inscriptions','View registrations')}<span aria-hidden="true">↗</span></a>
+        </section>
+        <section class="desk-summary-card desk-follow-up" aria-labelledby="desk-follow-title">
+          <h2 id="desk-follow-title">${word('À suivre','Follow-up')}</h2>
+          ${followUp.map(([href,label,hint,n])=>`<a href="${href}" class="desk-follow-link">
+            <span><strong>${label}</strong><small>${hint}</small></span>
+            <span class="desk-count${n?' has-items':''}">${n}</span><span class="desk-arrow" aria-hidden="true">→</span>
+          </a>`).join('')}
+        </section>
       </div>
-      <div class="desk-grid">
-        <section class="desk-block">
-          <h2>${word('À traiter','Needs attention')}</h2>
-          ${tasks.map(([path,label,n])=>`<a href="/admin/${path}" class="task-link"><b>${n}</b><span>${label}</span></a>`).join('')}
+      <div class="desk-overview-stats" aria-label="${word('Chiffres clés','Key figures')}">
+        ${stats.map(([href,label,value])=>`<a href="${href}"><span>${label}</span><strong>${value}</strong><span class="desk-arrow" aria-hidden="true">↗</span></a>`).join('')}
+      </div>
+      <div class="desk-detail-grid">
+        <section class="desk-summary-card" aria-labelledby="desk-recent-title">
+          <div class="desk-card-heading"><h2 id="desk-recent-title">${word('Dernières inscriptions','Recent registrations')}</h2>
+            <a href="/admin/registrations">${word('Tout voir','View all')} <span aria-hidden="true">↗</span></a>
+          </div>
+          ${recent.length?`<ul class="desk-record-list">${recent.map(r=>`<li>
+            <button class="desk-registration-link" type="button" onclick="viewProfile(${esc(JSON.stringify(r.id))})">
+              <span><strong>${esc(r.name||r.id)}</strong><small>${esc(classNameFor(d,r)||r.danceStyle||word('Cours à définir','Class to be selected'))} · ${date(r.registrationDate)}</small></span>
+              ${status(r.studentStatus==='confirmed'?'confirmed':r.interestStatus)}
+              <span class="desk-arrow" aria-hidden="true">→</span>
+            </button>
+          </li>`).join('')}</ul>`:`<p class="desk-empty">${word('Aucune inscription pour le moment.','No registrations yet.')}</p>`}
         </section>
-        <section class="desk-block shortcuts">
-          <h2>${word('Accès rapide','Quick actions')}</h2>
-          ${links.filter(([path])=>allowed(path)).map(([path,label])=>`<a href="/admin/${path}">${label}</a>`).join('')}
+        <section class="desk-summary-card" aria-labelledby="desk-activity-title">
+          <div class="desk-card-heading"><h2 id="desk-activity-title">${word('Activité récente','Recent activity')}</h2></div>
+          ${activity.length?`<ul class="desk-activity-list">${activity.map(n=>`<li>
+            <div><strong>${esc(adminText(n.action||word('Activité','Activity')))}</strong>
+              <span>${esc(n.studentName||n.actor||'')}</span></div><time>${date(n.at)}</time>
+          </li>`).join('')}</ul>`:`<p class="desk-empty">${word('Aucune activité pour le moment.','No recent activity.')}</p>`}
         </section>
-        <section class="desk-block history">
-          <h2>${word('Activité récente','Recent activity')}</h2>
-          ${recent.map(n=>`<article><div><strong>${notificationLabel(n)}</strong>
-            ${n.detail?`<p>${esc(n.detail)}</p>`:''}</div><time>${date(n.at)}</time></article>`).join('')||`<p>${word('Aucune activité pour le moment.','No recent activity.')}</p>`}
-        </section>
-      </div>`
+      </div>
+    </div>`
   }
-  function renderPage(page){const root=document.querySelector('.ops-content');if(!root)return;if(page==='dashboard'){root.innerHTML=dashboardPage();return}const heading=root.querySelector('.desk-heading');root.innerHTML=`${page==='registrations'?registrationPage():page==='leads'?leadsPage():page==='students'?studentsPage():page==='payments'?paymentsPage():page==='packs'?packsPage():''}`;if(heading)root.prepend(heading);translateAdminDOM(root)}
+  function applyDeskFilters(page) {
+    const query=new URLSearchParams(location.search)
+    if(page==='registrations'&&query.get('view')==='pending'){
+      document.querySelector('#regFilter').value='pending'
+      window.filterRegistrations()
+    }
+    if(page==='students'&&query.get('class')==='unassigned'){
+      document.querySelector('#studentClassFilter').value='__unassigned__'
+      window.filterStudents()
+    }
+    if(page==='payments'&&query.get('view')==='overdue'){
+      document.querySelector('#paymentAccountView').value='overdue'
+      window.filterPaymentAccounts()
+    }
+  }
+  function renderPage(page){const root=document.querySelector('.ops-content');if(!root)return;if(page==='dashboard'){root.innerHTML=dashboardPage();translateAdminDOM(root);return}const heading=root.querySelector('.desk-heading');root.innerHTML=`${page==='registrations'?registrationPage():page==='leads'?leadsPage():page==='students'?studentsPage():page==='payments'?paymentsPage():page==='packs'?packsPage():''}`;if(heading)root.prepend(heading);translateAdminDOM(root)}
   window.renderPage=renderPage;
-  window.opsInit=function(page){activePage=page;if(!shell(page))return;renderPage(page)};
+  window.opsInit=function(page){activePage=page;if(!shell(page))return;renderPage(page);applyDeskFilters(page)};
 })();

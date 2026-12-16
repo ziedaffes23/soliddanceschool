@@ -56,55 +56,54 @@ function escapeEmail_(value){
   const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
   return String(value).replace(/[&<>"']/g,char=>entities[char])
 }
-function emailMessage_(event,bookUrl){
-  const dashboard=SITE+'/admin/'+event.page
-  const rows=event.details.filter(([,value])=>value!=null&&String(value).trim()!=='')
+function formattedMail_(to,subject,eyebrow,description,details,action,secondary){
   const escape=escapeEmail_
-  const details=rows.map(([label,value])=>
-    '<tr><th scope="row" align="left" width="40%" style="padding:12px 10px 12px 0;border-bottom:1px solid #e6e8e1;color:#495142;font-size:13px;font-weight:600">'+escape(label)+'</th>'+
-    '<td style="padding:12px 0;border-bottom:1px solid #e6e8e1;color:#172015;font-size:15px;overflow-wrap:anywhere">'+escape(value)+'</td></tr>'
-  ).join('')
-  const body=[event.subject,event.description,'',...rows.map(([label,value])=>label+' : '+value),'','Ouvrir le tableau de bord : '+dashboard,'Ouvrir le suivi Google Sheets : '+bookUrl].join('\n')
-  const htmlBody=`<!doctype html><html lang="fr"><body style="margin:0;background:#eef0ea;font-family:Arial,sans-serif;color:#172015">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0ea"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff">
-<tr><td style="background:#c8ff33;padding:19px 24px;color:#111a0c"><strong style="font-size:23px;letter-spacing:2px">SOLID DANCE</strong><span style="display:block;font-size:12px;margin-top:4px">École de danse · Sfax</span></td></tr>
-<tr><td style="background:#121810;color:#fff;padding:26px 24px">
-<p style="margin:0 0 8px;font-size:12px;color:#c8ff33;letter-spacing:1px">ALERTE ADMINISTRATION</p>
-<h1 style="margin:0 0 8px;font-size:26px;line-height:1.2">${escape(event.subject)}</h1>
-<p style="margin:0;font-size:16px;line-height:1.5">${escape(event.description)}</p></td></tr>
-<tr><td style="padding:12px 24px 26px">
-<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${details}</table>
-<p style="margin:22px 0 14px"><a href="${escape(dashboard)}" style="background:#c8ff33;color:#151d0f;display:inline-block;padding:13px 17px;text-decoration:none;border-radius:5px;font-weight:bold">Ouvrir le tableau de bord</a></p>
-<p style="margin:0"><a href="${escape(bookUrl)}" style="color:#2b4924;font-size:14px">Ouvrir le suivi Google Sheets</a></p></td></tr>
-<tr><td style="padding:14px 24px;background:#f4f5f0;color:#495142;font-size:12px">Notification automatique destinée à l’administration de Solid Dance School.</td></tr>
+  const rows=details.filter(([,value])=>value!=null&&String(value).trim()!=='')
+  const body=[subject,description,'',...rows.map(([label,value])=>label+' : '+value),'',action.label+' : '+action.url,
+    ...(secondary?[secondary.label+' : '+secondary.url]:[])].join('\n')
+  const table=rows.length?`<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:23px 0 0">${rows.map(([label,value])=>
+    `<tr><th scope="row" align="left" width="46%" style="padding:12px 12px 12px 0;border-top:1px solid #e4e3dc;color:#4e5148;font-size:14px;font-weight:normal">${escape(label)}</th>
+    <td align="right" style="padding:12px 0;border-top:1px solid #e4e3dc;color:#161912;font-size:15px;font-weight:bold;overflow-wrap:anywhere">${escape(value)}</td></tr>`).join('')}</table>`:''
+  const htmlBody=`<!doctype html><html lang="fr"><body style="margin:0;background:#f0efe9;font-family:Arial,sans-serif;color:#161912">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f0efe9"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:560px">
+<tr><td bgcolor="#161912" style="padding:18px 24px;background:#161912;color:#ffffff">
+<strong style="font-size:20px;letter-spacing:1px">SOLID DANCE</strong><span style="font-size:12px;color:#d4d7ce"> &nbsp;·&nbsp; Sfax</span></td></tr>
+<tr><td bgcolor="#c8ff33" height="5" style="font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td style="padding:24px">
+<p style="margin:0 0 11px;color:#5c6550;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escape(eyebrow)}</p>
+<h1 style="margin:0 0 14px;font-size:30px;line-height:1.14;letter-spacing:-.6px">${escape(subject)}</h1>
+<p style="margin:0;color:#42463c;font-size:16px;line-height:1.6">${escape(description)}</p>
+${table}
+<p style="margin:24px 0 0"><a href="${escape(action.url)}" style="display:inline-block;background:#161912;color:#fff;padding:13px 18px;text-decoration:none;border-radius:5px;font-size:14px;font-weight:bold">${escape(action.label)}</a></p>
+${secondary?`<p style="margin:14px 0 0"><a href="${escape(secondary.url)}" style="color:#394532;font-size:14px">${escape(secondary.label)}</a></p>`:''}
+</td></tr>
+<tr><td bgcolor="#f8f8f2" style="padding:15px 24px;border-top:1px solid #e4e3dc;color:#5c6550;font-size:12px">Solid Dance School · Sfax · Tunisie</td></tr>
 </table></td></tr></table></body></html>`
-  return {to:OWNER,name:'Solid Dance School',subject:'Solid Dance School · '+event.subject,body,htmlBody}
+  return {to,replyTo:OWNER,name:'Solid Dance School',subject:'Solid Dance School · '+subject,body,htmlBody}
+}
+function emailMessage_(event,bookUrl){
+  return formattedMail_(OWNER,event.subject,'Administration',event.description,event.details,
+    {label:'Ouvrir le tableau de bord',url:SITE+'/admin/'+event.page},
+    {label:'Ouvrir le suivi Google Sheets',url:bookUrl})
+}
+function clientMessage_(to,subject,category,description,details=[]){
+  return formattedMail_(to,subject,category,description,details,{label:'Contacter Solid Dance',url:SITE+'/contact'})
 }
 function registrationReceipt_(to){
-  const subject='Solid Dance School · Préinscription reçue'
-  const message='Nous avons bien reçu votre demande de préinscription. Notre équipe vous contactera pour vous indiquer les prochaines étapes.'
-  const followUp='Pour toute question, répondez à ce message.'
-  return {
-    to,replyTo:OWNER,name:'Solid Dance School',subject,
-    body:[message,followUp,SITE].join('\n\n'),
-    htmlBody:`<!doctype html><html lang="fr"><body style="margin:0;background:#eef0ea;font-family:Arial,sans-serif;color:#172015">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:white">
-<tr><td style="background:#c8ff33;padding:19px 24px;font-size:23px;letter-spacing:2px"><strong>SOLID DANCE</strong></td></tr>
-<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:25px">Préinscription reçue</h1>
-<p style="line-height:1.55">${message}</p><p>${followUp}</p>
-<p style="margin:24px 0 0"><a style="color:#2b4924;font-weight:bold" href="${SITE}">Visiter le site de Solid Dance School</a></p></td></tr>
-</table></td></tr></table></body></html>`
-  }
+  return clientMessage_(to,'Préinscription reçue','Préinscription',
+    'Nous avons bien reçu votre demande de préinscription. Notre équipe vous contactera pour vous indiquer les prochaines étapes.')
+}
+function clientAddress_(record){
+  const to=String(record.email||record.fatherEmail||'').trim()
+  return /^[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+$/.test(to)?to:''
 }
 function registrationReceipts_(registrations,since){
   return registrations.flatMap(record=>{
-    const to=String(record.email||'').trim()
+    const to=clientAddress_(record)
     const acceptedAt=Date.parse(record.registrationDate)
     if(record.registrationChannel!=='website'||!record.id||
-       !Number.isFinite(acceptedAt)||acceptedAt<since||
-       !/^[^\s@<>,;"']+@[^\s@<>,;"']+\.[^\s@<>,;"']+$/.test(to))return []
+       !Number.isFinite(acceptedAt)||acceptedAt<since||!to)return []
     return [['receipt:'+record.id,to]]
   })
 }
@@ -119,8 +118,8 @@ function mailDiagnostics(){
   const sent=latest&&entries.find(([key])=>key==='registration:'+latest.id)
   console.log(JSON.stringify({registrationFound:!!latest,ownerAlertJournalTime:sent?.[1]||null,remainingDailyRecipients:MailApp.getRemainingDailyQuota()}))
 }
-function buildReport_(data,today,tomorrow){
-  const people=[],payments=[],dues=[],events=[]
+function buildReport_(data,today,tomorrow,inTwoDays){
+  const people=[],payments=[],dues=[],events=[],clientEvents=[]
   for(const r of data.registrations){
     if(!r.id)throw Error('Inscription sans identifiant.')
     const name=r.name||[r.firstName,r.lastName].filter(Boolean).join(' ')
@@ -140,6 +139,7 @@ function buildReport_(data,today,tomorrow){
     people.push([r.id,name,r.registrationDate||r.date,r.birthInfo||r.dob,r.danceStyle,group,course?.age||r.ageGroup,r.level||course?.level,course?.teacher||r.teacher,r.fatherName||r.parentName,r.fatherPhone||r.parentPhone||r.phone,r.fatherEmail||r.email,r.fatherAddress||r.address,r.motherName,r.motherPhone,state_(r.interestStatus),state_(r.studentStatus),pack?.name||r.packId,r.paymentMethod,total,paid,balance,state_(status)])
     const student=[['Élève',name],['Référence',r.id],['Cours / groupe',group]]
     const packName=pack?.name||r.packId
+    const client=clientAddress_(r)
     events.push(['registration:'+r.id,'Nouvelle inscription','Une inscription a été enregistrée.','registrations',[
       ...student,['Date d’inscription',emailDate_(r.registrationDate||r.date)],['Tranche d’âge',course?.age||r.ageGroup],['Niveau',r.level||course?.level],
       ['Professeur',course?.teacher||r.teacher],
@@ -148,7 +148,13 @@ function buildReport_(data,today,tomorrow){
     function due(id,date,amount,credit,note){
       const remaining=money_(Math.max(0,amount-credit))
       dues.push([r.id,name,date,amount,credit,remaining,remaining?'À régler':'Payé',note])
-      if(!remaining||settled||!date||![today,tomorrow].includes(date))return
+      if(!remaining||settled||!date)return
+      if(client&&date===inTwoDays){
+        clientEvents.push([['client-due',r.id,id,date].join(':'),client,'Paiement dans deux jours','Rappel d’échéance',
+          'Votre prochaine échéance Solid Dance School approche. Si vous avez déjà réglé ce montant, vous pouvez répondre à cet e-mail pour nous le signaler.',
+          [['Date d’échéance',emailDate_(date)],['Reste à régler',amountLabel_(remaining)]]])
+      }
+      if(![today,tomorrow].includes(date))return
       const when=date===today?'aujourd’hui':'demain'
       events.push([['due',r.id,id,date,today].join(':'),'Échéance '+when,amountLabel_(remaining)+' à régler le '+emailDate_(date),'payments',[
         ...student,['Formule',packName],['Date d’échéance',emailDate_(date)],['Montant prévu',amountLabel_(amount)],
@@ -159,16 +165,24 @@ function buildReport_(data,today,tomorrow){
       const id=p.id||[p.date,p.amount,i].join('-')
       const amount=money_(p.amount)
       payments.push([r.id,name,id,p.date,p.paidAt,p.method,amount,state_(p.status),p.ficheMonth,p.kind,p.note])
-      if(p.status==='paid'&&amount>0)events.push(['payment:'+r.id+':'+id,'Paiement reçu',amountLabel_(amount)+' encaissés','payments',[
-        ...student,['Référence du paiement',id],['Formule',packName],['Date de paiement',emailDate_(p.paidAt||p.date)],
-        ['Mode de paiement',p.method||r.paymentMethod],['Montant encaissé',amountLabel_(amount)],['Total réglé',amountLabel_(paid)],
-        ['Solde de la formule',total>0?amountLabel_(balance):''],['État du paiement',state_(status)]
-      ]])
+      if(p.status==='paid'&&amount>0){
+        events.push(['payment:'+r.id+':'+id,'Paiement reçu',amountLabel_(amount)+' encaissés','payments',[
+          ...student,['Référence du paiement',id],['Formule',packName],['Date de paiement',emailDate_(p.paidAt||p.date)],
+          ['Mode de paiement',p.method||r.paymentMethod],['Montant encaissé',amountLabel_(amount)],['Total réglé',amountLabel_(paid)],
+          ['Solde de la formule',total>0?amountLabel_(balance):''],['État du paiement',state_(status)]
+        ]])
+        if(client){
+          clientEvents.push(['client-payment:'+r.id+':'+id,client,'Paiement reçu','Reçu de paiement',
+            'Nous avons bien enregistré votre paiement. Merci.',
+            [['Montant reçu',amountLabel_(amount)],['Date de paiement',emailDate_(p.paidAt||p.date)],
+              ['Solde restant',total>0?amountLabel_(balance):'']]])
+        }
+      }
       if(!facility.months&&p.status==='pending'&&amount>0)due(id,p.dueDate||p.date,amount,0,p.note)
     })
     for(const row of facilityRows({...facility,payments:list}))due(row.month,row.dueDate,row.amount,row.paidAmount,row.note)
   }
-  return {people,payments,dues,events}
+  return {people,payments,dues,events,clientEvents}
 }
 function facilityRows(plan) {
     const count = Math.min(12, Math.max(0, Math.trunc(plan.months) || 0))
@@ -249,13 +263,13 @@ function syncSolid(){
     const props=PropertiesService.getScriptProperties()
     const now=new Date()
     const fmt=d=>Utilities.formatDate(d,ZONE,'yyyy-MM-dd')
-    const today=fmt(now),tomorrow=fmt(new Date(now.getTime()+86400000))
+    const today=fmt(now),tomorrow=fmt(new Date(now.getTime()+86400000)),inTwoDays=fmt(new Date(now.getTime()+2*86400000))
     const remind=Number(Utilities.formatDate(now,ZONE,'H'))>=8
     const result=snapshot_(props)
     if(!props.getProperty('RECEIPTS_SINCE'))props.setProperty('RECEIPTS_SINCE',String(now.getTime()))
-    const signature=JSON.stringify([result.rev,today,remind,'registration-receipts'])
+    const signature=JSON.stringify([result.rev,today,remind,'client-payment-emails-v1'])
     if(result.rev!=null&&props.getProperty('LAST')===signature)return
-    const report=buildReport_(result.data,today,tomorrow)
+    const report=buildReport_(result.data,today,tomorrow,inTwoDays)
     let id=props.getProperty('BOOK_ID')
     if(!id){
       const fresh=SpreadsheetApp.create('Solid Dance School · Inscriptions et paiements')
@@ -279,25 +293,46 @@ function syncSolid(){
       }else if(baseline){initial.push([key,now]);continue}
       pending.set(key,{subject,description,page,details})
     }
+    if(!props.getProperty('CLIENT_PAYMENT_EMAILS_INITIALIZED')){
+      for(const [ownerKey] of report.events){
+        const key='client-'+ownerKey
+        if(ownerKey.startsWith('payment:')&&!seen.has(key)){
+          initial.push([key,now])
+          seen.add(key)
+        }
+      }
+    }
     if(initial.length){
-      if(initial.length>log.getMaxRows())log.insertRowsAfter(log.getMaxRows(),initial.length)
-      log.getRange(1,1,initial.length,2).setValues(initial)
+      const first=log.getLastRow()+1
+      const extra=first+initial.length-1-log.getMaxRows()
+      if(extra>0)log.insertRowsAfter(log.getMaxRows(),extra)
+      log.getRange(first,1,initial.length,2).setValues(initial)
+      SpreadsheetApp.flush()
     }
     props.setProperty('INITIALIZED','yes')
+    props.setProperty('CLIENT_PAYMENT_EMAILS_INITIALIZED','yes')
     for(const [key,event] of pending){
       if(MailApp.getRemainingDailyQuota()<1)return
       MailApp.sendEmail(emailMessage_(event,book.getUrl()))
       log.appendRow([key,new Date()])
       SpreadsheetApp.flush()
     }
-    for(const [key,to] of registrationReceipts_(result.data.registrations,Number(props.getProperty('RECEIPTS_SINCE')))){
+    const clientMessages=registrationReceipts_(result.data.registrations,Number(props.getProperty('RECEIPTS_SINCE')))
+      .filter(([key])=>!seen.has(key)).map(([key,to])=>[key,registrationReceipt_(to)])
+    for(const [key,to,subject,category,description,details] of report.clientEvents){
+      if(seen.has(key)||(key.startsWith('client-due:')&&!remind))continue
+      clientMessages.push([key,clientMessage_(to,subject,category,description,details)])
+    }
+    let failed=0
+    for(const [key,message] of clientMessages){
       if(seen.has(key))continue
       if(MailApp.getRemainingDailyQuota()<1)return
-      MailApp.sendEmail(registrationReceipt_(to))
+      try{MailApp.sendEmail(message)}catch{failed++;continue}
       log.appendRow([key,new Date()])
       SpreadsheetApp.flush()
       seen.add(key)
     }
+    if(failed)throw Error(failed+' e-mail(s) client à réessayer.')
     props.setProperty('LAST',signature)
   }finally{lock.releaseLock()}
 }

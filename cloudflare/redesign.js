@@ -1,6 +1,6 @@
 const source = 'https://raw.githubusercontent.com/ziedaffes23/soliddanceschool/__REVISION__/'
 const origin = 'https://solid-dance-school.ziedaffes678.workers.dev'
-const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','videos','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
+const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','partenaires','videos','admin/partners','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
 const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',svg:'image/svg+xml'}
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 async function serve(request) {
@@ -24,7 +24,8 @@ async function serve(request) {
     return result
   }
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
-  const path=url.pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'') || 'index'
+  const pathname=url.pathname.replace(/^\/partners(?=\/|\.html$|$)/,'/partenaires')
+  const path=pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'') || 'index'
   let file=pages.has(path)?(path==='admin'?'admin/index':path)+'.html':path
   if(!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|svg)$/.test(file))return new Response('Page introuvable',{status:404})
   const options={cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':-1}}}

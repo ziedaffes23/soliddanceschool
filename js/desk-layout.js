@@ -22,7 +22,8 @@ function mountDesk(active, allowed, role) {
       ['events','Événements','Events'],
       ['news','Actualités','News'],
       ['videos','Vidéos','Videos'],
-      ['gallery','Galerie','Gallery']
+      ['gallery','Galerie','Gallery'],
+      ['partners','Partenaires','Partners']
     ]],
     ['Compte','Account',[
       ['settings','Paramètres','Settings']

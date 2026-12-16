@@ -2,6 +2,7 @@ const source = 'https://raw.githubusercontent.com/ziedaffes23/soliddanceschool/_
 const origin = 'https://solid-dance-school.ziedaffes678.workers.dev'
 const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','videos','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
 const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',svg:'image/svg+xml'}
+const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 async function serve(request) {
   const url = new URL(request.url)
   if(url.pathname.startsWith('/api/hero-video'))return uploadBanner(request,url)
@@ -26,9 +27,26 @@ async function serve(request) {
   const path=url.pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'') || 'index'
   let file=pages.has(path)?(path==='admin'?'admin/index':path)+'.html':path
   if(!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|svg)$/.test(file))return new Response('Page introuvable',{status:404})
-  const response=await fetch(source+file,{cf:{cacheEverything:true,cacheTtl:1800}})
-  if(!response.ok)return new Response('Page introuvable',{status:response.status})
-  return new Response(response.body,{headers:{'Content-Type':mime[file.split('.').pop()],'X-Content-Type-Options':'nosniff','Cache-Control':path.startsWith('admin')?'no-store':'public, max-age=180','X-Frame-Options':'SAMEORIGIN'}})
+  const options={cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':-1}}}
+  const response=await fetch(source+file,options)
+  if(!response.ok){
+    const missing=response.status===404
+    return new Response(missing?'Page introuvable':'Site temporairement indisponible.',{
+      status:missing?404:503,headers:{'Cache-Control':'no-store'}
+    })
+  }
+  const headers=new Headers({
+    'Content-Type':mime[file.split('.').pop()],
+    'X-Content-Type-Options':'nosniff',
+    'Referrer-Policy':'strict-origin-when-cross-origin',
+    'Permissions-Policy':'camera=(), microphone=()',
+    'Cache-Control':path.startsWith('admin')?'private, no-store':'public, max-age=180',
+  })
+  if(file.endsWith('.html')){
+    headers.set('Content-Security-Policy',documentPolicy)
+    headers.set('X-Frame-Options','SAMEORIGIN')
+  }
+  return new Response(request.method==='HEAD'?null:response.body,{headers})
 }
 // Bound only to the redesign Worker. Never store binary media in school data.
 const chunkSize=8*1024*1024
@@ -62,7 +80,9 @@ async function uploadBanner(request,url){
       const valid=ext==='webm'?body.slice(0,4).join(',')==='26,69,223,163':String.fromCharCode(...body.slice(4,8))==='ftyp'
       if(!valid)return videoError(415)
     }
-    await VIDEO.put(token+':'+n,body)
+    if(body.byteLength!==length)return videoError(400)
+    if(await VIDEO.get(token+':published'))return videoError(409)
+    await VIDEO.put(token+':'+n,body,{metadata:{bytes:body.byteLength}})
     return Response.json({n,bytes:body.byteLength})
   }
   if(url.pathname==='/api/hero-video/cancel'){
@@ -72,9 +92,22 @@ async function uploadBanner(request,url){
   }
   if(url.pathname!=='/api/hero-video/complete'||!Array.isArray(data.parts)||data.parts.length!==count||
      !data.parts.every((p,i)=>p?.n===i+1&&p.bytes===Math.min(chunkSize,size-i*chunkSize)))return videoError(400)
-  const id=crypto.randomUUID()+'.'+ext
-  await VIDEO.put(token+':published',id)
+  const published=await VIDEO.get(token+':published')
+  if(published)return Response.json({path:'/media/'+published})
+  for(const part of data.parts){
+    const {value,metadata}=await VIDEO.getWithMetadata(token+':'+part.n,'stream')
+    if(!value)return videoError(409)
+    if(metadata?.bytes!==part.bytes){
+      // Uploads started before chunk metadata was added still need a length check.
+      const actual=(await new Response(value).arrayBuffer()).byteLength
+      if(actual!==part.bytes)return videoError(409)
+    }else{
+      await value.cancel()
+    }
+  }
+  const id=token.split('.')[0]+'.'+ext
   await VIDEO.put('video:'+id,JSON.stringify({token,size,ext}))
+  await VIDEO.put(token+':published',id)
   return Response.json({path:'/media/'+id})
 }
 
@@ -97,7 +130,11 @@ async function playBanner(request,url){
       start=m[1]?Number(m[1]):Math.max(size-Number(m[2]),0)
       if(m[1]&&m[2])end=Math.min(end,Number(m[2]))
     }
-    if(!m||start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}})
+    if(!m||(!m[1]&&!m[2])||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end){
+      headers.set('Content-Range','bytes */'+size)
+      headers.set('Cache-Control','no-store')
+      return new Response(null,{status:416,headers})
+    }
     headers.set('Content-Range','bytes '+start+'-'+end+'/'+size)
   }
   const length=end-start+1
@@ -128,4 +165,10 @@ async function playBanner(request,url){
   return new Response(stream.readable,options)
 }
 
-addEventListener('fetch', event=>event.respondWith(serve(event.request)))
+addEventListener('fetch', event=>event.respondWith(serve(event.request).catch(()=>{
+  const path=new URL(event.request.url).pathname
+  const options={status:503,headers:{'Cache-Control':'no-store'}}
+  return path.startsWith('/api/')
+    ? Response.json({ok:false,error:'Service temporairement indisponible.'},options)
+    : new Response('Service temporairement indisponible.',options)
+})))

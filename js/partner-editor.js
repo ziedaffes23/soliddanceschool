@@ -7,29 +7,55 @@ function setupPartnerEditor() {
       <button type="button" class="admin-btn ops-positive" id="add-partner">${tr('Ajouter un partenaire','Add partner')}</button></div>
     <p><a href="/partenaires" target="_blank" rel="noopener">${tr('Ouvrir la page publique ↗','Open the public page ↗')}</a></p>
     <div id="partner-list"></div><p id="partner-status" role="status"></p>
-    <dialog id="teacherDialog" aria-labelledby="partner-form-title"><form class="partner-editor-form">
-      <div class="faculty-top"><h2 id="partner-form-title"></h2>
-        <button type="button" class="modal-close" aria-label="${tr('Fermer','Close')}">×</button></div>
-      <fieldset class="faculty-fields" style="border:0;padding:0;margin:0;min-inline-size:0">
-        <label>${tr('Nom du partenaire','Partner name')}<input name="partnerName" required maxlength="100" autofocus></label>
-        <label>${tr('Site web (facultatif)','Website (optional)')}<input name="website" type="url" placeholder="https://…" maxlength="500"></label>
-        <label>Description FR<textarea name="fr" maxlength="500" lang="fr"></textarea></label>
-        <label>Description EN<textarea name="en" maxlength="500" lang="en"></textarea></label>
-        <label>Description AR<textarea name="ar" maxlength="500" lang="ar" dir="rtl"></textarea></label>
-        <label>${tr('Ordre d’affichage','Display order')}<input name="order" type="number" min="0" max="999" value="0" required></label>
-        <div class="faculty-portrait"><div class="portrait-box"></div><div>
-          <label>${tr('Téléverser un logo','Upload a logo')}<input name="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
-          <button type="button" class="admin-btn secondary" id="clear-partner-logo">${tr('Retirer le logo','Remove logo')}</button>
-        </div></div>
-        <label>${tr('Ou lien HTTPS du logo','Or HTTPS logo URL')}<input name="logoUrl" type="url" placeholder="https://…" maxlength="500"></label>
-        <label class="faculty-visible"><input name="published" type="checkbox"> ${tr('Afficher sur la page Partenaires','Show on the Partners page')}</label>
-      </fieldset>
-      <p role="alert" id="partner-error"></p>
-      <div class="faculty-buttons">
-        <button type="button" class="admin-btn danger" id="delete-partner">${tr('Supprimer','Delete')}</button>
-        <button type="submit" class="admin-btn ops-positive">${tr('Enregistrer','Save')}</button>
-      </div>
-    </form></dialog>`
+    <dialog id="partner-dialog" aria-labelledby="partner-form-title">
+      <form class="partner-editor-form">
+        <header>
+          <h2 id="partner-form-title"></h2>
+          <button type="button" class="modal-close" aria-label="${tr('Fermer','Close')}">×</button>
+        </header>
+        <div class="partner-fields">
+          <div class="partner-upload">
+            <label class="portrait-box" for="partner-file" aria-hidden="true"></label>
+            <div>
+              <div class="partner-tools">
+                <button class="admin-btn secondary" type="button" id="choose-partner-logo">${tr('Importer un logo','Upload logo')}</button>
+                <input id="partner-file" name="logoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" id="clear-partner-logo">${tr('Retirer','Remove')}</button>
+              </div>
+              <small>JPG, PNG, WebP · 10 ${tr('Mo','MB')} max.</small>
+              <details>
+                <summary>${tr('Utiliser un lien','Use a link')}</summary>
+                <input name="logoUrl" aria-label="${tr('Lien du logo','Logo URL')}" type="url" placeholder="https://…" maxlength="500">
+              </details>
+            </div>
+          </div>
+          <div class="partner-identity">
+            <label>${tr('Nom du partenaire','Partner name')}<input name="partnerName" required maxlength="100" autofocus></label>
+            <label>${tr('Ordre','Order')}<input name="order" type="number" min="0" max="999" value="0" required></label>
+          </div>
+          <label>${tr('Site web (facultatif)','Website (optional)')}<input name="website" type="url" placeholder="https://…" maxlength="500"></label>
+          <div>
+            <div class="partner-description-heading">
+              <span>Description</span>
+              <div role="group" aria-label="${tr('Langue de la description','Description language')}">
+                ${['fr','en','ar'].map(lang => `<button type="button" data-description="${lang}">${lang.toUpperCase()}</button>`).join('')}
+              </div>
+            </div>
+            ${['fr','en','ar'].map(lang => `<textarea name="${lang}" maxlength="500" aria-label="Description ${lang.toUpperCase()}" lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" hidden></textarea>`).join('')}
+          </div>
+          <label class="partner-visibility">
+            ${tr('Afficher sur la page Partenaires','Show on the Partners page')}
+            <input name="published" type="checkbox" role="switch">
+          </label>
+        </div>
+        <p role="alert" id="partner-error"></p>
+        <footer>
+          <button type="button" class="admin-btn danger" id="delete-partner">${tr('Supprimer','Delete')}</button>
+          <button type="button" class="admin-btn secondary" id="cancel-partner">${tr('Annuler','Cancel')}</button>
+          <button type="submit" class="admin-btn ops-positive">${tr('Enregistrer','Save')}</button>
+        </footer>
+      </form>
+    </dialog>`
   const dialog = panel.querySelector('dialog')
   const form = dialog.querySelector('form')
   const fields = form.elements
@@ -47,7 +73,29 @@ function setupPartnerEditor() {
   }
   let saved = source(), selected, uploadedLogo = '', busy = false
 
+  const linkOptions = dialog.querySelector('details')
+  const clearLogo = panel.querySelector('#clear-partner-logo')
+  const languages = dialog.querySelectorAll('[data-description]')
+  function showDescription(lang) {
+    for (const button of languages) {
+      const code = button.dataset.description
+      button.setAttribute('aria-pressed', String(code === lang))
+      fields[code].hidden = code !== lang
+    }
+  }
+  for (const button of languages) {
+    button.onclick = () => showDescription(button.dataset.description)
+  }
+  dialog.querySelector('#choose-partner-logo').onclick = () => upload.click()
+  dialog.querySelector('#cancel-partner').onclick = () => dialog.close()
+  logoUrl.oninvalid = () => { linkOptions.open = true }
+
   function refreshPreview() {
+    clearLogo.hidden = !uploadedLogo && !logoUrl.value
+    if (clearLogo.hidden) {
+      preview.replaceChildren()
+      return
+    }
     // A fresh container keeps a slower image from replacing a newer choice.
     const box = document.createElement('span')
     preview.replaceChildren(box)
@@ -72,6 +120,7 @@ function setupPartnerEditor() {
   function open(partner) {
     selected = partner?.id
     form.reset()
+    showDescription(adminLang() === 'fr' ? 'fr' : 'en')
     error.textContent = status.textContent = ''
     for (const key of ['fr', 'en', 'ar']) fields[key].value = partner?.descriptions?.[key] || ''
     fields.partnerName.value = partner?.name || ''
@@ -80,10 +129,12 @@ function setupPartnerEditor() {
     fields.published.checked = partner?.published === true
     logoUrl.value = partnerUrl(partner?.logo)
     uploadedLogo = logoUrl.value ? '' : partner?.logo || ''
+    linkOptions.open = false
     remove.hidden = !selected
     panel.querySelector('#partner-form-title').textContent = selected ? tr('Modifier le partenaire','Edit partner') : tr('Ajouter un partenaire','Add partner')
     refreshPreview()
     dialog.showModal()
+    dialog.querySelector(".partner-fields").scrollTop = 0
   }
   function lock(value) {
     busy = value
@@ -92,7 +143,7 @@ function setupPartnerEditor() {
   panel.querySelector('#add-partner').onclick = () => open()
   dialog.querySelector('.modal-close').onclick = () => dialog.close()
   dialog.oncancel = event => { if (busy) event.preventDefault() }
-  panel.querySelector('#clear-partner-logo').onclick = () => {
+  clearLogo.onclick = () => {
     upload.value = logoUrl.value = uploadedLogo = ''
     refreshPreview()
   }
@@ -116,6 +167,7 @@ function setupPartnerEditor() {
         canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
         const logo = canvas.toDataURL('image/webp', 0.82)
         if (logo.length > 150000) throw Error()
+        linkOptions.open = false
         uploadedLogo = logo
         logoUrl.value = ''
         refreshPreview()
@@ -135,6 +187,7 @@ function setupPartnerEditor() {
     const website = partnerUrl(fields.website.value)
     const logo = partnerUrl(uploadedLogo || logoUrl.value, true)
     if (!deleting && (!name || fields.website.value && !website || logoUrl.value && !logo)) {
+      if (logoUrl.value && !logo) linkOptions.open = true
       error.textContent = tr('Indiquez un nom et utilisez des liens HTTPS valides.','Enter a name and use valid HTTPS links.')
       return
     }

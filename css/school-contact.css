@@ -1,6 +1,4 @@
 [data-page=contact] .enroll{padding:clamp(32px,5vw,82px) var(--pad)}
-.enroll header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-bottom:clamp(28px,4vw,58px)}
-.enroll h1.section-title{font:800 clamp(36px,6vw,100px)/1.1 var(--display);letter-spacing:.01em;font-synthesis:none;overflow-wrap:anywhere;margin:0}
 .enroll .split{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:5vw;align-items:start}
 .jump-form{display:none}
 .school-info{border-radius:20px;overflow:hidden;background:#151613;color:#fcfcf6;align-self:start}

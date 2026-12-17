@@ -10,6 +10,68 @@ function courseGroups(list){
     level:/^(medium|meduim)$/i.test(course.level)?'Intermediate':course.level
   })).sort((a,b)=>(parseInt(a.age)||Infinity)-(parseInt(b.age)||Infinity))
 }
+function renderDanceBanner() {
+  const banner = document.querySelector(".dance-banner")
+  if (!banner) return
+  const titles = {
+    teachers: ui(
+      ["Nos","professeurs","Rencontrez les artistes qui enseignent à Solid Dance School."],
+      ["Our","teachers","Meet the artists who teach at Solid Dance School."],
+      ["تعرّفوا على","أساتذتنا","اكتشفوا الفنانين الذين يدرّسون الرقص في سوليد."]
+    ),
+    classes: ui(
+      ["Nos","cours","Trouvez votre style et le groupe qui vous correspond."],
+      ["Our","classes","Find your style and the group that suits you."],
+      ["دروس","الرقص","اكتشفوا أسلوب الرقص والمجموعة المناسبة لكم."]
+    ),
+    schedule: ui(
+      ["Horaires","& tarifs","Consultez le planning de la semaine et les tarifs de l’école."],
+      ["Schedule","& rates","Check the weekly timetable and tuition fees."],
+      ["المواعيد","والأسعار","اطّلعوا على جدول الحصص الأسبوعي ومعلوم الاشتراك."]
+    ),
+    events: ui(
+      ["Nos","événements","Retrouvez les spectacles, les stages et les rencontres de l’école."],
+      ["Our","events","Explore school performances, workshops and gatherings."],
+      ["فعاليات","المدرسة","اكتشفوا عروض المدرسة وورشات الرقص واللقاءات."]
+    ),
+    videos: ui(
+      ["Nos","vidéos","Des répétitions à la scène, retrouvez nos danseurs en mouvement."],
+      ["Our","videos","Watch our dancers in rehearsal and on stage."],
+      ["مقاطع","الفيديو","شاهدوا راقصينا في التمارين وعلى المسرح."]
+    ),
+    gallery: ui(
+      ["La","galerie","La vie de l’école en images, en studio et sur scène."],
+      ["Photo","gallery","School life in pictures, from the studio to the stage."],
+      ["معرض","الصور","لحظات من حياة المدرسة في القاعة وعلى المسرح."]
+    ),
+    partners: ui(
+      ["Nos","partenaires","Découvrez les organisations qui accompagnent Solid Dance School."],
+      ["Meet our","partners","Discover the organizations that support Solid Dance School."],
+      ["تعرّفوا على","شركائنا","اكتشفوا المؤسسات التي تدعم مدرسة سوليد للرقص."]
+    ),
+    contact: ui(
+      ["Pré-","inscription","Envoyez votre demande et retrouvez les coordonnées de l’école."],
+      ["Pre-","registration","Submit your application and find our contact details."],
+      ["التسجيل","الأوّلي","أرسلوا طلب التسجيل واطّلعوا على معلومات الاتصال بالمدرسة."]
+    ),
+    studio: ui(
+      ["Notre","salle","Découvrez notre espace de danse à Sfax."],
+      ["Our","studio","Explore our dance space in Sfax."],
+      ["قاعة","الرقص","تعرّفوا على فضاء الرقص في صفاقس."]
+    ),
+    news: ui(
+      ["Nos","actualités","Suivez les dernières nouvelles de Solid Dance School."],
+      ["School","news","Catch up on the latest from Solid Dance School."],
+      ["أخبار","المدرسة","تابعوا آخر أخبار مدرسة سوليد للرقص."]
+    ),
+  }
+  const [lead, title, intro] = titles[document.body.dataset.page]
+  const heading = banner.querySelector('h1')
+  heading.firstChild.textContent = lead + (lead.endsWith('-') ? '' : ' ')
+  heading.querySelector('span').textContent = title
+  banner.querySelector('p').textContent = intro
+}
+
 function renderStudio(){
   const stage = document.querySelector('.stage')
   if(stage){
@@ -44,10 +106,7 @@ function renderStudio(){
     stage.querySelector('.stage-links .button').href=cleanInternalUrl(h.ctaUrl || '#classes')
   }
   window.initTeachers?.()
-  const news = document.querySelector('[data-page="news"] .page-hero h1')
-  if(news) news.textContent = ui('Actualités','News','الأخبار')
-  const studio = document.querySelector('[data-page="studio"] .page-hero h1')
-  if(studio) studio.textContent = ui('La salle','The studio','القاعة')
+  renderDanceBanner()
   window.renderSchoolContact?.()
 }
 const studioCopy = [

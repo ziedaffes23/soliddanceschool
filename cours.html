@@ -7,14 +7,13 @@ try {
   sessionStorage.removeItem('solidArrival')
   if(path===location.pathname && Date.now()-time<10000)document.documentElement.classList.add('arriving')
 } catch {}
-</script></head><body data-page="classes"><main>
-  <section class="courses-hero" aria-labelledby="courses-title">
-    <div class="courses-hero-copy">
-      <h1 id="courses-title" data-course-copy="title">Les cours</h1>
-      <p data-course-copy="intro">Trouvez votre style et le groupe qui vous correspond.</p>
-      <a class="button" href="#styles" data-course-copy="jump">Voir les styles</a>
-    </div>
-  </section>
+</script><link rel="stylesheet" href="/css/dance-banner.css">
+</head><body data-page="classes"><main>
+  <header class="dance-banner" translate="no">
+    <h1 id="banner-title">Nos<span>cours</span></h1>
+    <p>Trouvez votre style et le groupe qui vous correspond.</p>
+    <a class="button" href="#styles" data-course-copy="jump">Voir les styles</a>
+  </header>
   <section class="courses-catalogue" id="styles" data-course-catalogue aria-labelledby="course-styles-title">
     <header class="courses-heading">
       <h2 id="course-styles-title" data-course-copy="heading">Styles de danse</h2>
@@ -30,5 +29,5 @@ try {
       <a class="button" data-i18n="preRegister" href="/contact">Préinscription</a>
     </div>
   </section>
-</main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js"></script><script src="/js/main.js?v=partners"></script><script src="/js/studio.js?v=4"></script><script src="/js/courses.js?v=1"></script><script>initPublic();</script>
+</main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js"></script><script src="/js/main.js?v=partners"></script><script src="/js/studio.js?v=12"></script><script src="/js/courses.js?v=1"></script><script>initPublic();</script>
 <script src="/js/motion.js?v=4"></script></body></html>

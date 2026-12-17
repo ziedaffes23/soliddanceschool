@@ -52,22 +52,17 @@ function renderPartners() {
   if (!grid) return
   const lang = currentLang()
   const copy = {
-    fr: ['Nos partenaires', 'Découvrez les organisations qui accompagnent Solid Dance School.', 'Les partenaires seront présentés prochainement.', 'Visiter le site'],
-    en: ['Meet our partners', 'Discover the organizations that support Solid Dance School.', 'Our partners will be introduced soon.', 'Visit website'],
-    ar: ['تعرّفوا على شركائنا', 'اكتشفوا المؤسسات التي تدعم مدرسة سوليد للرقص.', 'سنقدّم شركاءنا قريبًا.', 'زيارة الموقع']
+    fr: ['Les partenaires seront présentés prochainement.', 'Visiter le site'],
+    en: ['Our partners will be introduced soon.', 'Visit website'],
+    ar: ['سنقدّم شركاءنا قريبًا.', 'زيارة الموقع']
   }[lang]
-  const split = copy[0].lastIndexOf(' ')
-  const emphasis = document.createElement('span')
-  emphasis.textContent = copy[0].slice(split + 1)
-  document.querySelector('#partners-title').replaceChildren(copy[0].slice(0, split + 1), emphasis)
-  document.querySelector('.partners-intro').textContent = copy[1]
   grid.replaceChildren()
   const published = publishedPartners(getData()).filter(partner => partner?.published === true && partner.name)
     .sort((a, b) => a.order - b.order)
   if (!published.length) {
     const message = document.createElement('p')
     message.className = 'partners-empty'
-    message.textContent = copy[2]
+    message.textContent = copy[0]
     grid.append(message)
   }
   for (const partner of published) {
@@ -90,7 +85,7 @@ function renderPartners() {
     if (href) {
       const link = document.createElement('a')
       link.href = href
-      link.textContent = copy[3] + ' ↗'
+      link.textContent = copy[1] + ' ↗'
       link.setAttribute('aria-label', copy[3] + ' · ' + partner.name)
       link.target = '_blank'
       link.rel = 'noopener noreferrer'

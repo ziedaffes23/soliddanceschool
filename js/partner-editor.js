@@ -42,9 +42,8 @@ function setupPartnerEditor() {
   const logoUrl = fields.namedItem('logoUrl')
   const source = () => {
     const data = solidCloud.read()
-    const partners = data?.siteSettings?.partners
     const drafts = data?.partnerDrafts
-    return [...(Array.isArray(partners) ? partners : []), ...(Array.isArray(drafts) ? drafts : [])]
+    return [...publishedPartners(data), ...(Array.isArray(drafts) ? drafts : [])]
   }
   let saved = source(), selected, uploadedLogo = '', busy = false
 

@@ -31,6 +31,8 @@
   font:800 48px/1 var(--display);
 }
 .partner-logo img {width:100%;height:100%;min-height:0;object-fit:contain;padding:22px}
+.partner-logo img[src*="/assets/partner-"] {background:#000;border-radius:inherit;padding:12px}
+.partner-logo,#partner-panel .portrait-box {grid-template: minmax(0,1fr) / minmax(0,1fr)}
 .partner-logo>* {grid-area:1/1}
 .partner-logo>span[hidden],#partner-panel .portrait-box span[hidden] {display:none}
 .partner-logo>img {max-height:100%}

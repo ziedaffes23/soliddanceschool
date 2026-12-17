@@ -1,3 +1,25 @@
+function publishedPartners(data) {
+  const saved = data?.siteSettings?.partners
+  // An empty list is intentional when the last partner is hidden or deleted.
+  if (Array.isArray(saved)) return saved
+  return [
+    ['institut-francais', 'Institut français de Tunisie'],
+    ['orkis', 'Orkis Déco'],
+    ['sam', 'SAM'],
+    ['palais-royal', 'Palais Royal Luxury Hotel'],
+    ['tpm', 'TPM Group'],
+    ['aml', 'AML'],
+    ['joker', 'Joker Prod'],
+    ['rihet-el-bled', 'ريحة البلاد']
+  ].map(([slug, name], index) => ({
+    id: 'partner-' + slug,
+    name,
+    logo: 'https://soliddance.com/assets/partner-' + slug + '.jpg',
+    order: (index + 1) * 10,
+    published: true
+  }))
+}
+
 function partnerUrl(value, image = false) {
   const text = String(value || '').trim()
   if (image && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(text)) return text
@@ -37,8 +59,7 @@ function renderPartners() {
   document.querySelector('#partners-title').textContent = copy[0]
   document.querySelector('.partners-intro').textContent = copy[1]
   grid.replaceChildren()
-  const list = getData().siteSettings?.partners
-  const published = (Array.isArray(list) ? list : []).filter(partner => partner?.published === true && partner.name)
+  const published = publishedPartners(getData()).filter(partner => partner?.published === true && partner.name)
     .sort((a, b) => a.order - b.order)
   if (!published.length) {
     const message = document.createElement('p')

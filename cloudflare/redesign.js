@@ -1,7 +1,7 @@
 const source = 'https://raw.githubusercontent.com/ziedaffes23/soliddanceschool/__REVISION__/'
 const origin = 'https://solid-dance-school.ziedaffes678.workers.dev'
 const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','partenaires','videos','admin/partners','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
-const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',svg:'image/svg+xml'}
+const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 async function serve(request) {
   const url = new URL(request.url)
@@ -14,7 +14,7 @@ async function serve(request) {
       if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return videoError(415)
       return SCHOOL.fetch(request)
     }
-    const accountRoute=/^\/api\/(session|login|logout|change-password|admin-users(?:\/[\w-]+)?|data)$/.test(url.pathname)
+    const accountRoute=/^\/api\/(session|login|logout|change-password|password-reset\/(?:request|confirm)|admin-users(?:\/[\w-]+)?|data)$/.test(url.pathname)
     if(!accountRoute)return Response.json({error:'Aperçu en lecture seule.'},{status:403})
     if(!['GET','HEAD'].includes(request.method) && request.headers.get('Origin')!==url.origin)
       return Response.json({error:'Origine non autorisée.'},{status:403})
@@ -27,7 +27,7 @@ async function serve(request) {
   const pathname=url.pathname.replace(/^\/partners(?=\/|\.html$|$)/,'/partenaires')
   const path=pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'') || 'index'
   let file=pages.has(path)?(path==='admin'?'admin/index':path)+'.html':path
-  if(!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|svg)$/.test(file))return new Response('Page introuvable',{status:404})
+  if(!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|jpg|svg)$/.test(file))return new Response('Page introuvable',{status:404})
   const options={cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':-1}}}
   const response=await fetch(source+file,options)
   if(!response.ok){

@@ -61,6 +61,80 @@ form.onsubmit=async event=>{
     button.disabled=false
   }
 }
-solidCloud.api('/api/session').then(result=>{
+function recoveryScreen() {
+  const fragment = location.hash
+  const token = fragment.startsWith('#reset=') ? fragment.slice(7) : ''
+  const requestLink = fragment === '#forgot'
+  if (!requestLink && !fragment.startsWith('#reset=')) return false
+  history.replaceState(null, '', location.pathname)
+  const title = document.querySelector('h1')
+  const back = document.createElement('a')
+  back.href = '/admin/login'
+  back.className = 'recovery-link'
+  back.textContent = '← Retour à la connexion'
+  notice.after(back)
+  title.textContent = requestLink ? 'Mot de passe oublié ?' : 'Nouveau mot de passe'
+  form.innerHTML = requestLink ? `
+    <p>Un lien valable 15 minutes sera envoyé à la boîte Gmail de l’école pour le compte admin.</p>
+    <button type="submit" class="login-submit">Envoyer le lien <span>→</span></button>` : `
+    <label for="next">Nouveau mot de passe</label>
+    <input type="password" required minlength="10" maxlength="128" id="next" name="newPassword" autocomplete="new-password">
+    <small>10 à 128 caractères avec des lettres et des chiffres.</small>
+    <label for="repeat">Confirmer le mot de passe</label>
+    <input type="password" required id="repeat" name="repeat" autocomplete="new-password">
+    <button type="submit" class="login-submit">Enregistrer <span>→</span></button>`
+
+  function expired() {
+    title.textContent = 'Lien invalide ou expiré'
+    form.innerHTML = '<a class="recovery-link" href="/admin/login?recovery#forgot">Demander un nouveau lien</a>'
+  }
+  if (!requestLink && !/^[\w-]{43}$/.test(token)) {
+    expired()
+    return true
+  }
+  form.onsubmit = async event => {
+    event.preventDefault()
+    const button = form.querySelector('button')
+    if (!button || button.disabled) return
+    const newPassword = form.elements.newPassword?.value
+    if (!requestLink && newPassword !== form.elements.repeat.value) {
+      notice.textContent = 'Les mots de passe ne correspondent pas.'
+      return
+    }
+    button.disabled = true
+    notice.textContent = ''
+    try {
+      const action = requestLink ? 'request' : 'confirm'
+      await solidCloud.api('/api/password-reset/' + action, {
+        method:'POST', body:JSON.stringify(requestLink ? {} : {token, newPassword})
+      })
+      form.reset()
+      title.textContent = requestLink ? 'Lien envoyé' : 'Mot de passe modifié'
+      form.textContent = requestLink
+        ? 'Consultez la boîte Gmail de l’école et les courriers indésirables.'
+        : 'Connectez-vous avec votre nouveau mot de passe.'
+      form.onsubmit = null
+      back.focus()
+    } catch (error) {
+      if (error.status === 410 || error.status === 400) return expired()
+      const messages = {
+        409:'Une modification est en cours. Réessayez dans un instant.',
+        422:'Choisissez un mot de passe différent avec au moins 10 caractères, des lettres et des chiffres.',
+        429:'Un lien a déjà été demandé. Consultez la boîte de l’école avant de réessayer.'
+      }
+      notice.textContent = messages[error.status] || 'Service indisponible. Réessayez plus tard.'
+    } finally {
+      button.disabled = false
+    }
+  }
+  return true
+}
+
+if (!recoveryScreen()) solidCloud.api('/api/session').then(result=>{
   if(result.user && !form.querySelector('[type=submit]').disabled)enter(result.user)
 }).catch(()=>{})
+
+// Opening a recovery link in an existing login tab can be a fragment-only navigation.
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#reset=') || location.hash === '#forgot') location.reload()
+})

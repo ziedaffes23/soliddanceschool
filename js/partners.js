@@ -56,7 +56,10 @@ function renderPartners() {
     en: ['Meet our partners', 'Discover the organizations that support Solid Dance School.', 'Our partners will be introduced soon.', 'Visit website'],
     ar: ['تعرّفوا على شركائنا', 'اكتشفوا المؤسسات التي تدعم مدرسة سوليد للرقص.', 'سنقدّم شركاءنا قريبًا.', 'زيارة الموقع']
   }[lang]
-  document.querySelector('#partners-title').textContent = copy[0]
+  const split = copy[0].lastIndexOf(' ')
+  const emphasis = document.createElement('span')
+  emphasis.textContent = copy[0].slice(split + 1)
+  document.querySelector('#partners-title').replaceChildren(copy[0].slice(0, split + 1), emphasis)
   document.querySelector('.partners-intro').textContent = copy[1]
   grid.replaceChildren()
   const published = publishedPartners(getData()).filter(partner => partner?.published === true && partner.name)

@@ -34,9 +34,14 @@ function canAccessAdminSection(section){return (ADMIN_ACCESS[currentAdminRole()]
 function adminAuth(active){if(sessionStorage.getItem('solidAdmin')!=='true'&&document.body.dataset.admin!=='login'){location.href='/admin/login';return false}if(active&&!canAccessAdminSection(active)){location.href='/admin';return false}return true}
 function toast(msg){const t=document.querySelector('.toast');t.textContent=msg;translateAdminDOM(document);t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function adminStart(active){if(!adminAuth(active))return false;mountDesk(active,canAccessAdminSection,currentAdminRole());translateAdminDOM(document);document.querySelectorAll('[data-logout]').forEach(x=>x.onclick=()=>{window.solidCloud.logout()});return true;}
-function renderAdminTable(key,fields){const data=getData()[key]||[];const el=document.querySelector('[data-table]');if(!el)return;el.innerHTML=`<table class="data-table"><thead><tr>${fields.map(f=>`<th>${f}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${data.map((row,i)=>`<tr>${fields.map(f=>`<td>${escapeHTML(row[f.toLowerCase()]||row[f]||'')}</td>`).join('')}<td>${key==="events"?'<button class="admin-btn" onclick="editEvent('+i+')">Edit</button>':""}<button class="admin-btn secondary" onclick="deleteRecord('${key}',${i})">Delete</button></td></tr>`).join('')}</tbody></table>`}
+function renderAdminTable(key,fields){const data=getData()[key]||[];const el=document.querySelector('[data-table]');if(!el)return;el.innerHTML=`<table class="data-table"><thead><tr>${fields.map(f=>`<th>${f}</th>`).join('')}<th>Actions</th></tr></thead><tbody>${data.map((row,i)=>`<tr>${fields.map(f=>`<td>${escapeHTML(row[f.toLowerCase()]||row[f]||'')}</td>`).join('')}<td>${["events","gallery"].includes(key)?'<button class="admin-btn" onclick="editSchoolMedia('+i+')">Edit</button>':""}<button class="admin-btn secondary" onclick="deleteRecord('${key}',${i})">Delete</button></td></tr>`).join('')}</tbody></table>`}
 function renderClassTable(){const data=getData().classes||[],el=document.querySelector('[data-class-table]');if(!el)return;el.innerHTML=`<table class="data-table"><thead><tr><th>Name</th><th>Style</th><th>Age</th><th>Level</th><th>Teacher</th><th>Schedule</th><th>Actions</th></tr></thead><tbody>${data.map((row,i)=>`<tr><td>${escapeHTML(row.name)}</td><td>${escapeHTML(row.style)}</td><td>${escapeHTML(row.age)}</td><td>${escapeHTML(row.level)}</td><td>${escapeHTML(row.teacher)}</td><td>${escapeHTML(row.schedule)}</td><td class="ops-actions"><button class="admin-btn" type="button" onclick="editClass('${row.id}')">Edit</button><button class="admin-btn secondary" type="button" onclick="deleteRecord('classes',${i})">Delete</button></td></tr>`).join('')||'<tr><td colspan="7"><div class="notice">No classes yet. Add the first class above.</div></td></tr>'}</tbody></table>`}
-function deleteRecord(key,i){if(!confirm(adminText('Delete this item?')))return;const d=getData();d[key].splice(i,1);saveData(d);location.reload()}
+async function deleteRecord(key,i){
+  if(!confirm(adminText('Delete this item?')))return
+  const data=getData()
+  data[key].splice(i,1)
+  if((await solidCloud.save(data)).ok)location.reload()
+}
 
 let adminUsersCache=[];
 async function fetchAdminUsers(){const result=await window.solidCloud.api('/api/admin-users');adminUsersCache=Array.isArray(result.users)?result.users:[];return adminUsersCache}
@@ -83,24 +88,23 @@ function setupHeroAdmin(){
     }finally{submit.disabled=false}
   }
 }
-window.previewGalleryImage=function(url){const el=document.querySelector('#galleryImagePreview');if(!el)return;const raw=String(url||'').trim();if(!raw){el.hidden=true;el.innerHTML='';return}el.hidden=false;el.innerHTML=`<img src="${escapeHTML(raw)}" alt="Gallery preview" onerror="this.parentElement.innerHTML='<span>Image link could not be loaded.</span>'">`};
-function editEvent(index){
+function setupCrud(key,fields){
   const form=document.querySelector('[data-crud-form]')
-  const event=getData().events[index]
-  form.dataset.editId=event.id
-  for(const field of form.elements){
-    if(field.name)field.value=event[field.name]??''
+  if(!form)return
+  if(key==='gallery'||key==='events')return setupSchoolMedia(key,fields)
+  form.onsubmit=event=>{
+    event.preventDefault()
+    const data=getData()
+    const row=Object.fromEntries(new FormData(form))
+    row.id=key[0].toUpperCase()+Date.now()
+    data[key]=data[key]||[]
+    data[key].push(row)
+    saveData(data)
+    form.reset()
+    toast('Saved')
+    renderAdminTable(key,fields)
   }
-  form.elements.published.value=String(!['false','0','no','off'].includes(String(event.published)))
-  form.elements.title.focus()
 }
-function setupCrud(key,fields){const f=document.querySelector('[data-crud-form]');if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=getData();const row=Object.fromEntries(new FormData(f));row.id=key[0].toUpperCase()+Date.now();d[key]=d[key]||[];if(key==='events'&&f.dataset.editId){
-  const event=d.events.find(e=>String(e.id)===f.dataset.editId)
-  if(!event)return
-  Object.assign(event,row,{id:event.id})
-  delete f.dataset.editId
-}else d[key].push(row)
-saveData(d);f.reset();toast('Saved');renderAdminTable(key,fields)}}
 function resetClassForm(){const f=document.querySelector('#classForm');if(!f)return;f.reset();f.elements.id.value='';document.querySelector('#classFormTitle').textContent='Add class';document.querySelector('#classSaveButton').textContent='Save class';document.querySelector('#classCancelButton').hidden=true}
 window.editClass=function(id){const row=(getData().classes||[]).find(x=>x.id===id),f=document.querySelector('#classForm');if(!row||!f)return;['id','name','style','age','level','teacher','schedule','description','descriptionFr'].forEach(k=>{if(f.elements[k])f.elements[k].value=row[k]||''});document.querySelector('#classFormTitle').textContent='Edit class';document.querySelector('#classSaveButton').textContent='Update class';document.querySelector('#classCancelButton').hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});f.elements.name.focus()};
 function setupClassCrud(){const f=document.querySelector('#classForm');if(!f)return;document.querySelector('#classCancelButton').onclick=resetClassForm;f.onsubmit=e=>{e.preventDefault();if(!f.reportValidity())return;const d=getData(),fd=new FormData(f),id=fd.get('id'),row=Object.fromEntries(fd);delete row.id;d.classes=d.classes||[];if(id){const index=d.classes.findIndex(x=>x.id===id);if(index>-1)d.classes[index]=Object.assign({},d.classes[index],row)}else{row.id='C'+Date.now();d.classes.push(row)}saveData(d);resetClassForm();toast(id?'Class updated':'Class saved');renderClassTable()}}

@@ -467,3 +467,9 @@ footer.school-footer { display:block; letter-spacing:0; text-transform:none; pad
 @media(max-width:560px){
   .registration-group { grid-template-columns:minmax(0,1fr) }
 }
+
+#registrationForm[hidden],.jump-form[hidden],#registration-state[hidden]{display:none!important}
+#registration-state{padding:clamp(22px,4vw,42px);background:#161714;color:#faf9f4;border-top:5px solid var(--accent);border-radius:12px;font-size:clamp(18px,2vw,26px);line-height:1.45;align-self:start}
+.lightbox .lightbox-mark{height:auto;border:none}
+.lightbox-mark img{display:block;max-width:100%;max-height:76dvh;object-fit:contain}
+.gallery-item-image img{width:100%;height:100%;object-fit:cover}

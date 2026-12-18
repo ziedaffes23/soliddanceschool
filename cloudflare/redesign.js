@@ -5,6 +5,7 @@ const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'i
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 async function serve(request) {
   const url = new URL(request.url)
+  if(url.pathname==='/api/school-image'||url.pathname.startsWith('/school-images/'))return schoolImage(request,url)
   if(url.pathname.startsWith('/api/hero-video'))return uploadBanner(request,url)
   if(url.pathname.startsWith('/media/'))return playBanner(request,url)
   if(url.pathname.startsWith('/api/')) {
@@ -12,6 +13,11 @@ async function serve(request) {
     if(url.pathname==='/api/public-registration'){
       if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return videoError(403)
       if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return videoError(415)
+      const state=await SCHOOL.fetch(origin+'/api/data',{headers:{'Cache-Control':'no-cache'}})
+      if(!state.ok)return videoError(503)
+      const {data}=await state.json()
+      if(!data?.siteSettings)return videoError(503)
+      if(data.siteSettings.registrationClosed===true)return Response.json({ok:false,code:'registration_closed'},{status:403})
       return SCHOOL.fetch(request)
     }
     const accountRoute=/^\/api\/(session|login|logout|change-password|password-reset\/(?:request|confirm)|admin-users(?:\/[\w-]+)?|data)$/.test(url.pathname)
@@ -52,6 +58,34 @@ async function serve(request) {
 // Bound only to the redesign Worker. Never store binary media in school data.
 const chunkSize=8*1024*1024
 const videoError=status=>Response.json({ok:false},{status})
+async function schoolImage(request,url) {
+  if (url.pathname === '/api/school-image') {
+    if (request.method !== 'POST' || request.headers.get('Origin') !== url.origin) return videoError(403)
+    const session = await SCHOOL.fetch(origin+'/api/session',{headers:{Cookie:request.headers.get('cookie') || ''}})
+    const user = session.ok && (await session.json()).user
+    if (!user || user.role !== 'admin' || user.mustChange) return videoError(403)
+    const size = Number(request.headers.get('content-length'))
+    if (!size || size > 5000000) return videoError(413)
+    const bytes = new Uint8Array(await request.arrayBuffer())
+    const signature = new TextDecoder().decode(bytes.subarray(0,12))
+    let type
+    if (signature.startsWith('RIFF') && signature.endsWith('WEBP')) type = 'image/webp'
+    else if (bytes[0] === 137 && signature.slice(1,4) === 'PNG') type = 'image/png'
+    if (!type || type !== request.headers.get('content-type')) return videoError(415)
+    const id = crypto.randomUUID()
+    await VIDEO.put('school-image:'+id,bytes,{metadata:{type}})
+    return Response.json({url:'https://soliddance.com/school-images/'+id})
+  }
+  const id = url.pathname.slice('/school-images/'.length)
+  if (!['GET','HEAD'].includes(request.method) || !/^[a-f0-9-]{36}$/.test(id)) return videoError(404)
+  const {value,metadata} = await VIDEO.getWithMetadata('school-image:'+id,'arrayBuffer')
+  if (!value) return videoError(404)
+  return new Response(request.method === 'HEAD' ? null : value,{headers:{
+    'Content-Type':metadata.type,'X-Content-Type-Options':'nosniff',
+    'Cache-Control':'public, max-age=31536000, immutable'
+  }})
+}
+
 async function uploadBanner(request,url){
   if(request.method!=='POST'||request.headers.get('origin')!==url.origin)return videoError(403)
   const session=await SCHOOL.fetch(origin+'/api/session',{headers:{Cookie:request.headers.get('cookie')||''}})

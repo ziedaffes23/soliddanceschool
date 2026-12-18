@@ -58,7 +58,9 @@ window.solidCloud=(()=>{
   }
 
   function save(data){
-    snapshot=structuredClone(data)
+    const previous=snapshot
+    const optimistic=structuredClone(data)
+    snapshot=optimistic
     const outgoing=structuredClone(data)
     pending++
     queue=queue.then(async()=>{
@@ -76,6 +78,7 @@ window.solidCloud=(()=>{
       document.querySelector('#deskError')?.remove()
       return {ok:true}
     }).catch(()=>{
+      if(snapshot===optimistic)snapshot=previous
       showError('Enregistrement impossible. Gardez cette page ouverte et réessayez.')
       return {ok:false}
     }).finally(()=>pending--)

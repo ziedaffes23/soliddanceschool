@@ -56,7 +56,7 @@ function cleanInternalUrl(url=''){const raw=String(url||'');if(/^(https?:|#|mail
 function applyTheme(){const saved=localStorage.getItem('solidTheme');const dark=saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.body.classList.toggle('dark',dark);document.querySelectorAll('[data-theme]').forEach(b=>b.textContent=dark?'☼':'◐')}
 function applyImageTreatment(){const mode=getData().siteSettings.imageTreatment==='color'?'color':'bw';document.body.classList.toggle('images-color',mode==='color');document.documentElement.dataset.imageTreatment=mode}
 function toggleTheme(){localStorage.setItem('solidTheme',document.body.classList.contains('dark')?'light':'dark');applyTheme()}
-function setLang(lang){lang=UI_TRANSLATIONS[lang]?lang:'fr';localStorage.setItem('solidLang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const d=Object.assign({},UI_TRANSLATIONS[lang],getData().translations?.[lang]||{});document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(key&&d[key])el.textContent=d[key]});document.querySelectorAll('[data-lang]').forEach(b=>{const active=b.dataset.lang===lang;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false')});window.setupCourses?.();window.renderPartners?.();setupVideos();setupPublicContent?.();setupPublicEvents?.();setupPublicSchedule?.();setupPublicPricing?.();renderStudio();translatePage()}
+function setLang(lang){lang=UI_TRANSLATIONS[lang]?lang:'fr';localStorage.setItem('solidLang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const d=Object.assign({},UI_TRANSLATIONS[lang],getData().translations?.[lang]||{});document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(key&&d[key])el.textContent=d[key]});document.querySelectorAll('[data-lang]').forEach(b=>{const active=b.dataset.lang===lang;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false')});window.setupCourses?.();window.renderPartners?.();setupVideos();setupPublicContent?.();setupPublicEvents?.();setupPublicSchedule?.();setupPublicPricing?.();renderStudio();translatePage();renderRegistrationAvailability()}
 function renderHeader(){const page=document.body.dataset.page||'';return `<header class="site-header site-header-zero"><a class="logo" href="/"><img src="/assets/solid-dance-school-logo-dark.png" alt="Solid Dance School" width="543" height="118"></a><nav class="nav" id="siteNav"><a class="${page==='home'?'active':''}" data-i18n="home" href="/">Home</a><a class="${page==='classes'?'active':''}" data-i18n="classes" href="/cours">Classes</a><a class="${page==='teachers'?'active':''}" data-i18n="teachers" href="/professeurs">Teachers</a><a class="${page==='schedule'?'active':''}" data-i18n="schedule" href="/horaires-tarifs">Schedule & rates</a><a data-i18n="events" href="/evenements">Events</a><a data-i18n="videos" href="/videos">Videos</a><a data-i18n="gallery" href="/galerie">Gallery</a><a class="${page==='partners'?'active':''}" data-i18n="partners" href="/partenaires">Partenaires</a><a data-i18n="preRegister" href="/contact">Pre-register</a></nav><div class="header-actions"><div class="language-switcher" role="group" aria-label="Language"><button type="button" data-lang="fr" onclick="setLang('fr')">FR</button><span>/</span><button type="button" data-lang="en" onclick="setLang('en')">EN</button><span>/</span><button type="button" data-lang="ar" onclick="setLang('ar')">AR</button></div><button class="icon-btn" data-theme aria-label="Toggle theme" onclick="toggleTheme()">◐</button><button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false" onclick="const n=document.getElementById('siteNav');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">MENU</button></div></header>`}
 function renderFooter(){
   const settings=getData().siteSettings
@@ -100,13 +100,126 @@ function renderFooter(){
 function setupCommon(){document.body.insertAdjacentHTML('afterbegin',renderHeader());document.body.insertAdjacentHTML('beforeend',renderFooter());applyTheme();applyImageTreatment();setLang(localStorage.getItem('solidLang')||'fr')}
 function cardClass(c,i){return `<article class="class-card"><span class="card-num">0${i+1}</span><div class="eyebrow">${escapeHTML(c.style)}</div><h3 class="card-title">${escapeHTML(c.name)}</h3><div class="meta"><span class="tag">${escapeHTML(c.age)}</span><span class="tag">${escapeHTML(c.level)}</span></div><p>${escapeHTML(c.description)}</p></article>`}
 function renderCards(){const el=document.querySelector('[data-classes]');if(!el)return;const d=getData();el.innerHTML=d.classes.map(cardClass).join('')}
-function setupRegistration(){const form=document.querySelector('#registrationForm');if(!form)return;const data=getData(),classSelect=form.elements.class;if(classSelect&&data.classes?.length)classSelect.innerHTML=data.classes.map(c=>`<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const entry=Object.fromEntries(new FormData(form)),now=new Date().toISOString();entry.registrationChannel='website';entry.name=[entry.firstName,entry.lastName].filter(Boolean).join(' ').trim();entry.phone=entry.fatherPhone||entry.motherPhone||'';entry.email=entry.fatherEmail||'';entry.address=entry.fatherAddress||'';entry.parentName=entry.fatherName||'';entry.parentPhone=entry.fatherPhone||entry.motherPhone||'';entry.dob=entry.birthInfo||'';entry.id='R'+Date.now().toString().slice(-6);entry.registrationDate=now;entry.date=now;entry.className='';entry.classId='';entry.status='New';entry.interestStatus='pending';entry.studentStatus='lead';entry.paymentMethod='';entry.paymentStatus='unpaid';entry.paymentPlan={total:0,insurance:0,classPrice:0,showFee:0,payments:[]};entry.audit=[{id:'A'+Date.now().toString().slice(-6),at:now,action:'Registration created',detail:'Public registration'}];const notice=document.querySelector('#registrationNotice');try{const result=await window.solidCloud.savePublicRegistration(entry);if(!result.duplicate)form.reset();notice.textContent=result.duplicate?t('duplicate'):t('thankYou');notice.classList.add('notice')}catch(err){notice.textContent=currentLang()==='fr'?'Impossible d’enregistrer pour le moment. Réessayez.':currentLang()==='ar'?'تعذر حفظ التسجيل حالياً. حاول مرة أخرى.':'Registration could not be saved right now. Please try again.';notice.classList.add('notice');console.warn('[Registration]',err)}})}
+let registrationClosed
+function renderRegistrationAvailability(closed = registrationClosed) {
+  const form = document.querySelector('#registrationForm')
+  if (!form) return
+  registrationClosed = closed
+  const unavailable = closed !== false
+  form.hidden = unavailable
+  const jump = document.querySelector('.jump-form')
+  if (jump) jump.hidden = unavailable
+  let box = document.querySelector('#registration-state')
+  if (!box) {
+    box = document.createElement('div')
+    box.id = 'registration-state'
+    box.setAttribute('role','status')
+    form.before(box)
+  }
+  box.hidden = !unavailable
+  if (!unavailable) return
+  box.textContent = closed === true
+    ? ui('Désolés, les pré-inscriptions sont fermées pour le moment. Contactez l’école pour connaître la prochaine ouverture.', 'Sorry, pre-registration is currently closed. Contact the school for the next opening date.', 'نعتذر، التسجيل الأوّلي مغلق حاليًا. تواصلوا مع المدرسة لمعرفة موعد فتح التسجيل القادم.')
+    : closed === null
+      ? ui('Service indisponible. Actualisez la page ou contactez l’école.', 'Service unavailable. Reload the page or contact the school.', 'الخدمة غير متاحة. حدّثوا الصفحة أو اتصلوا بالمدرسة.')
+      : ui('Vérification des inscriptions…','Checking registration…','جارٍ التحقق من التسجيل…')
+}
+window.addEventListener('registration-availability', event => renderRegistrationAvailability(event.detail))
+function setupRegistration(){const form=document.querySelector('#registrationForm');if(!form)return;const data=getData(),classSelect=form.elements.class;if(classSelect&&data.classes?.length)classSelect.innerHTML=data.classes.map(c=>`<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');form.addEventListener('submit',async e=>{e.preventDefault();if(registrationClosed!==false||!form.reportValidity())return;const entry=Object.fromEntries(new FormData(form)),now=new Date().toISOString();entry.registrationChannel='website';entry.name=[entry.firstName,entry.lastName].filter(Boolean).join(' ').trim();entry.phone=entry.fatherPhone||entry.motherPhone||'';entry.email=entry.fatherEmail||'';entry.address=entry.fatherAddress||'';entry.parentName=entry.fatherName||'';entry.parentPhone=entry.fatherPhone||entry.motherPhone||'';entry.dob=entry.birthInfo||'';entry.id='R'+Date.now().toString().slice(-6);entry.registrationDate=now;entry.date=now;entry.className='';entry.classId='';entry.status='New';entry.interestStatus='pending';entry.studentStatus='lead';entry.paymentMethod='';entry.paymentStatus='unpaid';entry.paymentPlan={total:0,insurance:0,classPrice:0,showFee:0,payments:[]};entry.audit=[{id:'A'+Date.now().toString().slice(-6),at:now,action:'Registration created',detail:'Public registration'}];const notice=document.querySelector('#registrationNotice');try{const result=await window.solidCloud.savePublicRegistration(entry);if(!result.duplicate)form.reset();notice.textContent=result.duplicate?t('duplicate'):t('thankYou');notice.classList.add('notice')}catch(err){if(err.code==='registration_closed'){renderRegistrationAvailability(true);return}notice.textContent=currentLang()==='fr'?'Impossible d’enregistrer pour le moment. Réessayez.':currentLang()==='ar'?'تعذر حفظ التسجيل حالياً. حاول مرة أخرى.':'Registration could not be saved right now. Please try again.';notice.classList.add('notice');console.warn('[Registration]',err)}})}
 function renderPublicGallery(){const grid=document.querySelector('.gallery-grid');if(!grid)return;const items=getData().gallery.filter(isPublished).filter(x=>String(x.imageUrl||'').trim());grid.innerHTML=items.length?items.map((x,i)=>`<div class="gallery-item gallery-item-image" data-caption="${escapeHTML(x.caption||`Movement / ${String(i+1).padStart(2,'0')}`)}"><img src="${escapeHTML(x.imageUrl)}" alt="${escapeHTML(x.caption||'Solid Dance School gallery image')}" loading="lazy"><div class="gallery-mark">${String(i+1).padStart(2,'0')}</div></div>`).join(''):'<div class="notice gallery-empty">No gallery images published yet.</div>'}
-function setupGallery(){document.querySelectorAll('.gallery-item').forEach((x,i)=>x.onclick=()=>{const l=document.querySelector('.lightbox');l.classList.add('open');l.querySelector('.lightbox-mark').textContent=`0${i+1}`;l.querySelector('p').textContent=x.dataset.caption});document.querySelector('.lightbox .close')?.addEventListener('click',()=>document.querySelector('.lightbox').classList.remove('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.lightbox')?.classList.remove('open')})}
+function setupGallery(){document.querySelectorAll('.gallery-item').forEach((x,i)=>x.onclick=()=>{const l=document.querySelector('.lightbox');l.classList.add('open');const photo=x.querySelector('img').cloneNode();photo.loading='eager';l.querySelector('.lightbox-mark').replaceChildren(photo);l.querySelector('p').textContent=x.dataset.caption});document.querySelector('.lightbox .close')?.addEventListener('click',()=>document.querySelector('.lightbox').classList.remove('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.lightbox')?.classList.remove('open')})}
 
 function isPublished(row){return !['false','0','no','off'].includes(String(row.published??'').trim().toLowerCase())}
 function videoMarkup(row){const raw=String(row.url||'').trim();const url=/^(https?:|\/)/i.test(raw)?raw:'#';const title=escapeHTML(row.title||'Solid Dance School video');const youtube=raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([^?&/]+)/i);const vimeo=raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);if(youtube)return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(youtube[1])}?autoplay=0&controls=1&rel=0&modestbranding=1&playsinline=1&origin=${encodeURIComponent(location.origin)}&widget_referrer=${encodeURIComponent(location.href)}" title="${title}" loading="lazy" referrerpolicy="origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;if(vimeo)return `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(vimeo[1])}" title="${title}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;if(/\.(mp4|webm|ogg)(?:\?|$)/i.test(raw))return `<video controls playsinline preload="metadata" src="${escapeHTML(url)}"></video>`;return `<a class="video-external" href="${escapeHTML(url)}" target="_blank" rel="noopener">Open video ↗</a>`}
-function setupVideos(){const el=document.querySelector('[data-video-list]');if(!el)return;const videos=getData().videos.filter(isPublished).filter(v=>v.url);el.innerHTML=videos.length?videos.map((v,i)=>`<article class="video-card"><div class="video-frame">${videoMarkup(v)}</div><div class="video-card-meta"><span class="eyebrow">${String(i+1).padStart(2,'0')} / Motion</span><h2>${escapeHTML(v.title||'Untitled video')}</h2></div></article>`).join(''):`<div class="notice">${t('noVideos')}</div>`}
+function setupVideos() {
+  const section = document.querySelector('[data-video-list]')
+  if (!section) return
+  const videos = getData().videos.filter(isPublished).filter(video => {
+    const value = String(video.url || '').trim()
+    try {
+      return /^(https?:\/\/|\/[^/])/i.test(value) && ['http:','https:'].includes(new URL(value,location.origin).protocol)
+    } catch {
+      return false
+    }
+  })
+  const signature = JSON.stringify(videos)
+  if (section.catalogue === signature && section.lang === currentLang()) return
+  section.lang = currentLang()
+  section.catalogue = signature
+  if (!videos.length) {
+    section.textContent = t('noVideos')
+    return
+  }
+  const title = video => video.title?.trim() || ui('Vidéo','Video','فيديو')
+  const play = ui('Lire la vidéo','Play video','تشغيل الفيديو')
+  section.innerHTML = `<div class="screening">
+    <div class="cinema-screen"></div>
+    <div class="film-info">
+      <h2 dir="auto"></h2>
+      <a target="_blank" rel="noopener">${ui('Ouvrir la vidéo','Open video','فتح الفيديو')} ↗</a>
+    </div></div>
+    <div class="film-queue" hidden></div>`
+  const screen = section.querySelector('.cinema-screen')
+  const queue = section.querySelector('.film-queue')
+  const external = section.querySelector('a')
+  const buttons = videos.map((video,index) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = title(video)
+    button.onclick = () => select(index, true)
+    queue.append(button)
+    return button
+  })
+  queue.hidden = videos.length < 2
+  function select(index, start) {
+    const video = videos[index]
+    const url = new URL(String(video.url).trim(),location.origin)
+    const youtube = /^(www\.|m\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(url.hostname)
+    const id = youtube && (url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).pop())
+    const valid = id && /^[\w-]{11}$/.test(id)
+    section.querySelector('h2').textContent = title(video)
+    external.href = url.href
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)))
+    function loadPlayer(autoplay) {
+      if (valid) {
+        const frame = document.createElement('iframe')
+        frame.title = title(video)
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+        frame.allowFullscreen = true
+        frame.referrerPolicy = 'origin'
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0&autoplay=' + Number(autoplay)
+        screen.replaceChildren(frame)
+        if (autoplay) frame.focus()
+      } else {
+        screen.innerHTML = videoMarkup(video)
+        if (autoplay) screen.querySelector('video')?.play().catch(() => {})
+      }
+    }
+    if (start || !valid) return loadPlayer(start)
+    const button = document.createElement('button')
+    button.className = 'cinema-play'
+    button.setAttribute('aria-label',play + ' · ' + title(video))
+    const image = new Image()
+    image.alt = ''
+    const sizes = ['maxresdefault','hqdefault']
+    function nextPreview() {
+      const size = sizes.shift()
+      if (!size) {
+        image.onerror = image.onload = null
+        image.src = '/assets/dance.png'
+        return
+      }
+      image.src = 'https://i.ytimg.com/vi/' + id + '/' + size + '.jpg'
+    }
+    image.onerror = nextPreview
+    image.onload = () => { if (image.naturalWidth < 200) nextPreview() }
+    nextPreview()
+    button.append(image, document.createElement('span'))
+    button.onclick = () => loadPlayer(true)
+    screen.replaceChildren(button)
+  }
+  select(0,false)
+}
 function setupCountdown(){const e=getData().events.find(x=>x.published&&x.date);const out=document.querySelector('[data-countdown]');if(!out||!e)return;const tick=()=>{const diff=new Date(e.date)-new Date();if(diff<0)return;const days=Math.floor(diff/86400000);const hours=Math.floor(diff/3600000)%24;out.innerHTML=`<div><strong>${days}</strong><small>DAYS</small></div><div><strong>${hours}</strong><small>HOURS</small></div>`};tick();setInterval(tick,60000)}
 
 

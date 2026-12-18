@@ -7,7 +7,7 @@
   async function api(path, options={}){
     const response=await fetch(path,{credentials:'include',headers:{'content-type':'application/json',...(options.headers||{})},...options});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||`Request failed (${response.status})`);
+    if(!response.ok)throw Object.assign(new Error(data.error||`Request failed (${response.status})`),{code:data.code});
     return data;
   }
   async function restore(){
@@ -17,16 +17,19 @@
       const initial=window.homeContent
       delete window.homeContent
       const result=(await initial)||await api(`/api/data${scope}`,{cache:'no-store'});
-      if(result.data){
-        const current=localData();
-        if(json(current)!==json(result.data)){
-          localStorage.setItem('solidData',json(result.data));
-          if(['home','contact','partners'].includes(document.body.dataset.page)){
-            window.dispatchEvent(new Event('school-content'))
-          }else if(document.readyState!=='loading')location.reload();
-        }
+      if (!result.data) throw Error('Missing school data')
+      window.dispatchEvent(new CustomEvent('registration-availability',{detail:result.data.siteSettings?.registrationClosed===true}))
+      const current=localData();
+      if(json(current)!==json(result.data)){
+        localStorage.setItem('solidData',json(result.data));
+        if(['home','contact','partners','videos'].includes(document.body.dataset.page)){
+          window.dispatchEvent(new Event('school-content'))
+        }else if(document.readyState!=='loading')location.reload();
       }
-    }catch(err){console.warn('[Solid API] restore skipped:',err.message||err)}
+    }catch(err){
+      window.dispatchEvent(new CustomEvent('registration-availability',{detail:null}))
+      console.warn('[Solid API] restore skipped:',err.message||err)
+    }
   }
   async function save(data){
     localStorage.setItem('solidData',json(data));
@@ -36,7 +39,7 @@
   async function savePublicRegistration(entry){return api('/api/public-registration',{method:'POST',body:JSON.stringify({entry})})}
   async function session(){return api('/api/session')}
   window.solidCloud={enabled:true,restore,save,savePublicRegistration,session,api};
-  if(['home','contact','partners'].includes(document.body.dataset.page)){
+  if(['home','contact','partners','videos'].includes(document.body.dataset.page)){
     window.addEventListener('DOMContentLoaded',restore)
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()})
     window.addEventListener('pageshow',e=>{if(e.persisted)restore()})

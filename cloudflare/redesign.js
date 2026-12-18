@@ -3,13 +3,39 @@ const origin = 'https://solid-dance-school.ziedaffes678.workers.dev'
 const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','partenaires','videos','admin/partners','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
 const mime = {txt:'text/plain; charset=utf-8',xml:'application/xml; charset=utf-8',css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
+// Only authorize the scripts in the trusted, revision-pinned page templates.
+async function pagePolicy(html,admin) {
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+  const hashes = await Promise.all(scripts.filter(m=>m[1].trim()).map(async m=>{
+    const bytes = new TextEncoder().encode(m[1].replace(/\r\n?/g,'\n'))
+    const digest = await crypto.subtle.digest('SHA-256',bytes)
+    return "'sha256-"+btoa(String.fromCharCode(...new Uint8Array(digest)))+"'"
+  }))
+  const attrs = admin ? "'unsafe-inline'" : "'none'"
+  return documentPolicy+"; script-src 'self' "+hashes.join(' ')+"; script-src-attr "+attrs
+}
+async function publicContent() {
+  const response=await SCHOOL.fetch(origin+'/api/data')
+  if(!response.ok)return videoError(503)
+  const {data:payload}=await response.json()
+  if(!payload?.siteSettings)return videoError(503)
+  const keys=['hero','classes','teachers','schedules','events','news','videos','gallery','siteSettings','packs','translations','pages']
+  const data=Object.fromEntries(keys.filter(key=>Object.hasOwn(payload,key)).map(key=>[key,payload[key]]))
+  const published=row=>row && !['false','0','no','off'].includes(String(row.published).trim().toLowerCase())
+  for(const key of ['classes','teachers','events','news','videos','gallery','packs','schedules']){
+    if(Array.isArray(data[key]))data[key]=data[key].filter(published)
+  }
+  const settings=data.siteSettings
+  if(Array.isArray(settings.partners))settings.partners=settings.partners.filter(row=>row?.published===true)
+  return Response.json({ok:true,data},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+}
 async function serve(request) {
   const url = new URL(request.url)
   if(url.pathname==='/api/school-image'||url.pathname.startsWith('/school-images/'))return schoolImage(request,url)
   if(url.pathname.startsWith('/api/hero-video'))return uploadBanner(request,url)
   if(url.pathname.startsWith('/media/'))return playBanner(request,url)
   if(url.pathname.startsWith('/api/')) {
-    if(url.pathname==='/api/data' && !url.search && request.method==='GET')return SCHOOL.fetch(origin+'/api/data')
+    if(url.pathname==='/api/data' && url.searchParams.get('scope')!=='admin' && request.method==='GET')return publicContent()
     if(url.pathname==='/api/public-registration'){
       if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return videoError(403)
       if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))return videoError(415)
@@ -58,8 +84,15 @@ async function serve(request) {
   })
   if(path.startsWith('admin') || path==='404')headers.set('X-Robots-Tag','noindex')
   if(file.endsWith('.html')){
-    headers.set('Content-Security-Policy',documentPolicy)
+    let html=await response.text()
+    // Hide the pending recovery UI until the school mailbox is verified.
+    if(path==='admin/login'||path==='admin/settings'){
+      html=html.replace(/<a\b[^>]*href="\/admin\/login\?recovery[^"]*"[^>]*>[^<]*<\/a>/g,'')
+    }
+    headers.set('Content-Security-Policy',await pagePolicy(html,path.startsWith('admin')))
+    if(path.startsWith('admin'))headers.set('Referrer-Policy','no-referrer')
     headers.set('X-Frame-Options','SAMEORIGIN')
+    return new Response(request.method==='HEAD'?null:html,{headers,status:path==='404'?404:200})
   }
   return new Response(request.method==='HEAD'?null:response.body,{headers,status:path==='404'?404:200})
 }
@@ -79,6 +112,7 @@ async function schoolImage(request,url) {
     let type
     if (signature.startsWith('RIFF') && signature.endsWith('WEBP')) type = 'image/webp'
     else if (bytes[0] === 137 && signature.slice(1,4) === 'PNG') type = 'image/png'
+    if (bytes.byteLength !== size) return videoError(400)
     if (!type || type !== request.headers.get('content-type')) return videoError(415)
     const id = crypto.randomUUID()
     await VIDEO.put('school-image:'+id,bytes,{metadata:{type}})

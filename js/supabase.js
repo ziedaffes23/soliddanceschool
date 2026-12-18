@@ -6,8 +6,8 @@
   function localData(){try{return JSON.parse(localStorage.getItem('solidData')||'null')}catch{return null}}
   async function api(path, options={}){
     const response=await fetch(path,{credentials:'include',headers:{'content-type':'application/json',...(options.headers||{})},...options});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw Object.assign(new Error(data.error||`Request failed (${response.status})`),{code:data.code});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok || !data || data.ok===false)throw Object.assign(new Error(data?.error||`Request failed (${response.status})`),{code:data?.code});
     return data;
   }
   async function restore(){
@@ -36,7 +36,11 @@
     try{return await api('/api/data',{method:'PUT',body:JSON.stringify({data})})}
     catch(err){console.warn('[Solid API] save skipped:',err.message||err);return {ok:false,error:err.message}}
   }
-  async function savePublicRegistration(entry){return api('/api/public-registration',{method:'POST',body:JSON.stringify({entry})})}
+  async function savePublicRegistration(entry){
+    const result=await api('/api/public-registration',{method:'POST',body:JSON.stringify({entry})})
+    if(result.ok!==true)throw new Error('Registration not confirmed')
+    return result
+  }
   async function session(){return api('/api/session')}
   window.solidCloud={enabled:true,restore,save,savePublicRegistration,session,api};
   if(['home','contact','partners','videos'].includes(document.body.dataset.page)){

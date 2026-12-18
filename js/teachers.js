@@ -68,7 +68,7 @@ function initTeachers(){
     card.innerHTML=`
       <span class="team-photo">
         <span aria-hidden="true">${escapeHTML(name.slice(0,1))}</span>
-        ${photo?`<img loading="lazy" src="${escapeHTML(photo)}" alt="${escapeHTML(teacher.alt||'')}" onerror="this.remove()">`:''}
+        ${photo?`<img loading="lazy" src="${escapeHTML(photo)}" alt="${escapeHTML(teacher.alt||'')}" data-remove-broken>`:''}
       </span>
       <span class="team-name">${escapeHTML(name)}</span>
       <span class="team-style">${escapeHTML(styles||'')}</span>

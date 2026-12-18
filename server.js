@@ -7,14 +7,11 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://pnoqggozzybcxfvwjmsr.supabase.co').replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const SESSION_SECRET = crypto.createHash('sha256').update(SERVICE_KEY || 'solid-local-session-secret').digest();
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32);
 const SESSION_COOKIE = 'solid_session';
 const SESSION_TTL = 8 * 60 * 60;
 const PUBLIC_KEYS = ['hero', 'classes', 'teachers', 'schedules', 'events', 'news', 'videos', 'gallery', 'siteSettings', 'packs', 'translations', 'pages'];
-const LEGACY_ADMINS = [
-  { id: 'Uadmin', username: 'admin', role: 'admin', passwordHash: 'cfd604ca2553893f192e2c5440d49a887cb3d9e62b8432613d88ac64a7e2f21d' },
-  { id: 'Umanager', username: 'manager', role: 'manager', passwordHash: '866485796cfa8d7c0cf7111640205b83076433547577511d81f8030ae99ecea5' }
-];
+
 
 function json(res, status, payload, headers = {}) {
   const body = JSON.stringify(payload);
@@ -81,10 +78,8 @@ async function putData(data) {
     body: JSON.stringify({ id: 'default', data, updated_at: new Date().toISOString() })
   });
 }
-async function ensureAdminSeed(data) {
-  if (Array.isArray(data._adminUsers) && data._adminUsers.length) return data;
-  data._adminUsers = LEGACY_ADMINS.map(x => ({ ...x }));
-  await putData(data);
+async function requireProvisionedAccounts(data) {
+  if(!Array.isArray(data._adminUsers)||!data._adminUsers.length)throw new Error('Provision an administrator first');
   return data;
 }
 function publicData(data) {
@@ -111,9 +106,9 @@ function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected));
 }
 function validateUsername(username) { return /^[a-zA-Z0-9._-]{3,32}$/.test(username); }
-function validateRole(role) { return role === 'manager' ? 'manager' : 'admin'; }
+function validateRole(role) { return role === 'admin' ? 'admin' : 'manager'; }
 async function authUser(username, password) {
-  const data = await ensureAdminSeed(await getData());
+  const data = await requireProvisionedAccounts(await getData());
   const users = data._adminUsers || [];
   const user = users.find(x => x.username.toLowerCase() === String(username || '').trim().toLowerCase() && x.active !== false);
   if (!user || !verifyPassword(String(password || ''), user.passwordHash)) return null;
@@ -124,7 +119,7 @@ async function authUser(username, password) {
   }
   return safeUser(user);
 }
-async function adminUsers() { const data = await ensureAdminSeed(await getData()); return data._adminUsers || []; }
+async function adminUsers() { const data = await requireProvisionedAccounts(await getData()); return data._adminUsers || []; }
 function responseError(res, err) { console.error('[Solid API]', err); json(res, 500, { ok: false, error: 'The server could not complete that operation.' }); }
 async function handleApi(req, res, url) {
   if (url.pathname === '/api/health') return json(res, 200, { ok: true, service: 'solid-dance-school' });
@@ -143,7 +138,7 @@ async function handleApi(req, res, url) {
   if (url.pathname === '/api/data' && req.method === 'PUT') {
     if (!requireUser(req, res)) return;
     const body = await readBody(req); if (!body.data || typeof body.data !== 'object') return json(res, 400, { ok: false, error: 'Data must be an object.' });
-    const existing = await getData(); const next = { ...body.data, _adminUsers: existing._adminUsers || LEGACY_ADMINS };
+    const existing = await getData(); const next = { ...body.data, _adminUsers: existing._adminUsers || [] };
     await putData(next); return json(res, 200, { ok: true });
   }
   if (url.pathname === '/api/public-registration' && req.method === 'POST') {
@@ -163,7 +158,7 @@ async function handleApi(req, res, url) {
     const body = await readBody(req); const username = String(body.username || '').trim(); const role = validateRole(body.role); const password = String(body.password || '');
     if (!validateUsername(username)) return json(res, 400, { ok: false, error: 'Use 3–32 letters, numbers, dots, dashes, or underscores.' });
     if (password && password.length < 8) return json(res, 400, { ok: false, error: 'Password must contain at least 8 characters.' });
-    const data = await ensureAdminSeed(await getData()); const users = data._adminUsers || []; const existing = users.find(x => x.id === body.id);
+    const data = await requireProvisionedAccounts(await getData()); const users = data._adminUsers || []; const existing = users.find(x => x.id === body.id);
     if (users.some(x => x.username.toLowerCase() === username.toLowerCase() && x.id !== body.id)) return json(res, 409, { ok: false, error: 'That username is already in use.' });
     if (!existing && !password) return json(res, 400, { ok: false, error: 'A password is required for a new user.' });
     const record = existing || { id: `U${Date.now().toString(36)}`, createdAt: new Date().toISOString() }; record.username = username; record.role = role; record.active = true; record.updatedAt = new Date().toISOString(); if (password) record.passwordHash = hashPassword(password); if (!existing) users.push(record);
@@ -171,17 +166,24 @@ async function handleApi(req, res, url) {
   }
   const deleteMatch = url.pathname.match(/^\/api\/admin-users\/([^/]+)$/);
   if (deleteMatch && req.method === 'DELETE') {
-    const actor = requireUser(req, res, 'admin'); if (!actor) return; const id = decodeURIComponent(deleteMatch[1]); const data = await ensureAdminSeed(await getData()); const users = data._adminUsers || []; const target = users.find(x => x.id === id); if (!target) return json(res, 404, { ok: false, error: 'User not found.' }); if (target.id === actor.sub) return json(res, 400, { ok: false, error: 'You cannot remove the account currently in use.' }); if (target.role === 'admin' && users.filter(x => x.role === 'admin' && x.active !== false).length < 2) return json(res, 400, { ok: false, error: 'Keep at least one administrator account.' }); data._adminUsers = users.filter(x => x.id !== id); await putData(data); return json(res, 200, { ok: true, users: data._adminUsers.map(safeUser) });
+    const actor = requireUser(req, res, 'admin'); if (!actor) return; const id = decodeURIComponent(deleteMatch[1]); const data = await requireProvisionedAccounts(await getData()); const users = data._adminUsers || []; const target = users.find(x => x.id === id); if (!target) return json(res, 404, { ok: false, error: 'User not found.' }); if (target.id === actor.sub) return json(res, 400, { ok: false, error: 'You cannot remove the account currently in use.' }); if (target.role === 'admin' && users.filter(x => x.role === 'admin' && x.active !== false).length < 2) return json(res, 400, { ok: false, error: 'Keep at least one administrator account.' }); data._adminUsers = users.filter(x => x.id !== id); await putData(data); return json(res, 200, { ok: true, users: data._adminUsers.map(safeUser) });
   }
   return json(res, 404, { ok: false, error: 'API route not found.' });
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+const MIME = { '.txt':'text/plain', '.xml':'application/xml', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 function staticFile(urlPath, res) {
   let pathname = decodeURIComponent(urlPath); if (pathname === '/') pathname = '/index.html';
+  // Serve the website only. Configuration and project files are private.
+  const allowed = /^\/(?:[a-z0-9-]+(?:\.html|\/)?|admin(?:\/[a-z0-9-]+)?(?:\.html|\/)?|(?:css|js|assets)(?:\/[\w-]+)*\/[\w.-]+\.(?:css|js|svg|png|jpg|webp|jpeg|woff2)|logo\.svg|manifest\.json|robots\.txt|sitemap\.xml)$/
+  if(!allowed.test(pathname))return text(res,404,'Not found')
+  if(!path.extname(pathname))pathname=pathname.replace(/\/$/,'')+'.html'
+  if(pathname==='/admin.html')pathname='/admin/index.html'
+  res.setHeader('X-Content-Type-Options','nosniff')
+  if(pathname.startsWith('/admin/'))res.setHeader('Cache-Control','private, no-store')
   const clean = path.normalize(pathname).replace(/^\.\.(?:[\\/]|$)/, ''); let file = path.join(ROOT, clean);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return text(res, 404, 'Not found', { 'content-type': 'text/plain; charset=utf-8' });
-  const ext = path.extname(file).toLowerCase(); res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=300' }); fs.createReadStream(file).pipe(res);
+  const ext = path.extname(file).toLowerCase(); res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': res.getHeader('Cache-Control') || (ext === '.html' ? 'no-cache' : 'public, max-age=300') }); fs.createReadStream(file).pipe(res);
 }
 const server = http.createServer(async (req, res) => {
   try {
@@ -191,4 +193,4 @@ const server = http.createServer(async (req, res) => {
     return staticFile(url.pathname, res);
   } catch (err) { responseError(res, err); }
 });
-server.listen(PORT, '0.0.0.0', () => console.log(`Solid Dance School server listening on ${PORT}`));
+server.listen(PORT, process.env.HOST || '127.0.0.1', () => console.log(`Solid Dance School server listening on ${PORT}`));

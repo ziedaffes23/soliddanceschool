@@ -1,20 +1,32 @@
 [data-page=videos] .dance-banner {padding-bottom:clamp(42px,5vw,80px)}
 .cinema {background:#090909;color:#faf9f4;padding:0 var(--pad) clamp(42px,6vw,100px)}
-.screening,.film-queue {max-width:1200px;margin:auto}
+.cinema {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(32px,4vw,64px) clamp(20px,2.5vw,40px);
+  align-items:start;
+}
+.screening {min-width:0}
+@media(max-width:700px) {
+  .cinema {grid-template-columns:minmax(0,1fr)}
+}
 .cinema-screen {position:relative;aspect-ratio:16/9;background:#141414;display:grid;place-items:center;overflow:hidden;border-radius:16px}
 .cinema-screen :is(iframe,video,button,img) {position:absolute;inset:0;width:100%;height:100%;border:0;padding:0}
 .cinema-play {display:grid;place-items:center;background:#111;cursor:pointer}
 .cinema-play img {object-fit:cover;filter:brightness(.78);transition:transform .6s ease}
-.cinema-play span {display:grid;place-items:center;width:clamp(62px,7vw,100px);aspect-ratio:1;background:var(--accent);border-radius:50%;position:relative}
+.cinema-play span {display:grid;place-items:center;width:clamp(54px,5vw,76px);aspect-ratio:1;background:var(--accent);border-radius:50%;position:relative}
 .cinema-play span::after {content:"";border-block:12px solid transparent;border-left:20px solid #101010;margin-left:5px}
 .cinema-play:focus-visible {outline:3px solid var(--accent);outline-offset:-5px}
 @media(prefers-reduced-motion:no-preference) {.cinema-play:hover img {transform:scale(1.04)}}
-.film-info {display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;flex-wrap:wrap}
-.film-info h2 {font:800 clamp(27px,3vw,52px)/1.05 var(--display);text-transform:uppercase;margin:0;max-width:36ch;overflow-wrap:anywhere}
-.film-info a {color:var(--accent);font-weight:700}
-.film-queue button {display:flex;align-items:center;gap:14px;font:inherit;color:inherit;background:none;border:0;border-top:1px solid #444;width:100%;padding:20px 4px;text-align:start;cursor:pointer}
-.film-queue button::before {content:'▶';font-size:14px}
-.film-queue button:is(:hover,[aria-pressed=true]) {color:var(--accent)}
+.film-info {padding-top:16px}
+.film-info h2 {
+  width:100%;
+  margin:0 0 10px;
+  font:800 clamp(24px,2.5vw,42px)/1.08 var(--display);
+  text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+.film-info a {color:var(--accent);font-weight:700;font-size:14px}
 @media(min-width:1000px) {
   [data-page=videos] main {background:#090909}
   [data-page=videos] .dance-banner {padding-block:48px 80px}

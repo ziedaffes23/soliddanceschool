@@ -152,50 +152,28 @@ function setupVideos() {
   }
   const title = video => video.title?.trim() || ui('Vidéo','Video','فيديو')
   const play = ui('Lire la vidéo','Play video','تشغيل الفيديو')
-  section.innerHTML = `<div class="screening">
-    <div class="cinema-screen"></div>
-    <div class="film-info">
-      <h2 dir="auto"></h2>
-      <a target="_blank" rel="noopener">${ui('Ouvrir la vidéo','Open video','فتح الفيديو')} ↗</a>
-    </div></div>
-    <div class="film-queue" hidden></div>`
-  const screen = section.querySelector('.cinema-screen')
-  const queue = section.querySelector('.film-queue')
-  const external = section.querySelector('a')
-  const buttons = videos.map((video,index) => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = title(video)
-    button.onclick = () => select(index, true)
-    queue.append(button)
-    return button
-  })
-  queue.hidden = videos.length < 2
-  function select(index, start) {
-    const video = videos[index]
+  section.replaceChildren()
+  let activePreview
+  for (const video of videos) {
+    const card = document.createElement('article')
+    card.className = 'screening'
+    card.innerHTML = `<div class="cinema-screen"></div>
+      <div class="film-info">
+        <h2 dir="auto"></h2>
+        <a target="_blank" rel="noopener">${ui('Ouvrir la vidéo','Open video','فتح الفيديو')} ↗</a>
+      </div>`
+    section.append(card)
+    const screen = card.querySelector('.cinema-screen')
     const url = new URL(String(video.url).trim(),location.origin)
     const youtube = /^(www\.|m\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(url.hostname)
     const id = youtube && (url.searchParams.get('v') || url.pathname.split('/').filter(Boolean).pop())
     const valid = id && /^[\w-]{11}$/.test(id)
-    section.querySelector('h2').textContent = title(video)
-    external.href = url.href
-    buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)))
-    function loadPlayer(autoplay) {
-      if (valid) {
-        const frame = document.createElement('iframe')
-        frame.title = title(video)
-        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
-        frame.allowFullscreen = true
-        frame.referrerPolicy = 'origin'
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0&autoplay=' + Number(autoplay)
-        screen.replaceChildren(frame)
-        if (autoplay) frame.focus()
-      } else {
-        screen.innerHTML = videoMarkup(video)
-        if (autoplay) screen.querySelector('video')?.play().catch(() => {})
-      }
+    card.querySelector('h2').textContent = title(video)
+    card.querySelector('a').href = url.href
+    if (!valid) {
+      screen.innerHTML = videoMarkup(video)
+      continue
     }
-    if (start || !valid) return loadPlayer(start)
     const button = document.createElement('button')
     button.className = 'cinema-play'
     button.setAttribute('aria-label',play + ' · ' + title(video))
@@ -215,10 +193,20 @@ function setupVideos() {
     image.onload = () => { if (image.naturalWidth < 200) nextPreview() }
     nextPreview()
     button.append(image, document.createElement('span'))
-    button.onclick = () => loadPlayer(true)
+    button.onclick = () => {
+      activePreview?.()
+      const frame = document.createElement('iframe')
+      frame.title = title(video)
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'
+      frame.allowFullscreen = true
+      frame.referrerPolicy = 'origin'
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1&rel=0&autoplay=1'
+      screen.replaceChildren(frame)
+      activePreview = () => screen.replaceChildren(button)
+      frame.focus()
+    }
     screen.replaceChildren(button)
   }
-  select(0,false)
 }
 function setupCountdown(){const e=getData().events.find(x=>x.published&&x.date);const out=document.querySelector('[data-countdown]');if(!out||!e)return;const tick=()=>{const diff=new Date(e.date)-new Date();if(diff<0)return;const days=Math.floor(diff/86400000);const hours=Math.floor(diff/3600000)%24;out.innerHTML=`<div><strong>${days}</strong><small>DAYS</small></div><div><strong>${hours}</strong><small>HOURS</small></div>`};tick();setInterval(tick,60000)}
 

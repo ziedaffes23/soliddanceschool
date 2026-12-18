@@ -1,2 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://soliddanceschool.netlify.app/</loc></url><url><loc>https://soliddanceschool.netlify.app/cours</loc></url><url><loc>https://soliddanceschool.netlify.app/professeurs</loc></url><url><loc>https://soliddanceschool.netlify.app/horaires-tarifs</loc></url><url><loc>https://soliddanceschool.netlify.app/evenements</loc></url><url><loc>https://soliddanceschool.netlify.app/nouvelles</loc></url><url><loc>https://soliddanceschool.netlify.app/videos</loc></url><url><loc>https://soliddanceschool.netlify.app/galerie</loc></url><url><loc>https://soliddanceschool.netlify.app/la-salle</loc></url><url><loc>https://soliddanceschool.netlify.app/contact</loc></url>  <url><loc>https://soliddance.com/partenaires</loc></url>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://soliddance.com/</loc></url>
+  <url><loc>https://soliddance.com/cours</loc></url>
+  <url><loc>https://soliddance.com/professeurs</loc></url>
+  <url><loc>https://soliddance.com/horaires-tarifs</loc></url>
+  <url><loc>https://soliddance.com/evenements</loc></url>
+  <url><loc>https://soliddance.com/videos</loc></url>
+  <url><loc>https://soliddance.com/galerie</loc></url>
+  <url><loc>https://soliddance.com/partenaires</loc></url>
+  <url><loc>https://soliddance.com/contact</loc></url>
+  <url><loc>https://soliddance.com/la-salle</loc></url>
+  <url><loc>https://soliddance.com/nouvelles</loc></url>
 </urlset>

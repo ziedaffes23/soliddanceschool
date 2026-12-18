@@ -1,7 +1,7 @@
 const source = 'https://raw.githubusercontent.com/ziedaffes23/soliddanceschool/__REVISION__/'
 const origin = 'https://solid-dance-school.ziedaffes678.workers.dev'
 const pages = new Set(['index','contact','cours','evenements','galerie','horaires-tarifs','la-salle','nouvelles','professeurs','partenaires','videos','admin/partners','404','admin','admin/index','admin/classes','admin/events','admin/gallery','admin/hero','admin/leads','admin/login','admin/news','admin/packs','admin/pages','admin/payments','admin/registrations','admin/schedules','admin/settings','admin/students','admin/teachers','admin/videos'])
-const mime = {css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}
+const mime = {txt:'text/plain; charset=utf-8',xml:'application/xml; charset=utf-8',css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 async function serve(request) {
   const url = new URL(request.url)
@@ -32,8 +32,15 @@ async function serve(request) {
   if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405})
   const pathname=url.pathname.replace(/^\/partners(?=\/|\.html$|$)/,'/partenaires')
   const path=pathname.slice(1).replace(/\/$/,'').replace(/\.html$/,'') || 'index'
+  const discovery = path === 'robots.txt' || path === 'sitemap.xml'
+  if (discovery || (pages.has(path) && !path.startsWith('admin') && path !== '404')) {
+    const preferred = path === 'index' ? '/' : '/' + path
+    if (url.hostname === 'www.soliddance.com' || url.pathname !== preferred) {
+      return Response.redirect('https://soliddance.com' + preferred + url.search, 301)
+    }
+  }
   let file=pages.has(path)?(path==='admin'?'admin/index':path)+'.html':path
-  if(!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|jpg|svg)$/.test(file))return new Response('Page introuvable',{status:404})
+  if(!discovery&&!pages.has(path)&&! /^(assets|css|js)\/[\w.-]+\.(js|css|png|jpg|svg)$/.test(file))return new Response('Page introuvable',{status:404})
   const options={cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':1800,'400-599':-1}}}
   const response=await fetch(source+file,options)
   if(!response.ok){
@@ -49,11 +56,12 @@ async function serve(request) {
     'Permissions-Policy':'camera=(), microphone=()',
     'Cache-Control':path.startsWith('admin')?'private, no-store':'public, max-age=180',
   })
+  if(path.startsWith('admin') || path==='404')headers.set('X-Robots-Tag','noindex')
   if(file.endsWith('.html')){
     headers.set('Content-Security-Policy',documentPolicy)
     headers.set('X-Frame-Options','SAMEORIGIN')
   }
-  return new Response(request.method==='HEAD'?null:response.body,{headers})
+  return new Response(request.method==='HEAD'?null:response.body,{headers,status:path==='404'?404:200})
 }
 // Bound only to the redesign Worker. Never store binary media in school data.
 const chunkSize=8*1024*1024

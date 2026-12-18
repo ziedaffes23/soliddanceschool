@@ -99,3 +99,63 @@ window.solidCloud=(()=>{
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
   return {start,api,save,logout,read:()=>structuredClone(snapshot)}
 })()
+
+// Delegate only explicitly supported actions. Arguments are JSON, never executable source.
+function deskAction(type, [name,...args]){
+  const encoded=JSON.stringify(args).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+  return 'data-desk-'+type+'="'+name+'" data-desk-args="'+encoded+'"'
+}
+for(const type of ['click','input','change','submit']){
+  document.addEventListener(type,event=>{
+    const key='data-desk-'+type
+    const node=event.target.closest('['+key+']')
+    if(!node)return
+    if(type==='submit')event.preventDefault()
+    const args=JSON.parse(node.dataset.deskArgs)
+    switch(node.getAttribute(key)){
+      case 'closeModal': return window.closeModal()
+      case 'viewProfile': return window.viewProfile(args[0])
+      case 'filterRegistrations': return window.filterRegistrations()
+      case 'filterLeads': return window.filterLeads()
+      case 'confirmPayment': return window.confirmPayment(event, args[0], args[1])
+      case 'updatePaymentTotal': return window.updatePaymentTotal(node)
+      case 'syncFacilityPaidDate': return window.syncFacilityPaidDate(args[0], node.value)
+      case 'saveFacilityFiche': return window.saveFacilityFiche(event, args[0])
+      case 'previewFacilityFiche': return window.previewFacilityFiche()
+      case 'savePaymentEdit': return window.savePaymentEdit(event, args[0], args[1])
+      case 'filterStudents': return window.filterStudents()
+      case 'assignStudentClass': return window.assignStudentClass(event, args[0])
+      case 'saveNewStudent': return window.saveNewStudent(event)
+      case 'filterPaymentAccounts': return window.filterPaymentAccounts()
+      case 'filterPayments': return window.filterPayments()
+      case 'saveMethods': return window.saveMethods(event)
+      case 'savePack': return window.savePack(event, args[0])
+      case 'openAssignClass': return window.openAssignClass(args[0])
+      case 'openAddInstallment': return window.openAddInstallment(args[0])
+      case 'openInstallments': return window.openInstallments(args[0])
+      case 'openFacilityFiche': return window.openFacilityFiche(args[0])
+      case 'saveNotes': return window.saveNotes(args[0])
+      case 'setInterest': return window.setInterest(args[0], args[1])
+      case 'removeStudent': return window.removeStudent(args[0])
+      case 'openCash': return window.openCash(args[0])
+      case 'printFacilityFiche': return window.printFacilityFiche(args[0])
+      case 'markPaymentPaid': return window.markPaymentPaid(args[0], args[1])
+      case 'editPayment': return window.editPayment(args[0], args[1])
+      case 'deletePayment': return window.deletePayment(args[0], args[1])
+      case 'exportClassCsv': return window.exportClassCsv(args[0])
+      case 'exportFilteredStudents': return window.exportFilteredStudents()
+      case 'openAddStudent': return window.openAddStudent()
+      case 'exportPayments': return window.exportPayments()
+      case 'printPayments': return window.printPayments()
+      case 'openPackForm': return window.openPackForm(args[0])
+      case 'deleteRecord': return window.deleteRecord(args[0], args[1])
+      case 'editClass': return window.editClass(args[0])
+      case 'editAdminUser': return window.editAdminUser(args[0])
+      case 'removeAdminUser': return window.removeAdminUser(args[0])
+      case 'editSchoolMedia': return window.editSchoolMedia(args[0])
+    }
+  })
+}
+document.addEventListener('error',event=>{
+  if(event.target.matches?.('img[data-hide-broken]'))event.target.remove()
+},true)

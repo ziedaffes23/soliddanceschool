@@ -4,15 +4,14 @@ const pages = new Set(['index','contact','cours','evenements','galerie','horaire
 const mime = {txt:'text/plain; charset=utf-8',xml:'application/xml; charset=utf-8',css:'text/css',js:'application/javascript',html:'text/html',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}
 const documentPolicy = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
 // Only authorize the scripts in the trusted, revision-pinned page templates.
-async function pagePolicy(html,admin) {
+async function pagePolicy(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   const hashes = await Promise.all(scripts.filter(m=>m[1].trim()).map(async m=>{
     const bytes = new TextEncoder().encode(m[1].replace(/\r\n?/g,'\n'))
     const digest = await crypto.subtle.digest('SHA-256',bytes)
     return "'sha256-"+btoa(String.fromCharCode(...new Uint8Array(digest)))+"'"
   }))
-  const attrs = admin ? "'unsafe-inline'" : "'none'"
-  return documentPolicy+"; script-src 'self' "+hashes.join(' ')+"; script-src-attr "+attrs
+  return documentPolicy+"; script-src 'self' "+hashes.join(' ')+"; script-src-attr 'none'"
 }
 async function publicContent() {
   const response=await SCHOOL.fetch(origin+'/api/data')
@@ -89,7 +88,7 @@ async function serve(request) {
     if(path==='admin/login'||path==='admin/settings'){
       html=html.replace(/<a\b[^>]*href="\/admin\/login\?recovery[^"]*"[^>]*>[^<]*<\/a>/g,'')
     }
-    headers.set('Content-Security-Policy',await pagePolicy(html,path.startsWith('admin')))
+    headers.set('Content-Security-Policy',await pagePolicy(html))
     if(path.startsWith('admin'))headers.set('Referrer-Policy','no-referrer')
     headers.set('X-Frame-Options','SAMEORIGIN')
     return new Response(request.method==='HEAD'?null:html,{headers,status:path==='404'?404:200})

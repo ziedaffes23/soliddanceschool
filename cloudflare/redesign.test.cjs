@@ -37,15 +37,20 @@ test('all page templates load under the script policy',async()=>{
     if(path.startsWith('admin')){
       assert.match(res.headers.get('cache-control'),/no-store/)
       assert.equal(res.headers.get('x-robots-tag'),'noindex')
-    }else{
-      assert.match(policy,/script-src-attr 'none'/)
-      assert.doesNotMatch(html,/\son\w+="/i)
     }
+    assert.match(policy,/script-src-attr 'none'/)
+    assert.doesNotMatch(html,/\son\w+\s*=/i)
     for(const [,inline] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)){
       if(inline.trim()){
         const hash=require('node:crypto').createHash('sha256').update(inline.replace(/\r\n?/g,'\n')).digest('base64')
         assert.ok(policy.includes('sha256-'+hash),path)
       }
     }
+  }
+})
+
+test('dashboard controls use external handlers only',()=>{
+  for(const file of ['ops','admin','desk-session']){
+    assert.doesNotMatch(fs.readFileSync('js/'+file+'.js','utf8'),/\son(?:click|input|error|change|submit)\s*=\s*["']/i)
   }
 })

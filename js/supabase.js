@@ -18,6 +18,7 @@
       delete window.homeContent
       const result=(await initial)||await api(`/api/data${scope}`,{cache:'no-store'});
       if (!result.data) throw Error('Missing school data')
+      window.solidCloud.registrationMessages=result.data.siteSettings?.registrationClosedMessages
       window.dispatchEvent(new CustomEvent('registration-availability',{detail:result.data.siteSettings?.registrationClosed===true}))
       const current=localData();
       if(json(current)!==json(result.data)){

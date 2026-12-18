@@ -111,7 +111,7 @@ function setupCommon(){document.body.insertAdjacentHTML('afterbegin',renderHeade
   document.body.insertAdjacentHTML('beforeend',renderFooter());applyTheme();applyImageTreatment();setLang(localStorage.getItem('solidLang')||'fr')}
 function cardClass(c,i){return `<article class="class-card"><span class="card-num">0${i+1}</span><div class="eyebrow">${escapeHTML(c.style)}</div><h3 class="card-title">${escapeHTML(c.name)}</h3><div class="meta"><span class="tag">${escapeHTML(c.age)}</span><span class="tag">${escapeHTML(c.level)}</span></div><p>${escapeHTML(c.description)}</p></article>`}
 function renderCards(){const el=document.querySelector('[data-classes]');if(!el)return;const d=getData();el.innerHTML=d.classes.map(cardClass).join('')}
-let registrationClosed
+let registrationClosed, registrationMessages
 function renderRegistrationAvailability(closed = registrationClosed) {
   const form = document.querySelector('#registrationForm')
   if (!form) return
@@ -129,13 +129,23 @@ function renderRegistrationAvailability(closed = registrationClosed) {
   }
   box.hidden = !unavailable
   if (!unavailable) return
+  box.style.whiteSpace = 'pre-line'
+  box.style.overflowWrap = 'anywhere'
+  const notice = registrationMessages?.[currentLang()]
+  if(closed===true && typeof notice==='string' && notice.trim()){
+    box.textContent=notice.trim()
+    return
+  }
   box.textContent = closed === true
     ? ui('Désolés, les pré-inscriptions sont fermées pour le moment. Contactez l’école pour connaître la prochaine ouverture.', 'Sorry, pre-registration is currently closed. Contact the school for the next opening date.', 'نعتذر، التسجيل الأوّلي مغلق حاليًا. تواصلوا مع المدرسة لمعرفة موعد فتح التسجيل القادم.')
     : closed === null
       ? ui('Service indisponible. Actualisez la page ou contactez l’école.', 'Service unavailable. Reload the page or contact the school.', 'الخدمة غير متاحة. حدّثوا الصفحة أو اتصلوا بالمدرسة.')
       : ui('Vérification des inscriptions…','Checking registration…','جارٍ التحقق من التسجيل…')
 }
-window.addEventListener('registration-availability', event => renderRegistrationAvailability(event.detail))
+window.addEventListener('registration-availability', event => {
+  registrationMessages = window.solidCloud.registrationMessages
+  renderRegistrationAvailability(event.detail)
+})
 function setupRegistration(){const form=document.querySelector('#registrationForm');if(!form)return;const data=getData(),classSelect=form.elements.class;if(classSelect&&data.classes?.length)classSelect.innerHTML=data.classes.map(c=>`<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');let submitting=false;form.addEventListener('submit',async e=>{e.preventDefault();if(submitting||registrationClosed!==false||!form.reportValidity())return;const entry=Object.fromEntries(new FormData(form)),now=new Date().toISOString();entry.registrationChannel='website';entry.name=[entry.firstName,entry.lastName].filter(Boolean).join(' ').trim();entry.phone=entry.fatherPhone||entry.motherPhone||'';entry.email=entry.fatherEmail||'';entry.address=entry.fatherAddress||'';entry.parentName=entry.fatherName||'';entry.parentPhone=entry.fatherPhone||entry.motherPhone||'';entry.dob=entry.birthInfo||'';entry.id='R'+Date.now().toString().slice(-6);entry.registrationDate=now;entry.date=now;entry.className='';entry.classId='';entry.status='New';entry.interestStatus='pending';entry.studentStatus='lead';entry.paymentMethod='';entry.paymentStatus='unpaid';entry.paymentPlan={total:0,insurance:0,classPrice:0,showFee:0,payments:[]};entry.audit=[{id:'A'+Date.now().toString().slice(-6),at:now,action:'Registration created',detail:'Public registration'}];const notice=document.querySelector('#registrationNotice');
     const submit=form.querySelector('button[type="submit"]')
     submitting=true

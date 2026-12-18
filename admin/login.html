@@ -1,2 +1,36 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin login — Solid</title><link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/solid-2026.css?v=1"><link rel="stylesheet" href="/css/uploaded-direction.css?v=4"></head><body data-admin="login"><main class="ops-content" style="max-width:620px;margin:10vh auto"><div class="admin-panel ops-panel"><div class="admin-login-brand"><img src="/assets/solid-dance-school-logo.png" alt="Solid Dance School"><span>OPERATIONS DESK</span></div><h1 class="admin-title" style="margin:45px 0 25px">SIGN IN.</h1><form id="loginForm" class="form-grid"><div class="field full"><label for="username">Admin username</label><input id="username" name="username" type="text" required autocomplete="username"></div><div class="field full"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div><div class="field full"><button class="admin-btn" type="submit">Enter dashboard</button><div id="loginNotice" role="alert"></div></div></form><p class="notice">Secure server login. Accounts are stored in Supabase and passwords are never exposed to the browser.</p></div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/js/supabase-config.js"></script><script src="/js/supabase.js"></script><script src="/js/admin.js?v=ops-shell3"></script><script>setupLogin()</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · Solid Dance School</title><link rel="icon" type="image/png" sizes="64x64" href="/assets/solid-dance-favicon.png">
+  <link rel="stylesheet" href="/css/desk.css?v=5"></head>
+<body data-admin="login">
+  <main class="login-shell">
+    <section class="login-photo">
+      <a href="/"><img src="/assets/solid-dance-school-logo-dark.png" alt="Solid Dance School"></a>
+    </section>
+    <section class="login-panel">
+      <a class="back-link" href="/">← Retour au site</a>
+      <div class="login-content">
+        <p class="desk-label">Administration</p>
+        <h1>Connexion</h1>
+        <form id="loginForm">
+          <label for="username">Identifiant</label>
+          <input id="username" name="username" required autocapitalize="none" spellcheck="false" autocomplete="username">
+          <label for="password">Mot de passe</label>
+          <div class="password-row">
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <button type="button" id="reveal" aria-controls="password" aria-pressed="false">Afficher</button>
+          </div>
+          <button class="login-submit" type="submit">Se connecter <span>→</span></button>
+          <a class="recovery-link" href="/admin/login?recovery#forgot">Mot de passe oublié ?</a>
+        </form>
+        <div id="loginNotice" role="alert"></div>
+      </div>
+    </section>
+  </main>
+  <script src="/js/desk-session.js?v=1"></script>
+  <script src="/js/login.js?v=2"></script>
+</body>
+</html>

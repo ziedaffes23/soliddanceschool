@@ -1,0 +1,475 @@
+html{scroll-padding-top:84px}
+body{--accent:#ceff46;--pad:5vw;--bg:#f7f6ef;--fg:#151513;--display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif}
+.site-header{position:sticky;mix-blend-mode:normal;background:#111;color:white;padding:16px 4vw;gap:18px}
+.logo{display:block;flex:none;width:clamp(115px,12vw,173px)}
+.logo img{display:block;width:100%;height:auto}
+.nav{align-items:center;font-weight:700;gap:1.45vw;letter-spacing:.04em}
+.nav a:last-child,.language-switcher .active{color:var(--accent)}
+.language-switcher{display:flex;align-items:center;font:600 12px Arial}
+.language-switcher button{color:inherit;background:none;border:none;padding:10px 5px}
+.language-switcher button.active{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.stage{position:relative;background:#111;color:#faf9f4;display:flex;align-items:center;min-height:clamp(520px,52vw,88svh);overflow:hidden;isolation:isolate}
+.stage .hero-media{left:26%;background:transparent;mask-image:linear-gradient(90deg,transparent,#000 36%);pointer-events:none}
+.stage .hero-media :is(img,video,iframe){width:100%;height:100%;object-fit:cover;border:0;opacity:1;transform:none}
+.stage .hero-media:before,.stage .hero-media:after,.hero-placeholder{display:none}
+.stage-copy{padding:6vw var(--pad);direction:ltr}
+.stage h1,.page-hero h1,.section h2,.page-cta h2{font:800 clamp(45px,6.4vw,112px)/.96 var(--display);letter-spacing:0;text-transform:uppercase;margin:0;overflow-wrap:anywhere}
+.stage h1{font-size:clamp(64px,8.3vw,174px);line-height:.89;margin:24px 0 40px}
+.stage em{display:block;color:var(--accent)}
+.stage-links{display:flex;align-items:center;flex-wrap:wrap;gap:24px;font-size:14px;font-weight:bold}
+.stage-links a+a{text-decoration:underline;text-underline-offset:5px}
+.button,.page-cta .button{background:var(--accent);border:none;color:#111;padding:17px 24px;font:700 14px var(--body);text-transform:none;letter-spacing:0;border-radius:50px;display:inline-flex;align-items:center;gap:16px}
+.button:after{content:'↗';font-size:18px}
+.button:hover{background:#aff025;color:#111}
+.page-hero{background:#171716;color:white;padding:6vw var(--pad);min-height:0;height:auto;display:block}
+.page-hero .eyebrow,.stage .eyebrow{color:var(--accent);margin-bottom:20px}
+.section,.page-cta,.footer{padding:clamp(32px,5vw,88px) var(--pad);border-top:1px solid var(--line)}
+.section h2{font-size:clamp(40px,5vw,92px);margin-bottom:32px}
+.filters,.course-filter-buttons,.age-filter,.course li,.page-cta,.event-card,.schedule-day header,.schedule-slot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filters,.page-cta,.schedule-slot{justify-content:space-between}
+.filters{margin:28px 0}
+.age-filter select,.filter{font:600 14px var(--body);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:22px;padding:10px 16px}
+.filter.active,.filter:hover{background:var(--fg);color:var(--bg)}
+.class-grid,[data-teachers],.footer-grid,[data-schedule-board]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:24px}
+.course,.schedule-day,.teacher-feature{padding:24px 0;border-top:2px solid currentColor}
+.course h3,.schedule-day h3{font:800 36px/1 var(--display);margin:0}
+.course ul{padding:0;margin:20px 0 0}
+.course li,.schedule-slot{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.course li span:first-child{background:var(--accent);color:black;font-weight:700;padding:5px 10px;border-radius:20px}
+.course li p{flex-basis:100%}
+.schedule-slot :is(h4,p){margin:0}
+.schedule-slot time{font-weight:bold}
+.event-card{gap:4vw;padding:24px 0;border-top:1px solid var(--line)}
+.event-card>div{flex:1 1 260px}
+.event-card h2{margin:18px 0}
+.poster{width:min(100%,400px);max-height:70svh;object-fit:contain}
+.teacher-image{max-height:440px;object-fit:cover;width:100%}
+.portrait-fallback{display:none}
+.teacher-copy{padding:16px 0}
+.page-cta,.footer{background:#121212;color:white}
+.footer-grid{font-size:15px;line-height:2}
+.site-credit{font-size:12px;margin-top:30px;color:#bbb}
+[dir=rtl] .stage-copy{direction:rtl;margin-right:auto}
+[dir=rtl] :is(h1,h2,h3){line-height:1.25;letter-spacing:normal}
+@media(max-width:1150px){
+.site-header .nav{display:none;position:absolute;inset:100% 0 auto;background:#111;color:white;flex-direction:column;align-items:start;padding:20px 5vw;gap:18px;font-size:15px;max-height:80svh;overflow:auto}
+.site-header .nav.open{display:flex}
+.menu-btn{display:block;border:0;width:auto;font-weight:bold}
+}
+@media(max-width:720px){
+.stage{min-height:0;padding-top:64vw;align-items:end}
+.stage .hero-media{inset:0 0 auto;height:82vw;mask-image:linear-gradient(black 60%,transparent)}
+.stage-copy{padding:0 var(--pad) 36px}
+.stage h1{font-size:14vw;margin:10px 0 26px}
+.stage-links{gap:14px;font-size:12px}
+.stage .button{font-size:12px;gap:6px;padding:14px}
+.site-header,.header-actions{gap:4px}
+.logo{width:clamp(95px,32vw,145px)}
+.language-switcher button{padding:8px 3px}
+.page-hero{padding-block:36px}
+.page-hero h1{font-size:10.5vw}
+.split,.form-grid{grid-template-columns:1fr}
+}
+
+.teacher-copy p{white-space:pre-line;line-height:1.65}
+.teacher-copy h2{font-size:clamp(30px,3vw,54px);margin:12px 0}
+.course li p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.stage h1,.page-hero h1,.section h2{font-synthesis:none;letter-spacing:.012em}
+.schedule-day-count{margin-inline-start:auto}
+
+/* Branded navigation wipe. The arriving page paints the logo before its scripts load. */
+.solid-curtain,.arriving::after {
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:#ceff46;
+  z-index:10000;
+  pointer-events:none;
+}
+.solid-curtain { visibility:hidden; transform:translateY(101%) }
+.solid-curtain img { width:min(55vw,460px); height:auto; mix-blend-mode:multiply }
+.arriving::after {
+  content:"";
+  background:#ceff46 url("/assets/solid-dance-school-logo.png") center / min(55vw,460px) auto no-repeat;
+  background-blend-mode:multiply;
+  animation:curtain-out .55s .18s cubic-bezier(.8,0,.2,1) both;
+}
+.departing .solid-curtain {
+  visibility:visible;
+  pointer-events:auto;
+  animation:curtain-in .38s cubic-bezier(.76,0,.24,1) both;
+}
+.departing .solid-curtain img { animation:stamp .4s cubic-bezier(.22,.8,.25,1) both }
+@keyframes curtain-in { to { transform:translateY(0) } }
+@keyframes curtain-out { to { transform:translateY(-101%) } }
+@keyframes stamp { from { transform:translateY(30%) scale(.65) rotate(-8deg); opacity:0 } }
+
+.site-header { border-bottom:1px solid #ffffff18 }
+.stage .hero-media { overflow:hidden }
+.stage .hero-media img { scale:1.025; transition:translate .8s ease-out }
+.stage .eyebrow { display:flex; align-items:center; gap:14px; font-size:clamp(10px,.85vw,14px) }
+.stage .eyebrow::before,.style-belt span::after {
+  content:"";
+  width:1.65em;
+  aspect-ratio:1;
+  border-radius:100%;
+  background:repeating-conic-gradient(currentColor 0deg 13deg,transparent 13deg 30deg);
+}
+.stage .eyebrow::before { animation:turn 14s linear infinite }
+.stage h1 { letter-spacing:.006em; font-size:clamp(64px,8.55vw,180px); line-height:.94 }
+.stage h1 span,.stage h1 em { display:block; width:fit-content }
+.stage h1 em { padding-inline-end:.14em }
+.stage-links a+a { text-decoration:none; border-bottom:1px solid #ffffff88; padding-block:6px }
+.stage-links a+a:hover { border-color:var(--accent); color:var(--accent) }
+.stage-down,.film-toggle {
+  position:absolute;
+  bottom:30px;
+  right:4vw;
+  width:52px;
+  height:52px;
+  border:1px solid #ffffff80;
+  border-radius:50%;
+  background:#1116;
+  color:white;
+  display:grid;
+  place-items:center;
+  font:26px Arial;
+}
+.stage-down:hover,.film-toggle:hover { color:black; background:var(--accent); border-color:var(--accent) }
+.stage.film .stage-down { display:none }
+.stage.film .hero-media { left:0; mask-image:linear-gradient(90deg,#0001,#0005 32%,black 68%); container-type:size }
+.stage.film .hero-media video,.stage.film .hero-media iframe {
+  position:absolute;
+  inset:0;
+  margin:auto;
+  filter:none;
+}
+.stage.film .hero-media iframe {
+  width:max(100cqw,177.78cqh);
+  height:max(100cqh,56.25cqw);
+  max-width:none;
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+}
+.film-toggle::before { content:""; border:8px solid transparent; border-left:13px solid currentColor; margin-right:-10px }
+.film-toggle.playing::before { border:0; border-inline:4px solid currentColor; width:5px; height:16px; margin:0; box-sizing:content-box }
+.style-belt { display:flex; overflow:hidden; direction:ltr; color:#111; background:var(--accent) }
+.style-belt>div {
+  display:flex;
+  justify-content:space-around;
+  min-width:100%;
+  flex:none;
+  padding-block:14px;
+  animation:travel 32s linear infinite;
+}
+.style-belt span {
+  display:flex;
+  align-items:center;
+  white-space:nowrap;
+  text-transform:uppercase;
+  font:800 clamp(21px,2.25vw,42px)/1 var(--display);
+}
+.style-belt span::after { margin-inline:3vw; width:.62em; animation:turn 10s linear infinite }
+.style-belt:hover>div { animation-play-state:paused }
+.page-hero { position:relative; overflow:hidden; isolation:isolate }
+.page-hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 38%;
+  background:linear-gradient(90deg,#171716,transparent),url('/assets/dance.png') 50% 33%/cover;
+  opacity:.56;
+}
+.page-hero h1 { font-size:clamp(44px,6.2vw,125px) }
+.section .course { border-top-width:3px }
+.course h3 { text-transform:uppercase; font-size:clamp(34px,3.6vw,68px) }
+.course li span:first-child { font-weight:800; min-width:48px; text-align:center }
+.course li { gap:10px }
+.teacher-portrait { overflow:hidden }
+.teacher-image { width:100%; aspect-ratio:4/5; object-position:center 25% }
+@keyframes turn { to { rotate:360deg } }
+@keyframes travel { to { transform:translateX(-100%) } }
+@keyframes lift { from { opacity:0; transform:translateY(26px) } }
+@keyframes rise { from { clip-path:inset(0 0 100%); transform:translateY(38px) skewY(5deg) } to { clip-path:inset(-15%) } }
+@keyframes zoom { from { scale:1.13; opacity:.45 } }
+@media(prefers-reduced-motion:no-preference){
+  .arriving body { --delay:.45s }
+  .stage h1 span,.stage h1 em,.page-hero h1 { animation:rise .85s var(--delay,0s) cubic-bezier(.2,.75,.2,1) both }
+  .stage h1 em { animation-delay:calc(var(--delay,0s) + .12s) }
+  .stage .eyebrow,.stage-links,.in-view,.course { animation:lift .65s ease-out both }
+  .stage-links { animation-delay:calc(var(--delay,0s) + .28s) }
+  .stage .hero-media img { animation:zoom 1.45s var(--delay,0s) ease-out both }
+  .button,.filter,.film-toggle,.stage-down,.button::after,.teacher-image { transition:transform .35s, color .25s, background .25s }
+  .button:hover,.filter:hover { transform:translateY(-3px) }
+  .button:hover::after { transform:translate(3px,-3px) }
+  .teacher-feature:hover img { transform:scale(1.05) }
+}
+@media(max-width:720px){
+  .stage h1 { font-size:15vw }
+  .stage-down { display:none }
+  .film-toggle { width:44px; height:44px; top:4vw; right:4vw }
+  .stage.film .hero-media { mask-image:linear-gradient(black 54%,transparent) }
+  .style-belt span::after { margin-inline:20px }
+  .page-hero h1 { font-size:10vw }
+}
+@media(prefers-reduced-motion:reduce){
+  html { scroll-behavior:auto }
+  .arriving::after,.solid-curtain { display:none }
+  .style-belt>div,.style-belt span::after,.stage .eyebrow::before { animation:none }
+}
+
+/* Homepage programme */
+.style-index details { border-top:1px solid var(--line) }
+.style-index details:last-child { border-bottom:1px solid var(--line) }
+.style-index summary {
+  list-style:none;
+  display:grid;
+  grid-template-columns:1fr auto 46px;
+  align-items:center;
+  gap:3vw;
+  cursor:pointer;
+  padding:20px 0;
+}
+.style-index summary::-webkit-details-marker { display:none }
+.style-index summary strong { font:800 clamp(28px,3.5vw,58px)/1 var(--display); text-transform:uppercase }
+.style-index summary>span { display:flex; gap:8px }
+.style-index summary span span,.week-row div span {
+  display:inline-block;
+  font-size:14px;
+  border:1px solid var(--line);
+  padding:5px 12px;
+  border-radius:24px;
+}
+.style-index summary::after,.team-plus {
+  content:"+";
+  display:grid;
+  place-items:center;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:var(--accent);
+  color:#111;
+  font:26px Arial;
+}
+.style-index details[open] summary::after { transform:rotate(45deg); background:var(--fg); color:var(--bg) }
+.style-index details p { margin:0; padding:14px 0; border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 2fr 2fr 2fr; gap:8px }
+.style-index details p span:first-child { font-weight:bold }
+.style-more { display:inline-block; font-weight:700; margin-top:28px; border-bottom:1px solid; padding:4px 0 }
+#schedule .style-more::after { content:" ↗" }
+
+/* Faculty portraits and profiles */
+.section [data-teachers] { grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px }
+.team-card { position:relative; display:flex; flex-direction:column; padding:0; background:none; border:0; color:inherit; text-align:start; gap:6px }
+.team-photo { width:100%; aspect-ratio:4/5; background:#252525; color:var(--accent); display:grid; place-items:center; overflow:hidden; position:relative; font:800 70px var(--display) }
+.team-photo img { position:absolute; inset:0; height:100%; width:100%; object-fit:cover; object-position:50% 25% }
+body:not(.images-color) .team-card:not(:hover) img { filter:grayscale(1) }
+.team-name { font:800 clamp(23px,2.15vw,42px)/1 var(--display); text-transform:uppercase; margin-top:9px }
+.team-style { font-size:14px; color:var(--muted) }
+.team-plus { position:absolute; top:10px; right:10px; width:34px; font-size:22px }
+body:has(#teamProfile[open]) { overflow:hidden }
+#teamProfile { width:min(1160px,95vw); max-width:none; max-height:90svh; color:var(--fg); background:var(--bg); border:0; padding:0; margin:auto; overscroll-behavior:contain }
+#teamProfile::backdrop { background:#000b; backdrop-filter:blur(6px) }
+.profile-layout { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) }
+.profile-layout form { position:absolute; top:14px; right:14px; z-index:1 }
+.profile-layout button { border:none; border-radius:50%; background:var(--accent); color:#121212; font:30px Arial; width:42px; height:42px }
+.profile-layout .team-photo { height:min(85svh,760px); aspect-ratio:auto }
+.profile-layout .team-photo img { object-fit:contain; object-position:center }
+.profile-layout .team-photo:has(img)>span { visibility:hidden }
+.profile-content { padding:64px 36px 32px; max-height:min(85svh,760px); overflow:auto; line-height:1.65 }
+.profile-content h2 { margin:0 0 14px; font:800 clamp(36px,4vw,64px)/1 var(--display); text-transform:uppercase }
+.profile-content strong { color:#111; background:var(--accent); padding:4px 10px; font-size:14px }
+.profile-content p { white-space:pre-line; margin-bottom:0 }
+
+/* Timetable and tuition */
+.section [data-schedule-board] { display:block }
+.day-picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px }
+.day-picker button[aria-pressed=true] { color:#111; background:var(--accent); border-color:transparent }
+.week-day { display:grid; grid-template-columns:1fr 4fr; gap:12px; border-top:2px solid; margin-top:20px }
+.week-day h3 { margin:20px 0; text-transform:uppercase; font:800 30px/1 var(--display) }
+.week-day>div:only-child { grid-column:1/-1 }
+.week-row { display:grid; align-items:center; grid-template-columns:1fr 2fr 2fr minmax(190px,1.65fr); padding:18px 0; gap:12px }
+.week-row+.week-row { border-top:1px solid var(--line) }
+.week-row time { font:800 23px var(--display) }
+.week-row>div { display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap }
+.pack-options,.rate-total { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) }
+.pack-options article { padding:32px; background:#171716; color:white }
+.pack-options h3 { margin:0 0 20px; text-transform:uppercase; font-size:18px }
+.pack-options strong { font:800 clamp(42px,5vw,82px)/1 var(--display); color:var(--accent) }
+.pack-options p:empty { display:none }
+.rate-total { padding:26px; color:#111; background:var(--accent); align-items:center; margin-top:20px }
+.rate-total label { display:grid; font-size:14px; gap:6px }
+.rate-total :is(input,select) { color:black; width:100%; min-width:0; border:1px solid #0004; border-radius:4px; padding:12px; background:#ffffff80; font-size:16px }
+.rate-total output { font-weight:bold; font-size:22px }
+
+/* Footer */
+footer.school-footer { display:block; letter-spacing:0; text-transform:none; padding-bottom:24px; color:#faf9f4 }
+.school-footer .footer-grid { grid-template-columns:1.3fr 1fr .8fr 1.2fr; gap:30px; font-size:15px; line-height:1.5 }
+.school-footer .footer-grid>div { display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0 }
+.school-footer address { color:#bebeb9; font-style:normal }
+.footer-brand img { width:158px; height:auto; margin-bottom:8px }
+.school-footer a:not(.button):hover { color:var(--accent) }
+.footer-contact a { display:flex; gap:12px; align-items:center; overflow-wrap:anywhere; max-width:100% }
+.footer-contact svg { width:24px; height:24px; stroke:var(--accent); stroke-width:1.8; fill:none; flex:none }
+.footer-contact .button { margin-top:8px; padding:13px 20px }
+.school-credit { border-top:1px solid #ffffff38; display:flex; justify-content:space-between; font-size:13px; color:#bebeb9; margin-top:44px; padding-top:22px; gap:12px; flex-wrap:wrap }
+@media(prefers-reduced-motion:no-preference){
+  .team-photo img,.team-plus,.style-index summary::after,.style-index summary strong { transition:transform .35s,filter .35s }
+  .team-card:hover img { transform:scale(1.05) }
+  .team-card:hover .team-plus { transform:rotate(90deg) }
+  .style-index summary:hover strong { transform:translateX(8px) }
+  #teamProfile[open],.style-index details[open]>div,.week-day { animation:lift .3s ease-out }
+}
+@media(max-width:1000px){
+  .section [data-teachers] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .school-footer .footer-grid { grid-template-columns:1fr 1fr }
+  .week-day { display:block }
+}
+@media(max-width:700px){
+  .style-index summary { grid-template-columns:1fr 36px; gap:10px }
+  .style-index summary>span { grid-column:1 }
+  .style-index summary::after { grid-row:1/3; grid-column:2 }
+  .style-index details p,.week-row { grid-template-columns:1fr 1fr; font-size:14px }
+  .week-row { grid-template-columns:78px 1fr; gap:6px }
+  .week-row>span,.week-row>div { grid-column:2; justify-content:flex-start }
+  .day-picker button { font-size:13px; padding:9px 12px }
+  .section [data-teachers] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px }
+  .profile-layout { display:block }
+  .profile-layout .team-photo { height:auto; min-height:0 }
+  .profile-layout .team-photo:not(:has(img)) { min-height:200px }
+  .profile-layout .team-photo img { position:static; display:block; height:auto; max-height:min(68svh,560px) }
+  .profile-layout form { position:sticky; height:0; text-align:right; padding-right:14px }
+  .profile-content { padding:24px; max-height:none; overflow:visible }
+  .school-footer .footer-grid { gap:28px 12px; font-size:14px }
+  .school-footer .footer-grid>div:first-child,.school-footer .footer-contact { grid-column:1/-1 }
+}
+
+/* Homepage composition */
+.flight { display:none }
+.studio-photo .flight {
+  display:block;
+  position:absolute;
+  inset:0 0 0 26%;
+  width:74%;
+  height:100%;
+  z-index:-1;
+  pointer-events:none;
+  fill:none;
+  stroke:var(--accent);
+  stroke-linecap:round;
+  stroke-width:3.5;
+}
+.flight-tip { stroke-width:1.5 }
+.flight .spark { fill:var(--accent); stroke:none; transform-origin:1235px 465px }
+.stage-copy { position:relative; z-index:1 }
+.stage h1 em { font-style:italic; transform-origin:left bottom }
+.stage-down { overflow:hidden }
+[data-page=home] .site-header::after {
+  content:"";
+  position:absolute;
+  bottom:-1px;
+  left:0;
+  width:100%;
+  height:2px;
+  background:var(--accent);
+  transform:scaleX(var(--reading,0));
+  transform-origin:left;
+}
+[data-page=home] #classes { padding-block:clamp(54px,7vw,126px) }
+[data-page=home] #teachers { background:#131411; color:#f7f6ef; --muted:#bbbfb6; padding-block:clamp(50px,7vw,110px) }
+#teachers h2,#schedule h2 { color:var(--accent); display:flex; align-items:center; gap:1rem }
+#teachers h2 a { color:#f7f6ef }
+#schedule h2 { color:var(--fg) }
+#teachers .team-photo { background:#252620 }
+#teachers .team-name { letter-spacing:.012em }
+.style-index summary { position:relative; isolation:isolate }
+.style-index summary::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0 -1.5vw;
+  background:var(--accent);
+  transform:scaleX(0);
+  transform-origin:left;
+}
+.profile-content p+p { margin-top:1.2em }
+.profile-content:lang(ar) { text-align:right }
+#contact .section { background:var(--accent); color:#111; --fg:#111; --bg:#ceff46; --line:#1115 }
+#contact .section .button { background:#141412; color:white }
+#contact .section .button:hover { background:white; color:#111 }
+#contact .section-title { font-size:clamp(44px,5.2vw,108px) }
+
+@media(hover:hover){
+  .style-index summary:is(:hover,:focus-visible)::before { transform:scaleX(1) }
+  .style-index summary:is(:hover,:focus-visible) { color:#111 }
+  .style-index summary:is(:hover,:focus-visible)::after { background:#111; color:var(--accent) }
+  #teachers .team-card:hover .team-name { color:var(--accent) }
+}
+@media(max-width:720px){
+  .studio-photo .flight { inset:0 0 auto; width:100%; height:82vw; stroke-width:5 }
+  .stage-copy { padding-top:3vw }
+  #teachers h2,#schedule h2 { font-size:clamp(32px,9vw,48px) }
+}
+@keyframes draw-flight { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes glint {
+  0%,100% { transform:scale(.75) }
+  50% { transform:scale(1.16) rotate(90deg) }
+}
+@keyframes reveal-portrait {
+  from { clip-path:inset(0 0 100%); transform:translateY(18px) }
+  to { clip-path:inset(-6px); transform:none }
+}
+@keyframes nudge {
+  0%,70%,100% { translate:0 }
+  84% { translate:0 6px }
+}
+@media(prefers-reduced-motion:no-preference){
+  .flight :where(path:not(.spark)) {
+    stroke-dasharray:1;
+    animation:draw-flight .85s cubic-bezier(.5,.05,.4,1) .38s both;
+  }
+  .flight .flight-front { animation-delay:1.21s }
+  .flight .flight-tip { animation-delay:1.33s }
+  .flight .spark { animation:glint 3s ease-in-out infinite }
+  .stage-down { animation:nudge 2.6s ease-in-out infinite }
+  .style-index summary::before { transition:transform .38s cubic-bezier(.2,.7,.2,1) }
+  #classes.in-view details, #schedule.in-view .day-picker button {
+    animation:lift .58s calc(.06s * var(--item,0)) both;
+  }
+  #teachers.in-view .team-card {
+    animation:reveal-portrait .82s calc(.09s * var(--item,0)) cubic-bezier(.2,.7,.2,1) both;
+  }
+  .studio-photo .hero-media,.studio-photo .flight { transform:translateY(var(--drift,0px)) }
+  .studio-photo .stage-copy { translate:0 var(--copy-drift,0px) }
+}
+
+#contact .split { grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr); gap:6vw }
+#contact .split>div:first-child { align-self:start; position:sticky; top:130px }
+#contact .split>div:first-child p { line-height:1.8; margin-bottom:24px }
+#registrationForm { grid-template-columns:minmax(0,1fr); gap:28px }
+.registration-group {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  min-width:0;
+  padding:16px 0 0;
+  margin:0;
+  gap:18px;
+  border:0;
+  border-top:1px solid var(--line);
+}
+.registration-group legend { font-size:18px; font-weight:bold; padding-inline-end:16px }
+.registration-group input { min-width:0; width:100%; border-radius:4px }
+#contact .registration-group input { background:#ffffff5c }
+#contact .registration-group input::placeholder { color:#484d3c }
+@media(max-width:980px){
+  #contact .split { grid-template-columns:minmax(0,1fr) }
+  #contact .split>div:first-child { position:static }
+}
+@media(max-width:560px){
+  .registration-group { grid-template-columns:minmax(0,1fr) }
+}
+
+#registrationForm[hidden],.jump-form[hidden],#registration-state[hidden]{display:none!important}
+#registration-state{padding:clamp(22px,4vw,42px);background:#161714;color:#faf9f4;border-top:5px solid var(--accent);border-radius:12px;font-size:clamp(18px,2vw,26px);line-height:1.45;align-self:start}
+.lightbox .lightbox-mark{height:auto;border:none}
+.lightbox-mark img{display:block;max-width:100%;max-height:76dvh;object-fit:contain}
+.gallery-item-image img{width:100%;height:100%;object-fit:cover}

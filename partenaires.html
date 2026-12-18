@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SOLID DANCE</title>
+  <meta name="description" content="Découvrez les partenaires de Solid Dance School à Sfax.">
+  <link rel="canonical" href="https://soliddance.com/partenaires">
+  <link rel="icon" href="/assets/solid-dance-favicon.png">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/studio.css?v=6">
+  <link rel="stylesheet" href="/css/partners.css?v=4">
+<link rel="stylesheet" href="/css/dance-banner.css">
+</head>
+<body data-page="partners">
+  <main>
+    <header class="dance-banner" translate="no">
+    <h1 id="banner-title">Nos<span>partenaires</span></h1>
+    <p>Découvrez les organisations qui accompagnent Solid Dance School.</p>
+  </header>
+    <section class="partners-grid" data-partners aria-labelledby="banner-title"></section>
+  </main>
+  <script src="/js/supabase-config.js"></script>
+  <script src="/js/supabase.js?v=partners"></script>
+  <script src="/js/main.js?v=partners"></script>
+  <script src="/js/studio.js?v=12"></script>
+  <script src="/js/partners.js?v=4"></script>
+  <script src="/js/motion.js?v=4"></script>
+  <script>initPublic(); window.addEventListener('school-content', renderPartners)</script>
+</body>
+</html>

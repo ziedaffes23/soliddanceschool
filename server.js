@@ -149,7 +149,9 @@ async function handleApi(req, res, url) {
   if (url.pathname === '/api/public-registration' && req.method === 'POST') {
     const body = await readBody(req); const entry = body.entry;
     if (!entry || !entry.name || (!entry.email && !entry.phone)) return json(res, 400, { ok: false, error: 'Name and contact details are required.' });
-    const data = await getData(); data.registrations = Array.isArray(data.registrations) ? data.registrations : []; data.notifications = Array.isArray(data.notifications) ? data.notifications : [];
+    const data = await getData();
+    if (data.siteSettings?.registrationClosed === true) return json(res, 403, {ok:false, code:'registration_closed'});
+    data.registrations = Array.isArray(data.registrations) ? data.registrations : []; data.notifications = Array.isArray(data.notifications) ? data.notifications : [];
     const duplicate = data.registrations.find(r => (entry.email && r.email === entry.email) || (entry.phone && r.phone === entry.phone));
     const now = new Date().toISOString();
     if (duplicate) { duplicate.audit = Array.isArray(duplicate.audit) ? duplicate.audit : []; duplicate.audit.unshift({ id: `A${Date.now()}`, at: now, action: 'Duplicate registration prevented', detail: 'Same email or phone', actor: 'public' }); data.notifications.unshift({ id: `N${Date.now()}`, at: now, actor: 'public', action: 'Duplicate registration prevented', detail: 'Same email or phone', studentId: duplicate.id, studentName: duplicate.name || entry.name, paymentStatus: duplicate.paymentStatus || '' }); await putData(data); return json(res, 200, { ok: true, duplicate: true }); }

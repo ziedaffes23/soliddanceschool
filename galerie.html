@@ -15,8 +15,14 @@ try {
   if(path===location.pathname && Date.now()-time<10000)document.documentElement.classList.add('arriving')
 } catch {}
 </script><link rel="stylesheet" href="/css/dance-banner.css">
+<link rel="stylesheet" href="/css/gallery.css">
 </head><body data-page="gallery"><main><header class="dance-banner" translate="no">
     <h1 id="banner-title">La<span>galerie</span></h1>
     <p>La vie de l’école en images, en studio et sur scène.</p>
-  </header><section class="section"><div class="gallery-grid"><div class="gallery-item" data-caption="Movement / 01"><div class="gallery-mark">01</div></div><div class="gallery-item" data-caption="Movement / 02"><div class="gallery-mark">02</div></div><div class="gallery-item" data-caption="Movement / 03"><div class="gallery-mark">03</div></div><div class="gallery-item" data-caption="Movement / 04"><div class="gallery-mark">04</div></div><div class="gallery-item" data-caption="Movement / 05"><div class="gallery-mark">05</div></div><div class="gallery-item" data-caption="Movement / 06"><div class="gallery-mark">06</div></div><div class="gallery-item" data-caption="Movement / 07"><div class="gallery-mark">07</div></div><div class="gallery-item" data-caption="Movement / 08"><div class="gallery-mark">08</div></div></div></section><div class="lightbox"><button class="close" aria-label="Close">×</button><div class="lightbox-inner"><div class="lightbox-mark">01</div><p></p></div></div><section class="page-cta"><div><span class="eyebrow">SOLID / NEXT STEP</span><h2>READY TO MOVE?</h2></div><a class="button invert" data-i18n="preRegister" href="/contact">Pre-register</a></section></main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js?v=guard1"></script><script src="/js/main.js?v=guard1"></script><script src="/js/studio.js?v=12"></script><script>initPublic();</script>
+  </header><section class="section"><div id="photo-wall"></div></section>
+  <dialog id="photo-viewer" aria-label="Solid Dance School">
+    <div><output aria-live="polite"></output><button type="button" data-close autofocus>×</button></div>
+    <img alt="">
+    <div><button type="button" data-prev>←</button><figcaption dir="auto"></figcaption><button type="button" data-next>→</button></div>
+  </dialog><section class="page-cta"><div><span class="eyebrow">SOLID / NEXT STEP</span><h2>READY TO MOVE?</h2></div><a class="button invert" data-i18n="preRegister" href="/contact">Pre-register</a></section></main><script src="/js/supabase-config.js"></script><script src="/js/supabase.js?v=photos2"></script><script src="/js/main.js?v=photos2"></script><script src="/js/studio.js?v=12"></script><script>initPublic();</script>
 <script src="/js/motion.js?v=4"></script></body></html>

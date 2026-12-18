@@ -151,8 +151,88 @@ function setupRegistration(){const form=document.querySelector('#registrationFor
     }
   })
 }
-function renderPublicGallery(){const grid=document.querySelector('.gallery-grid');if(!grid)return;const items=getData().gallery.filter(isPublished).filter(x=>String(x.imageUrl||'').trim());grid.innerHTML=items.length?items.map((x,i)=>`<div class="gallery-item gallery-item-image" data-caption="${escapeHTML(x.caption||`Movement / ${String(i+1).padStart(2,'0')}`)}"><img src="${escapeHTML(x.imageUrl)}" alt="${escapeHTML(x.caption||'Solid Dance School gallery image')}" loading="lazy"><div class="gallery-mark">${String(i+1).padStart(2,'0')}</div></div>`).join(''):'<div class="notice gallery-empty">No gallery images published yet.</div>'}
-function setupGallery(){document.querySelectorAll('.gallery-item').forEach((x,i)=>x.onclick=()=>{const l=document.querySelector('.lightbox');l.classList.add('open');const photo=x.querySelector('img').cloneNode();photo.loading='eager';l.querySelector('.lightbox-mark').replaceChildren(photo);l.querySelector('p').textContent=x.dataset.caption});document.querySelector('.lightbox .close')?.addEventListener('click',()=>document.querySelector('.lightbox').classList.remove('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.lightbox')?.classList.remove('open')})}
+function renderPublicGallery(){
+  const grid=document.querySelector('#photo-wall')
+  if(!grid)return
+  const rows=(getData().gallery||[]).filter(x=>x&&isPublished(x)&&String(x.imageUrl||'').trim())
+  const empty=document.createElement('p')
+  empty.textContent=ui('Aucune photo publiée pour le moment.','No photos yet.','لا توجد صور منشورة حالياً.')
+  grid.replaceChildren()
+  if(!rows.length)grid.append(empty)
+  rows.forEach((row,index)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='photo-tile'
+    const photo=new Image()
+    photo.alt=row.caption?.trim()||'Solid Dance School · '+(index+1)
+    photo.decoding='async'
+    if(index>11)photo.loading='lazy'
+    photo.onload=()=>button.style.setProperty('--ratio',photo.naturalWidth/photo.naturalHeight)
+    photo.onerror=()=>{
+      button.remove()
+      if(!grid.childElementCount){
+        empty.textContent=ui('Photos indisponibles pour le moment.','Photos temporarily unavailable.','الصور غير متوفرة حالياً.')
+        grid.append(empty)
+      }
+    }
+    button.dataset.caption=row.caption||''
+    button.append(photo)
+    grid.append(button)
+    photo.src=row.imageUrl.trim()
+  })
+}
+function setupGallery(){
+  const grid=document.getElementById('photo-wall')
+  if(!grid)return
+  const viewer=document.querySelector('#photo-viewer')
+  const picture=viewer.querySelector('img')
+  const prev=viewer.querySelector('[data-prev]')
+  const next=viewer.querySelector('[data-next]')
+  const close=viewer.querySelector('[data-close]')
+  let current,refresh=false
+  function show(tile){
+    if(!tile)return
+    current=tile
+    const tiles=[...grid.querySelectorAll('button')]
+    picture.src=tile.firstChild.src
+    picture.alt=tile.firstChild.alt
+    viewer.querySelector('output').textContent=(tiles.indexOf(tile)+1)+' / '+tiles.length
+    viewer.querySelector('figcaption').textContent=tile.dataset.caption
+    prev.hidden=next.hidden=tiles.length<2
+    prev.ariaLabel=ui('Précédente','Previous','السابقة')
+    next.ariaLabel=ui('Suivante','Next','التالية')
+    close.ariaLabel=ui('Fermer','Close','إغلاق')
+    if(!viewer.open)viewer.showModal()
+  }
+  const move=step=>show(step>0?current.nextElementSibling||grid.firstElementChild:current.previousElementSibling||grid.lastElementChild)
+  grid.onclick=e=>show(e.target.closest('button'))
+  close.onclick=()=>viewer.close()
+  viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+  next.onclick=()=>move(1)
+  prev.onclick=()=>move(-1)
+  viewer.onkeydown=e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      move(e.key==='ArrowRight'?1:-1)
+    }
+  }
+  let start
+  viewer.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null}
+  viewer.ontouchend=e=>{
+    if(!start)return
+    const dx=start.clientX-e.changedTouches[0].clientX
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(start.clientY-e.changedTouches[0].clientY))move(Math.sign(dx))
+    start=null
+  }
+  window.addEventListener('school-content',()=>{
+    if(viewer.open)refresh=true
+    else renderPublicGallery()
+  })
+  viewer.onclose=()=>{
+    picture.removeAttribute('src')
+    if(refresh){refresh=false;renderPublicGallery()}
+  }
+}
 
 function isPublished(row){return !['false','0','no','off'].includes(String(row.published??'').trim().toLowerCase())}
 function videoMarkup(row){const raw=String(row.url||'').trim();const url=/^(https?:|\/)/i.test(raw)?raw:'#';const title=escapeHTML(row.title||'Solid Dance School video');const youtube=raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([^?&/]+)/i);const vimeo=raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);if(youtube)return `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(youtube[1])}?autoplay=0&controls=1&rel=0&modestbranding=1&playsinline=1&origin=${encodeURIComponent(location.origin)}&widget_referrer=${encodeURIComponent(location.href)}" title="${title}" loading="lazy" referrerpolicy="origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;if(vimeo)return `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(vimeo[1])}" title="${title}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;if(/\.(mp4|webm|ogg)(?:\?|$)/i.test(raw))return `<video controls playsinline preload="metadata" src="${escapeHTML(url)}"></video>`;return `<a class="video-external" href="${escapeHTML(url)}" target="_blank" rel="noopener">Open video ↗</a>`}

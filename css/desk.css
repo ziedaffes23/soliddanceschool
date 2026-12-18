@@ -38,6 +38,27 @@ h2 {font-size:21px;letter-spacing:-.03em;margin-bottom:18px}
 .login-submit:hover {background:#bbef34}
 #loginNotice:not(:empty) {margin-top:14px;color:#922c1f;font-size:14px}
 
+/* The sidebar is inserted after the session and school data arrive. */
+.ops-root > .ops-content {grid-column:2}
+body[data-admin][aria-busy="true"] .ops-root {visibility:hidden}
+body[data-admin][aria-busy="true"]:not(:has(#deskError))::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:30px;
+  height:30px;
+  border:4px solid var(--line);
+  border-top-color:var(--ink);
+  border-right-color:#83ab22;
+  border-radius:50%;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-admin][aria-busy="true"]::before {animation:desk-spin .8s linear infinite}
+  @keyframes desk-spin {to {transform:rotate(1turn)}}
+}
+
 /* Overview */
 .ops-root {display:grid;grid-template-columns:244px minmax(0,1fr)}
 .ops-sidebar {position:sticky;top:0;height:100svh;background:var(--ink);color:#f6f7f1;display:flex;flex-direction:column;padding:30px 18px;overflow:auto}

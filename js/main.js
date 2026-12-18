@@ -231,6 +231,7 @@ function setupPublicContent(){
 function setupPublicEvents(){
   const el=document.querySelector('[data-events-list]'); if(!el)return;
   const events=publicPublished(getData().events).filter(e=>cleanField(e.title));
+  if(window.renderEventProgramme)return renderEventProgramme(el,events)
   if(!events.length){el.innerHTML='<div class="notice">No events published yet. Contact the school for upcoming sessions.</div>';return}
   el.innerHTML=events.map((e,i)=>`<article class="event-card">${e.poster && /^https?:\/\//i.test(e.poster) ? `<img class="poster" src="${publicEsc(e.poster)}" alt="${publicEsc(e.title)}" loading="lazy">` : ""}<div><div class="eyebrow">${publicEsc(e.date&&!isNaN(Date.parse(e.date))?new Date(e.date).toLocaleDateString(currentLang()==='fr'?'fr-FR':currentLang()==='ar'?'ar-TN':'en-US',{dateStyle:'medium'}):e.date||'Upcoming')} ${e.location?`· ${publicEsc(e.location)}`:''}</div><h2 class="card-title">${publicEsc(catalogueText(e.title,e.titleFr)||`Event ${i+1}`)}</h2><p>${publicEsc(catalogueText(e.description,e.descriptionFr)||'')}</p><a class="button" data-i18n="preRegister" href="/contact">${publicEsc(t('preRegister'))}</a></div></article>`).join('');
 }

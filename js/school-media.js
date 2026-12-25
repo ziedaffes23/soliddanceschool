@@ -1,3 +1,54 @@
+function renderGalleryLibrary(container, photos) {
+  const tr = (fr,en) => adminLang() === 'en' ? en : fr
+  const heading = container.closest('.admin-panel').querySelector('h2')
+  heading.textContent = tr('Photothèque','Photo library') + ' · ' + photos.length
+  container.classList.add('photo-library')
+  container.replaceChildren()
+  if (!photos.length) {
+    container.textContent = tr('Ajoutez votre première photo ci-dessus.','Add your first photo above.')
+    return
+  }
+
+  // The public gallery shows newest first. Keep each original index for editing and deletion.
+  for (let index = photos.length - 1; index >= 0; index--) {
+    const photo = photos[index]
+    const name = String(photo.caption || '').trim() || 'Photo ' + String(index + 1).padStart(2,'0')
+    const published = !['false','0','no','off'].includes(String(photo.published).trim().toLowerCase())
+    const card = document.createElement('article')
+    card.className = 'library-card'
+    const edit = tr('Modifier','Edit')
+    const remove = tr('Supprimer','Delete')
+    card.innerHTML = `
+      <button type="button" class="library-preview" ${deskAction('click',['editSchoolMedia',index])}>
+        <span hidden>${tr('Aperçu indisponible','Preview unavailable')}</span>
+      </button>
+      <div class="library-info">
+        <strong dir="auto"></strong>
+        <span class="library-state ${published?'is-public':''}">${published?tr('Publié','Published'):tr('Masqué','Hidden')}</span>
+      </div>
+      <div class="library-actions">
+        <button type="button" class="admin-btn" ${deskAction('click',['editSchoolMedia',index])}>${edit}</button>
+        <button type="button" class="admin-btn secondary" ${deskAction('click',['deleteRecord','gallery',index])}>${remove}</button>
+      </div>`
+    card.querySelector('strong').textContent = name
+    const preview = card.querySelector('.library-preview')
+    preview.setAttribute('aria-label',edit+' · '+name)
+    const url = String(photo.imageUrl || '').trim()
+    const fallback = preview.querySelector('span')
+    fallback.hidden = !!url
+    if (url) {
+      const image = new Image()
+      image.alt = name
+      image.loading = 'lazy'
+      image.referrerPolicy = 'no-referrer'
+      image.onerror = () => { image.remove(); fallback.hidden = false }
+      preview.append(image)
+      image.src = url
+    }
+    container.append(card)
+  }
+}
+
 function setupSchoolMedia(key, fields) {
   const form = document.querySelector('[data-crud-form]')
   const gallery = key === 'gallery'

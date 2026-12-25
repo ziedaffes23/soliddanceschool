@@ -164,7 +164,7 @@ function setupRegistration(){const form=document.querySelector('#registrationFor
 function renderPublicGallery(){
   const grid=document.querySelector('#photo-wall')
   if(!grid)return
-  const rows=(getData().gallery||[]).filter(x=>x&&isPublished(x)&&String(x.imageUrl||'').trim())
+  const rows=(getData().gallery||[]).slice().reverse().filter(x=>x&&isPublished(x)&&String(x.imageUrl||'').trim())
   const empty=document.createElement('p')
   empty.textContent=ui('Aucune photo publiée pour le moment.','No photos yet.','لا توجد صور منشورة حالياً.')
   grid.replaceChildren()
@@ -249,7 +249,7 @@ function videoMarkup(row){const raw=String(row.url||'').trim();const url=/^(http
 function setupVideos() {
   const section = document.querySelector('[data-video-list]')
   if (!section) return
-  const videos = getData().videos.filter(isPublished).filter(video => {
+  const videos = (getData().videos || []).slice().reverse().filter(isPublished).filter(video => {
     const value = String(video.url || '').trim()
     try {
       return /^(https?:\/\/|\/[^/])/i.test(value) && ['http:','https:'].includes(new URL(value,location.origin).protocol)

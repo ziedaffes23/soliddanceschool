@@ -3,14 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Classes — Solid Dance School</title>
-  <link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/solid-2026.css?v=1">
-<link rel="stylesheet" href="/css/uploaded-direction.css?v=4"></head>
-<body data-admin="true">
+  <title>Classes — Solid Dance School</title><link rel="icon" type="image/png" sizes="64x64" href="/assets/solid-dance-favicon.png">
+  <link rel="stylesheet" href="/css/desk.css?v=4"></head>
+<body aria-busy="true" data-admin="true">
   <div class="ops-root">
     <main class="ops-content">
-      <div class="admin-top"><h1 class="admin-title">CLASSES.</h1></div>
+      
       <div class="admin-panel">
         <h2 id="classFormTitle">Add class</h2>
         <form id="classForm" class="form-grid">
@@ -21,7 +19,7 @@
           <div class="field"><label for="classLevel">Level</label><input id="classLevel" name="level" placeholder="Beginner, Open..."></div>
           <div class="field"><label for="classTeacher">Teacher</label><input id="classTeacher" name="teacher"></div>
           <div class="field"><label for="classSchedule">Schedule</label><input id="classSchedule" name="schedule" placeholder="Monday · 18:00"></div>
-          <div class="field full"><label for="classDescription">Description</label><textarea id="classDescription" name="description" placeholder="Describe the class for the public website."></textarea></div>
+          <div class="field full"><label for="classDescription">Description</label><textarea id="classDescription" name="description" placeholder="Describe the class for the public website."></textarea></div><div class="field full"><label for="descriptionFr">Description en français</label><textarea id="descriptionFr" name="descriptionFr"></textarea></div>
           <div class="field full admin-actions">
             <button class="admin-btn" type="submit" id="classSaveButton">Save class</button>
             <button class="admin-btn secondary" type="button" id="classCancelButton" hidden>Cancel edit</button>
@@ -35,10 +33,9 @@
     </main>
   </div>
   <div class="toast"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/js/supabase-config.js"></script>
-  <script src="/js/supabase.js"></script>
-  <script src="/js/admin.js?v=classes2"></script>
-  <script>initAdmin('classes');</script>
+  
+  <script src="/js/desk-session.js?v=1"></script>
+  <script src="/js/admin-language.js"></script><script src="/js/desk-layout.js?v=partners"></script><script src="/js/admin.js?v=partners"></script>
+  <script>solidCloud.start(()=>initAdmin('classes'))</script>
 </body>
 </html>

@@ -1,0 +1,48 @@
+.dance-banner {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#000;
+  color:#faf9f4;
+  padding:clamp(44px,5vw,92px) var(--pad);
+}
+.dance-banner::before {
+  content:"";
+  position:absolute;
+  inset:0 0 0 26%;
+  z-index:-1;
+  background:url('/assets/dance.png') 56% top / cover no-repeat;
+  filter:grayscale(1);
+  mask-image:linear-gradient(90deg,transparent 2%,#000 54%);
+}
+.dance-banner::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(0deg,#000,transparent 28%);
+}
+.dance-banner h1 {
+  margin:0;
+  font:900 clamp(58px,8.8vw,158px)/.89 var(--display);
+  text-transform:uppercase;
+  letter-spacing:-.018em;
+}
+.dance-banner h1 span {display:block;color:var(--accent)}
+.dance-banner p {max-width:min(41ch,43vw);margin:22px 0 0;color:#dedede;font-size:clamp(15px,1.28vw,20px);line-height:1.45}
+@media(max-width:650px) {
+  .dance-banner {padding-block:132px 32px}
+  .dance-banner::before {inset:0;background-position:52% top;mask-image:linear-gradient(0deg,transparent 16%,#000 75%)}
+  .dance-banner h1 {font-size:15vw;text-shadow:0 2px 20px #0008}
+  .dance-banner p {max-width:34ch;margin-top:14px}
+}
+[dir="rtl"] .dance-banner::before {transform:scaleX(-1)}
+@media(min-width:651px) {
+  [dir="rtl"] .dance-banner::before {right:26%;left:0}
+}
+[dir="rtl"] .dance-banner h1 {font-family:inherit;font-size:clamp(40px,6vw,104px);line-height:1.18;letter-spacing:0}
+@media(prefers-reduced-motion:no-preference) {
+  .dance-banner h1 span {animation:banner-entrance .55s ease-out both}
+  @keyframes banner-entrance {from {opacity:0;transform:translateY(20px)}}
+}
+.dance-banner .button,.dance-banner .jump-form {margin-top:20px;background:var(--accent);color:#111}

@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://soliddanceschool.netlify.app/sitemap.xml
+
+Sitemap: https://soliddance.com/sitemap.xml

@@ -25,7 +25,7 @@
       const img=valid(t.imageurl)?t.imageurl:(valid(t.imageUrl)?t.imageUrl:'');
       const first=String(t.name).trim().split(/\s+/)[0].toUpperCase();
       return '<a class="teacher-tile" href="/professeurs">'
-        +'<span class="teacher-media" data-ph="'+esc(first)+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(t.name)+'" loading="lazy" onerror="this.remove()">':'')+'</span>'
+        +'<span class="teacher-media" data-ph="'+esc(first)+'">'+(img?'<img src="'+esc(img)+'" alt="'+esc(t.name)+'" loading="lazy" data-remove-broken>':'')+'</span>'
         +'<h3>'+esc(t.name)+'</h3>'
         +'<span class="tagline">'+esc(valid(t.styles)?t.styles:'Solid Dance School')+'</span>'
         +(valid(t.bio)?'<span class="quote">'+esc(t.bio)+'</span>':'')
